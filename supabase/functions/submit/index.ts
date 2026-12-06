@@ -3,7 +3,9 @@
 //   1. 來源網域（ALLOWED_ORIGINS）  2. 蜜罐欄位  3. Google 登入（拒絕匿名身分）  4. 封鎖名單
 //   5. Turnstile 真人驗證  6. 欄位格式（368 行政區、Google Maps 嚴格白名單、佐證連結分級、
 //      1～3 個類型、最多 8 個標籤、自訂類型／標籤的長度與不雅字詞過濾）
-//   7. 重複檢查 + 每日 3 筆
+//   7. 重複檢查（Google Maps 連結去除追蹤參數後比對、同縣市同區同名）＋ 每日 3 筆
+//      投稿人勾選「這不是同一間店（例如不同分店）」時可以繼續送出，並在後台標示出來。
+//      同一間店的多筆「待審」投稿不再擋下，交給後台自動分組合併審核。
 // 需要的 Secret：TURNSTILE_SECRET（必填）、ALLOWED_ORIGINS（選填，逗號分隔）
 // SUPABASE_URL、SUPABASE_SERVICE_ROLE_KEY 由 Supabase 自動提供。
 // 部署時請關閉「Verify JWT」（函式內會自己驗證登入身分）。
@@ -135,6 +137,34 @@ function sourceLevel(u: string): "trusted" | "unknown" | "invalid" {
   return TRUSTED_SOURCE_DOMAINS.some((d) => h === d || h.endsWith(`.${d}`)) ? "trusted" : "unknown";
 }
 
+// ---------- Google Maps 網址比對（與 assets/util.js 的 mapKey 相同） ----------
+// Google Maps 網址比對鍵：去除追蹤參數（g_st、g_ep、entry、utm_* 等）、統一網域與結尾斜線；
+// 地點頁網址若帶有 Google 地點代碼（!1s0x…:0x…）就直接用代碼比對。
+const TRACKING_PARAM = /^(g_st|g_ep|entry|utm_[a-z_]+|ved|sa|skid|coh|shorturl|hl|gl|authuser|ucbcb|source|si|fbclid|igsh|igshid|lucs|rclk)$/i;
+
+function mapKey(u: string): string {
+  let x: URL;
+  try {
+    x = new URL(String(u || '').trim());
+  } catch {
+    return '';
+  }
+  if (x.protocol !== 'https:' && x.protocol !== 'http:') return '';
+  let host = x.hostname.toLowerCase().replace(/^www\./, '').replace(/\.$/, '');
+  let path = x.pathname;
+  try { path = decodeURIComponent(path); } catch { /* 保留原樣 */ }
+  if (host === 'maps.google.com') { host = 'google.com'; path = `/maps${path === '/' ? '' : path}`; }
+  const placeId = `${x.pathname}${x.search}`.match(/!1s(0x[0-9a-f]+:0x[0-9a-f]+)/i);
+  if (placeId) return `place:${placeId[1].toLowerCase()}`;
+  if (path.startsWith('/maps/place/')) path = path.split('/@')[0].replace(/\/data=.*$/, '');
+  path = path.replace(/\/+$/, '');
+  const params = [...x.searchParams.entries()]
+    .filter(([k]) => !TRACKING_PARAM.test(k))
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([k, v]) => `${k}=${v}`);
+  return `${host}${path}${params.length ? `?${params.join('&')}` : ''}`;
+}
+
 async function verifyTurnstile(token: string, ip: string | null): Promise<boolean> {
   const secret = Deno.env.get("TURNSTILE_SECRET");
   if (!secret) throw new Error("SERVER_MISCONFIGURED");
@@ -223,11 +253,32 @@ Deno.serve(async (req) => {
       if (sourceUrl.length > 500 || sourceLvl === "invalid") return reply({ error: "BAD_SOURCE_URL", field: "sourceUrl" }, 400);
     }
 
-    // 7. 重複檢查
+    // 7. 重複檢查（已上架店家）
+    const force = body.forceDifferent === true;
+    let dupShop: { id: string; name: string; city: string; district: string } | null = null;
+
+    // 7a. Google Maps 連結相同
+    const key = mapKey(mapUrl);
+    if (key) {
+      for (let from = 0; ; from += 1000) {
+        const { data: rows, error } = await admin.from("shops").select("id, name, city, district, map_url")
+          .eq("status", "approved").neq("map_url", "").order("id").range(from, from + 999);
+        if (error) throw error;
+        const hit = (rows ?? []).find((r: { map_url: string }) => mapKey(r.map_url) === key);
+        if (hit) { dupShop = { id: hit.id, name: hit.name, city: hit.city, district: hit.district }; break; }
+        if (!rows || rows.length < 1000) break;
+      }
+      if (dupShop && !force) return reply({ error: "DUPLICATE_MAP", shop: dupShop }, 409);
+    }
+
+    // 7b. 同縣市同區、正規化後同名
     const { data: dups, error: dupErr } = await admin.rpc("find_duplicate", { p_city: city, p_district: district, p_name: name });
     if (dupErr) throw dupErr;
-    if (dups?.some((d: { source: string }) => d.source === "shop")) return reply({ error: "DUPLICATE" }, 409);
-    if (dups?.some((d: { source: string }) => d.source === "pending")) return reply({ error: "PENDING_DUPLICATE" }, 409);
+    const nameHit = (dups ?? []).find((d: { source: string }) => d.source === "shop") as { ref: string; name: string } | undefined;
+    if (nameHit) {
+      dupShop ||= { id: nameHit.ref, name: nameHit.name, city, district };
+      if (!force) return reply({ error: "DUPLICATE", shop: dupShop }, 409);
+    }
 
     // 每日上限
     const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
@@ -239,6 +290,7 @@ Deno.serve(async (req) => {
       user_id: user.id, user_email: user.email ?? null,
       city, district, name, category, categories, tags,
       map_url: mapUrl, reason, source_url: sourceUrl, source_level: sourceLvl, status: "pending",
+      dup_ack: force && !!dupShop, dup_shop_id: force && dupShop ? dupShop.id : null,
     });
     if (insErr) {
       if (String(insErr.message).includes("DAILY_LIMIT")) return reply({ error: "DAILY_LIMIT" }, 429);

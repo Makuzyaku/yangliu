@@ -67,6 +67,7 @@
         <div id="tagChips" class="chips"></div>
         <div class="chips">
           <button id="favToggle" class="chip" type="button" aria-pressed="false">🧭 只看我的航圖</button>
+          <button id="pocketShareBtn" class="chip" type="button" hidden>🔗 分享我的口袋名單</button>
           <button id="shareBtn" class="chip" type="button">🔗 分享這份清單</button>
           <button id="resetBtn" class="chip ghost" type="button">清除篩選</button>
         </div>
@@ -79,6 +80,7 @@
     <section id="view-random" class="view" aria-label="隨機" hidden></section>
     <section id="view-wall" class="view" aria-label="飄帶牆" hidden></section>
     <section id="view-submit" class="view" aria-label="投稿" hidden></section>
+    <section id="view-shared" class="view" aria-label="好友分享的口袋名單" hidden></section>
   </main>
 
   <footer class="foot mono">
@@ -113,6 +115,8 @@
 
   <dialog id="tagDlg" class="sheet"></dialog>
 
+  <dialog id="shareDlg" class="sheet"></dialog>
+
   <dialog id="tsDlg" class="sheet small">
     <h3>真人驗證中…</h3>
     <p class="hint">為了防止機器人灌水，請稍候片刻。</p>
@@ -120,16 +124,7 @@
     <div class="btn-row"><button class="btn ghost" type="button" data-ts-cancel>取消</button></div>
   </dialog>
 
-  <dialog id="imgDlg" class="sheet">
-    <h3>圖片</h3>
-    <div class="img-preview"><img alt="產生的圖片預覽"></div>
-    <div class="btn-row">
-      <button class="btn primary" type="button" data-img-share>📤 分享</button>
-      <button class="btn" type="button" data-img-dl>⬇️ 下載</button>
-      <button class="btn ghost" type="button" data-img-close>關閉</button>
-    </div>
-    <p class="hint">iPhone：按「分享」後選「儲存影像」，就能放進限動或貼文。</p>
-  </dialog>
+  <dialog id="imgDlg" class="sheet wide"></dialog>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 

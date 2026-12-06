@@ -3,8 +3,9 @@
 
 import {
   CATEGORIES, TAGS, MAX_CATS, MAX_TAGS, DEFAULT_CITY, esc, nameKey, charLen, isGoogleMapsUrl, sourceLevel,
-  toast, validCustom, blurOnBlankTap,
+  toast, validCustom, blurOnBlankTap, mapKey, catInfo, TAG_EMOJI,
 } from './util.js';
+import { openTagPanel } from './tags.js';
 import { TW_REGIONS, districtsOf, isValidDistrict } from './taiwan-districts.js';
 import { sbEnabled, getClient, getUser, getTurnstileToken, ensureSession, invokeFn, errText, errCode } from './sb.js';
 
@@ -124,6 +125,7 @@ export async function renderSubmit(el, ctx, force = false) {
         <label class="field-label" for="fShopName">店名 <b class="req">*</b></label>
         <input id="fShopName" name="shopName" required maxlength="60" autocomplete="off" placeholder="例：洋流咖啡">
         <div class="dup-box" id="dupBox" hidden></div>
+        <div class="dup-card-slot" id="nameDupSlot"></div>
       </div>
 
       <div class="row two">
@@ -152,6 +154,7 @@ export async function renderSubmit(el, ctx, force = false) {
         <input id="fMapUrl" name="mapUrl" type="url" required inputmode="url" placeholder="https://maps.app.goo.gl/…">
         <small class="hint">在 Google Maps 打開店家 → 分享 → 複製連結（例：https://maps.app.goo.gl/…）</small>
         <small class="url-check" id="mapCheck" hidden></small>
+        <div class="dup-card-slot" id="mapDupSlot"></div>
       </div>
 
       <div class="field">
@@ -189,24 +192,78 @@ export async function renderSubmit(el, ctx, force = false) {
     checkDup();
   };
 
+  // ---------- 送出前即時判重 ----------
+  // 1. 店名：正規化後相同，且同縣市（已選行政區時同區）→ 視為同一間，顯示提示卡
+  // 2. Google Maps 連結：去除追蹤參數後相同 → 視為同一間
+  // 3. 名字相近（包含關係）→ 只做輕提示，不擋送出
   const dupBox = el.querySelector('#dupBox');
-  const checkDup = () => {
-    const k = nameKey(form.shopName.value);
-    if (k.length < 2) { dupBox.hidden = true; return; }
-    const city = form.city.value;
-    const hits = ctx.shops().filter((s) => {
-      const sk = nameKey(s.name);
-      return sk === k || (k.length >= 3 && (sk.includes(k) || k.includes(sk)));
-    }).slice(0, 4);
-    if (!hits.length) { dupBox.hidden = true; return; }
-    const exact = hits.some((s) => nameKey(s.name) === k && s.city === city);
-    dupBox.hidden = false;
-    dupBox.className = `dup-box ${exact ? 'warn' : ''}`;
-    dupBox.innerHTML = `${exact ? '⚠️ 這間店可能已經在名單上了：' : '💡 名單裡有名字相近的店，確認一下不是同一間：'}
-      <ul>${hits.map((s) => `<li>${esc(s.name)}<span class="mono muted">・${esc(s.city)}${esc(s.district)}</span></li>`).join('')}</ul>`;
+  const nameSlot = el.querySelector('#nameDupSlot');
+  const mapSlot = el.querySelector('#mapDupSlot');
+  let exactHit = null;   // { shop, by: 'name' | 'map' }
+  let forced = false;    // 使用者勾選「不是同一間店」
+
+  const dupCardHTML = (shop, by) => `<div class="dup-card" role="alert">
+      <p class="dup-title">🧭 這間店已經在洋流航圖上了！</p>
+      <p class="dup-why small muted">${by === 'map' ? '同一個 Google Maps 地點' : '同縣市、同名的店家'}</p>
+      <div class="dup-shop">
+        <b>${esc(shop.name)}</b><span class="mono muted small">・${esc(shop.city || '')}${esc(shop.district || '')}</span>
+        ${shop.categories?.length ? `<div class="tags">${shop.categories.map((c) => { const ci = catInfo(c); return `<span class="pill cat">${ci.emoji} ${esc(ci.label)}</span>`; }).join('')}</div>` : ''}
+        <div class="tags">${(shop.tags || []).length ? shop.tags.map((t) => `<span class="tag">${TAG_EMOJI[t] || '#'} ${esc(t)}</span>`).join('') : '<span class="small muted">還沒有特色標籤</span>'}</div>
+      </div>
+      <div class="btn-row tight">
+        <button type="button" class="btn small" data-dup="view">📍 前往查看店家</button>
+        <button type="button" class="btn small primary" data-dup="tags">🏷️ 直接去幫這間店補充標籤</button>
+      </div>
+      <label class="check dup-force"><input type="checkbox" data-dup="force" ${forced ? 'checked' : ''}> 這不是同一間店（例如不同分店），仍要繼續投稿</label>
+    </div>`;
+
+  const showExact = (hit) => {
+    exactHit = hit;
+    nameSlot.innerHTML = '';
+    mapSlot.innerHTML = '';
+    if (!hit) { forced = false; return; }
+    (hit.by === 'map' ? mapSlot : nameSlot).innerHTML = dupCardHTML(hit.shop, hit.by);
   };
 
+  const checkDup = () => {
+    const k = nameKey(form.shopName.value);
+    const city = form.city.value;
+    const district = form.district?.value || '';
+    const key = mapKey(form.mapUrl.value);
+    const shops = ctx.shops();
+    const byMap = key ? shops.find((s) => s.mapUrl && mapKey(s.mapUrl) === key) : null;
+    const byName = k.length >= 2 ? shops.find((s) => s.city === city && (!district || s.district === district) && nameKey(s.name) === k) : null;
+    const hit = byMap ? { shop: byMap, by: 'map' } : byName ? { shop: byName, by: 'name' } : null;
+    if (hit?.shop.id !== exactHit?.shop.id || hit?.by !== exactHit?.by) { forced = false; showExact(hit); }
+
+    // 名字相近的輕提示（排除已經顯示在提示卡的那一間）
+    const similar = k.length >= 3 ? shops.filter((s) => s.id !== hit?.shop.id && (() => {
+      const sk = nameKey(s.name);
+      return sk === k || sk.includes(k) || k.includes(sk);
+    })()).slice(0, 4) : [];
+    dupBox.hidden = !similar.length;
+    dupBox.className = 'dup-box';
+    dupBox.innerHTML = similar.length ? `💡 名單裡有名字相近的店，確認一下不是同一間：
+      <ul>${similar.map((s) => `<li>${esc(s.name)}<span class="mono muted">・${esc(s.city)}${esc(s.district)}</span></li>`).join('')}</ul>` : '';
+  };
+
+  // 提示卡上的按鈕
+  el.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-dup]');
+    if (!b || !exactHit) return;
+    const shop = ctx.shops().find((s) => s.id === exactHit.shop.id) || exactHit.shop;
+    if (b.dataset.dup === 'view') ctx.goExplore({ city: shop.city, district: shop.district, q: shop.name });
+    else if (b.dataset.dup === 'tags') {
+      if (!shop.tags) shop.tags = [];
+      openTagPanel(shop, (tags) => { ctx.updateShopTags(shop.id, tags); showExact({ ...exactHit, shop: { ...shop, tags } }); });
+    }
+  });
+  el.addEventListener('change', (e) => {
+    if (e.target.matches('[data-dup="force"]')) forced = e.target.checked;
+  });
+
   form.city.onchange = setDistrictField;
+  form.district.onchange = checkDup;
   form.shopName.oninput = checkDup;
   form.reason.oninput = () => { el.querySelector('#reasonCount').textContent = charLen(form.reason.value); };
   setDistrictField();
@@ -216,6 +273,7 @@ export async function renderSubmit(el, ctx, force = false) {
   const sourceCheck = el.querySelector('#sourceCheck');
   const showCheck = (box, cls, text) => { box.hidden = !text; box.className = `url-check ${cls}`; box.textContent = text; };
   form.mapUrl.oninput = () => {
+    checkDup();
     const v = form.mapUrl.value.trim();
     if (!v) showCheck(mapCheck, '', '');
     else if (isGoogleMapsUrl(v)) showCheck(mapCheck, 'ok', '✅ Google Maps 官方連結');
@@ -264,6 +322,7 @@ export async function renderSubmit(el, ctx, force = false) {
     if (!isGoogleMapsUrl(v.mapUrl)) mark('mapUrl', MAP_URL_RULE);
     if (charLen(v.reason) < 15) mark('reason', `推薦原因至少 15 字（目前 ${charLen(v.reason)} 字）`);
     if (v.sourceUrl && sourceLevel(v.sourceUrl) === 'invalid') mark('sourceUrl', '佐證連結需以 https:// 開頭');
+    if (exactHit && !forced) mark(exactHit.by === 'map' ? 'mapUrl' : 'name', `「${exactHit.shop.name}」已經在網站上了。如果是不同分店，請勾選提示卡上的「這不是同一間店」再送出`);
     if (errs.length) {
       errBox.hidden = false;
       errBox.innerHTML = `<ul>${errs.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
@@ -277,9 +336,11 @@ export async function renderSubmit(el, ctx, force = false) {
     btn.textContent = '送出中…';
     try {
       const turnstileToken = await getTurnstileToken();
-      await invokeFn('submit', { ...v, turnstileToken });
+      await invokeFn('submit', { ...v, forceDifferent: !!(exactHit && forced), turnstileToken });
       toast('🌊 收到你的新航點！審核通過後就會上架', 3800);
       form.reset();
+      forced = false;
+      showExact(null);
       catPicker.reset();
       tagPicker.reset();
       setDistrictField();
@@ -293,6 +354,12 @@ export async function renderSubmit(el, ctx, force = false) {
       let msg = errText(err);
       if (code === 'INVALID' && err.field && FIELD_TEXT[err.field]) msg = `「${FIELD_TEXT[err.field]}」格式不正確`;
       if (code === 'BAD_MAP_URL') msg = MAP_URL_RULE;
+      // 後端保險：伺服器發現重複時，同樣顯示提示卡讓使用者確認
+      if ((code === 'DUPLICATE_MAP' || code === 'DUPLICATE') && err.data?.shop) {
+        const local = ctx.shops().find((x) => x.id === err.data.shop.id);
+        showExact({ shop: local || err.data.shop, by: code === 'DUPLICATE_MAP' ? 'map' : 'name' });
+        msg = `「${err.data.shop.name}」已經在網站上了。如果是不同分店，請勾選提示卡上的「這不是同一間店」再送出`;
+      }
       errBox.hidden = false;
       errBox.innerHTML = esc(msg);
     } finally {

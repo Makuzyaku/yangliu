@@ -2,7 +2,7 @@
 // 同一份「圖形規格」同時輸出成 SVG（飄帶牆）與 Canvas（飄帶證），兩邊長得一模一樣。
 
 import { esc, shortDistrict } from './util.js';
-import { tileMapSVG, bindTileMap, districtStats, countyStats, layoutFor, districtList, COUNTY_LAYOUT } from './map.js';
+import { tileMapSVG, bindTileMap, districtStats, countyStats, layoutFor, districtList, COUNTY_LAYOUT, conqueredCount } from './map.js';
 
 export const UNLOCK_AT = 3;
 export const RW = 90;   // 飄帶寬（單位座標）
@@ -18,6 +18,10 @@ export const RIBBON_STYLES = [
   { key: 'wave', name: '水藍波紋款' },
   { key: 'hoya', name: '復古虎爺紅白款' },
   { key: 'kaishin', name: '戒慎恐懼款' },
+  { key: 'ticket', name: '復古車票款' },
+  { key: 'stamp', name: '日系印章款' },
+  { key: 'neon', name: '霓虹夜市款' },
+  { key: 'chart', name: '手繪航海圖款' },
 ];
 
 function vertical(text, color, y0 = 58, step = 36, size = 30) {
@@ -59,27 +63,62 @@ export function ribbonShapes(styleIndex, district, count) {
     for (const x of [0, 30, 60]) S.push({ t: 'rect', x, y: 0, w: 15, h: 262, fill: '#D7261E' });
     S.push({ t: 'rect', x: 22, y: 30, w: 46, h: 150, fill: '#FFFFFF', stroke: '#D7261E', sw: 3 });
     S.push(...vertical('虎爺保庇', '#D7261E', 58, 36, 28));
-  } else {
+  } else if (k === 'kaishin') {
     S.push({ t: 'path', d: OUTLINE, fill: PAPER });
     edge('#E11D1D', 5);
     S.push({ t: 'text', x: RW / 2, y: 22, s: '⚠', size: 16, fill: '#E11D1D', font: 'cjk' });
     S.push(...vertical('戒慎恐懼', '#E11D1D'));
+  } else if (k === 'ticket') {
+    // 復古車票：米黃票紙、咖啡色字、虛線撕線、紅色圓章
+    S.push({ t: 'path', d: OUTLINE, fill: '#EDE3C7' });
+    edge('#3B2A1A', 2);
+    S.push({ t: 'line', x1: 4, y1: 44, x2: RW - 4, y2: 44, stroke: '#3B2A1A', sw: 2, dash: [5, 4] });
+    S.push({ t: 'text', x: RW / 2, y: 26, s: 'No.07', size: 13, fill: '#3B2A1A', font: 'mono' });
+    S.push(...vertical('登陸車票', '#3B2A1A', 70, 30, 24));
+    S.push({ t: 'circle', x: 62, y: 170, r: 15, fill: 'none', stroke: '#B8322A', sw: 3 });
+    S.push({ t: 'text', x: 62, y: 171, s: '準', size: 14, fill: '#B8322A', font: 'cjk' });
+  } else if (k === 'stamp') {
+    // 日系印章：留白、細黑線、朱紅方印
+    S.push({ t: 'path', d: OUTLINE, fill: '#FAFAF6' });
+    edge('#222222', 1);
+    S.push({ t: 'rect', x: 20, y: 22, w: 50, h: 76, fill: '#D9452B' });
+    S.push(...vertical('登陸', '#FAFAF6', 44, 32, 26));
+    S.push(...vertical('一期一會', '#222222', 116, 20, 15));
+  } else if (k === 'neon') {
+    // 霓虹夜市：深紫底、粉紅＋青色雙框、黃色字
+    S.push({ t: 'path', d: OUTLINE, fill: '#120B26' });
+    edge('#FF4FD8', 3);
+    S.push({ t: 'line', x1: 15, y1: 8, x2: 15, y2: 258, stroke: '#3EF2FF', sw: 2 });
+    S.push({ t: 'line', x1: RW - 15, y1: 8, x2: RW - 15, y2: 258, stroke: '#3EF2FF', sw: 2 });
+    S.push(...vertical('霓虹夜市', '#FFE45C'));
+    for (const [x, y] of [[26, 20], [64, 20], [45, 184]]) S.push({ t: 'circle', x, y, r: 3, fill: '#FF4FD8' });
+  } else {
+    // 手繪航海圖：羊皮紙、褐色虛線、羅盤
+    S.push({ t: 'path', d: OUTLINE, fill: '#F1E3C4' });
+    edge('#5A3E1B', 2);
+    S.push({ t: 'circle', x: RW / 2, y: 36, r: 18, fill: 'none', stroke: '#5A3E1B', sw: 2 });
+    S.push({ t: 'path', d: `M${RW / 2} 16 L${RW / 2 + 5} 36 L${RW / 2} 56 L${RW / 2 - 5} 36 Z`, fill: '#9C3B1E' });
+    S.push({ t: 'line', x1: 22, y1: 36, x2: 68, y2: 36, stroke: '#5A3E1B', sw: 1 });
+    S.push(...vertical('順風航行', '#5A3E1B', 80, 30, 24));
+    S.push({ t: 'path', d: 'M14 188 Q30 178 45 188 T76 188', fill: 'none', stroke: '#2E5E6E', sw: 2, dash: [4, 3] });
   }
 
   // 行政區名牌
   S.push({ t: 'rect', x: 14, y: 196, w: 62, h: 42, fill: PAPER, stroke: INK, sw: 2 });
   S.push({ t: 'text', x: RW / 2, y: 224, s: shortDistrict(district), size: 19, fill: INK, font: 'cjk' });
-  S.push({ t: 'text', x: RW / 2, y: 258, s: `⚓×${count}`, size: 12, fill: k === 'kuroshio' ? '#E5B95C' : INK, font: 'mono' });
+  const countColor = { kuroshio: '#E5B95C', neon: '#3EF2FF' }[k] || INK;
+  S.push({ t: 'text', x: RW / 2, y: 258, s: `⚓×${count}`, size: 12, fill: countColor, font: 'mono' });
   S.push({ t: 'path', d: OUTLINE, fill: 'none', stroke: INK, sw: 2 });
   return S;
 }
 
 export function ribbonSVG(styleIndex, district, count) {
   const parts = ribbonShapes(styleIndex, district, count).map((p) => {
-    if (p.t === 'path') return `<path d="${p.d}" fill="${p.fill || 'none'}" ${p.stroke ? `stroke="${p.stroke}" stroke-width="${p.sw}"` : ''}/>`;
+    const dash = p.dash ? ` stroke-dasharray="${p.dash.join(' ')}"` : '';
+    if (p.t === 'path') return `<path d="${p.d}" fill="${p.fill || 'none'}" ${p.stroke ? `stroke="${p.stroke}" stroke-width="${p.sw}"${dash}` : ''}/>`;
     if (p.t === 'rect') return `<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" fill="${p.fill}" ${p.stroke ? `stroke="${p.stroke}" stroke-width="${p.sw}"` : ''}/>`;
-    if (p.t === 'line') return `<line x1="${p.x1}" y1="${p.y1}" x2="${p.x2}" y2="${p.y2}" stroke="${p.stroke}" stroke-width="${p.sw}"/>`;
-    if (p.t === 'circle') return `<circle cx="${p.x}" cy="${p.y}" r="${p.r}" fill="${p.fill}"/>`;
+    if (p.t === 'line') return `<line x1="${p.x1}" y1="${p.y1}" x2="${p.x2}" y2="${p.y2}" stroke="${p.stroke}" stroke-width="${p.sw}"${dash}/>`;
+    if (p.t === 'circle') return `<circle cx="${p.x}" cy="${p.y}" r="${p.r}" fill="${p.fill}"${p.stroke ? ` stroke="${p.stroke}" stroke-width="${p.sw}"` : ''}/>`;
     const cls = p.font === 'mono' ? 'rb-mono' : 'rb-cjk';
     const rot = p.rotate ? ` transform="rotate(90 ${p.x} ${p.y})"` : '';
     return `<text class="${cls}" x="${p.x}" y="${p.y}" font-size="${p.size}" fill="${p.fill}" text-anchor="middle" dominant-baseline="middle"${rot}>${esc(p.s)}</text>`;
@@ -98,6 +137,7 @@ export function drawRibbon(ctx, styleIndex, district, count, x, y, scale) {
   ctx.translate(x, y);
   ctx.scale(scale, scale);
   for (const p of ribbonShapes(styleIndex, district, count)) {
+    ctx.setLineDash(p.dash || []);
     if (p.t === 'path') {
       const path = new Path2D(p.d);
       if (p.fill && p.fill !== 'none') { ctx.fillStyle = p.fill; ctx.fill(path); }
@@ -114,10 +154,10 @@ export function drawRibbon(ctx, styleIndex, district, count, x, y, scale) {
       ctx.lineTo(p.x2, p.y2);
       ctx.stroke();
     } else if (p.t === 'circle') {
-      ctx.fillStyle = p.fill;
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      ctx.fill();
+      if (p.fill && p.fill !== 'none') { ctx.fillStyle = p.fill; ctx.fill(); }
+      if (p.stroke) { ctx.strokeStyle = p.stroke; ctx.lineWidth = p.sw; ctx.stroke(); }
     } else {
       ctx.save();
       ctx.fillStyle = p.fill;
@@ -130,6 +170,7 @@ export function drawRibbon(ctx, styleIndex, district, count, x, y, scale) {
       ctx.restore();
     }
   }
+  ctx.setLineDash([]);
   ctx.restore();
 }
 
@@ -164,6 +205,7 @@ export function renderWall(el, ctx) {
   const lit = districts.filter((d) => (stats[d]?.landed || 0) > 0).length;
   const total = shops().length;
   const favCount = store.favIds().filter((id) => idSet.has(id)).length;
+  const badges = ctx.badges();
 
   // 行政區少（例如台北 12 區）就全部列出當目標；行政區多的縣市只列出有登陸紀錄的區
   const ribbonDistricts = districts.length <= 12 ? districts : districts.filter((d) => (stats[d]?.landed || 0) > 0);
@@ -201,7 +243,7 @@ export function renderWall(el, ctx) {
     </div>
     ${layoutFor(city) ? `<h3 class="h3">${esc(city)}點亮地圖</h3>
       <div class="map-box" id="wallMap">${tileMapSVG(layoutFor(city), stats, { label: `${city}點亮地圖` })}</div>` : ''}
-    <h3 class="h3">全台點亮地圖</h3>
+    <h3 class="h3">全台點亮地圖・探索進度 ${conqueredCount(countyStats(shops(), store))} / ${COUNTY_LAYOUT.tiles.length} 縣市</h3>
     <div class="map-box" id="wallCounty">${tileMapSVG(COUNTY_LAYOUT, countyStats(shops(), store), { mode: 'county', label: '全台點亮地圖' })}</div>
     <p class="hint">點地圖上的方塊，直接去探索那裡的店。</p>
   </section>
@@ -218,6 +260,24 @@ export function renderWall(el, ctx) {
     <p class="hint">紀錄只存在這台裝置。換手機前記得先匯出備份。</p>
   </section>
   <section class="panel">
+    <h2 class="h2">探索成就勳章</h2>
+    <p class="hint">已解鎖 ${badges.filter((b) => b.unlocked).length} / ${badges.length} 枚。匯出「洋流飄帶證」或打卡貼紙時，可以選擇印上。</p>
+    <ul class="badge-grid">${badges.map((b) => `<li class="badge-item${b.unlocked ? ' on' : ''}" title="${esc(b.desc)}">
+      <span class="badge-emoji" aria-hidden="true">${b.unlocked ? b.emoji : '🔒'}</span>
+      <b>${esc(b.name)}</b>
+      <small>${esc(b.desc)}</small>
+      ${b.unlocked ? '<span class="mono small ok">已解鎖</span>' : `<span class="badge-bar" role="progressbar" aria-valuenow="${b.cur}" aria-valuemax="${b.target}"><i style="width:${Math.round((b.cur / b.target) * 100)}%"></i></span><span class="mono small muted">${b.cur} / ${b.target}</span>`}
+    </li>`).join('')}</ul>
+  </section>
+  <section class="panel">
+    <h2 class="h2">我的口袋名單</h2>
+    <p class="hint">已收入航圖 ${favCount} 間。分享連結給朋友，他們打開就能看到清單，也能一鍵加入自己的收藏。</p>
+    <div class="btn-row">
+      <button class="btn" type="button" id="pocketView">🧭 看我的口袋名單</button>
+      <button class="btn primary" type="button" id="pocketShare" ${favCount ? '' : 'disabled'}>🔗 分享我的口袋名單</button>
+    </div>
+  </section>
+  <section class="panel">
     <h2 class="h2">已登陸清單</h2>
     ${landedList ? `<ul class="landed-list">${landedList}</ul>` : '<p class="empty">還沒有登陸任何店家。去「探索」或「隨機」找第一站吧！</p>'}
   </section>`;
@@ -226,6 +286,8 @@ export function renderWall(el, ctx) {
   if (mapEl) bindTileMap(mapEl, (d) => ctx.goExplore({ city, district: d }));
   bindTileMap(el.querySelector('#wallCounty'), (c) => ctx.goExplore({ city: c }));
   el.querySelector('#certBtn').onclick = () => ctx.exportCertificate();
+  el.querySelector('#pocketView').onclick = () => ctx.goExplore({ city: '', fav: true });
+  el.querySelector('#pocketShare').onclick = () => ctx.sharePocket();
   el.querySelector('#exportBtn').onclick = () => ctx.exportRecords();
   el.querySelector('#importBtn').onclick = () => el.querySelector('#importFile').click();
   el.querySelector('#importFile').onchange = (e) => ctx.importRecords(e.target.files[0]);

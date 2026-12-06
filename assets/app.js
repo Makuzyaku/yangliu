@@ -5,7 +5,9 @@ import { CATEGORIES, CAT, catInfo, TAGS, TAG_EMOJI, DEFAULT_CITY, esc, mapsUrl, 
 import { openTagPanel } from './tags.js';
 import { store } from './store.js';
 import { sbEnabled, getClient, boostShop, errText, errCode } from './sb.js';
-import { tileMapSVG, bindTileMap, districtStats, countyStats, layoutFor, COUNTY_LAYOUT } from './map.js';
+import { tileMapSVG, bindTileMap, districtStats, countyStats, layoutFor, COUNTY_LAYOUT, conqueredCount } from './map.js';
+import { computeBadges } from './badges.js';
+import { parseShared, renderShared, openShareDialog } from './pocket.js';
 import { TW_REGIONS, DISTRICTS, CITY_LIST } from './taiwan-districts.js';
 import { openFeedback, bindAdminEgg } from './feedback.js';
 import { renderRandom } from './random.js';
@@ -14,7 +16,7 @@ import { renderSubmit, openReport } from './submit.js';
 import { exportCertificate, exportSticker, bindImageDialog } from './canvas.js';
 
 const $ = (s, el = document) => el.querySelector(s);
-const VIEWS = ['explore', 'random', 'wall', 'submit'];
+const VIEWS = ['explore', 'random', 'wall', 'submit', 'shared'];
 const PAGE = 40;
 
 const state = {
@@ -25,6 +27,7 @@ const state = {
   f: { city: DEFAULT_CITY, district: '', cat: '', tag: '', mrt: '', q: '', fav: false, sort: '' },
   limit: PAGE,
   boosting: new Set(),
+  shared: parseShared(), // 好友分享的口袋名單 { ids, title }
 };
 
 // ---------- 資料 ----------
@@ -122,12 +125,18 @@ function readURL() {
   f.q = p.get('q') || '';
   f.fav = p.get('fav') === '1';
   f.sort = p.get('sort') === 'boost' ? 'boost' : '';
-  if (VIEWS.includes(p.get('view'))) state.view = p.get('view');
+  if (VIEWS.includes(p.get('view')) && p.get('view') !== 'shared') state.view = p.get('view');
+  if (state.shared) state.view = 'shared';
 }
 
 function urlFor(view = state.view) {
   const f = state.f;
   const p = new URLSearchParams();
+  if (view === 'shared' && state.shared) {
+    p.set('list', state.shared.ids.join(','));
+    if (state.shared.title) p.set('title', state.shared.title);
+    return `${location.pathname}?${p.toString()}`;
+  }
   if (f.city !== DEFAULT_CITY) p.set('city', f.city || 'all');
   if (f.district) p.set('d', f.district);
   if (f.cat) p.set('cat', f.cat);
@@ -214,6 +223,7 @@ function buildExploreControls() {
   $('#tagChips').hidden = tags.length === 0;
 
   $('#favToggle').classList.toggle('on', state.f.fav);
+  $('#pocketShareBtn').hidden = !state.f.fav;
   $('#favToggle').setAttribute('aria-pressed', state.f.fav);
   $('#sortSel').value = state.f.sort;
   if ($('#q').value !== state.f.q) $('#q').value = state.f.q;
@@ -230,8 +240,10 @@ function renderDistrictPicker() {
   box.dataset.city = city;
   requestAnimationFrame(() => { const sc = box.querySelector('.tile-scroll'); if (sc) sc.scrollLeft = keep; });
   if (!city) {
-    box.innerHTML = `<div class="map-head"><span class="mono small">全台 22 縣市・點縣市展開行政區・虛線＝待開荒</span></div>
-      ${tileMapSVG(COUNTY_LAYOUT, countyStats(state.shops, store), { mode: 'county', label: '全台縣市地圖' })}
+    const cs = countyStats(state.shops, store);
+    box.innerHTML = `<div class="map-head"><span class="mono small">點縣市展開行政區・虛線＝待開荒・🚩＝已點亮</span>
+      <b class="conquer mono">全台探索進度 ${conqueredCount(cs)} / ${COUNTY_LAYOUT.tiles.length} 縣市</b></div>
+      ${tileMapSVG(COUNTY_LAYOUT, cs, { mode: 'county', label: '全台縣市地圖' })}
       ${LEGEND}`;
     return;
   }
@@ -313,6 +325,7 @@ function bindExplore() {
     try { await navigator.clipboard.writeText(url); toast('已複製這份清單的連結 🔗'); } catch { prompt('複製這個連結：', url); }
   };
   $('#moreBtn').onclick = () => { state.limit += PAGE; renderList(); };
+  $('#pocketShareBtn').onclick = () => ctx.sharePocket();
 }
 
 // ---------- 分頁 ----------
@@ -327,6 +340,26 @@ const ctx = {
   store,
   renderCard,
   toast,
+  byId: (id) => state.byId.get(id),
+  shared: () => state.shared,
+  exitShared() {
+    state.shared = null;
+    showView('explore');
+  },
+  badges: () => computeBadges(state.shops, store),
+  sharePocket() {
+    // 依收藏時間排序（先收藏的在前）
+    const favs = store.favIds().filter((id) => state.byId.has(id));
+    openShareDialog(favs, state.byId);
+  },
+  updateShopTags(id, tags) {
+    const shop = state.byId.get(id);
+    if (!shop) return;
+    shop.tags = tags;
+    shop._key = searchKey(shop);
+    renderProgress();
+    if (state.view !== 'submit') renderView();
+  },
   goExplore(patch) {
     Object.assign(state.f, { district: '', cat: '', tag: '', mrt: '', q: '', fav: false }, patch);
     state.limit = PAGE;
@@ -335,6 +368,7 @@ const ctx = {
   exportCertificate: () => exportCertificate({
     shops: state.shops.filter((s) => s.city === ctx.city()),
     store, city: ctx.city(), theme: document.documentElement.dataset.theme,
+    badges: computeBadges(state.shops, store),
   }),
   exportRecords() {
     const blob = new Blob([JSON.stringify(store.exportData(), null, 1)], { type: 'application/json' });
@@ -357,10 +391,13 @@ function renderView() {
   else if (v === 'random') renderRandom($('#view-random'), ctx);
   else if (v === 'wall') renderWall($('#view-wall'), ctx);
   else if (v === 'submit') renderSubmit($('#view-submit'), ctx);
+  else if (v === 'shared') renderShared($('#view-shared'), ctx);
 }
 
 function showView(v) {
   state.view = VIEWS.includes(v) ? v : 'explore';
+  if (state.view === 'shared' && !state.shared) state.view = 'explore';
+  if (state.view !== 'shared') state.shared = null;
   for (const name of VIEWS) $(`#view-${name}`).hidden = name !== state.view;
   document.querySelectorAll('[data-nav]').forEach((b) => {
     const on = b.dataset.nav === state.view;
@@ -430,7 +467,7 @@ document.addEventListener('click', (e) => {
   if (act === 'fav') toast(store.toggleFav(shop.id) ? '已收入航圖 🧭' : '已從航圖移除');
   else if (act === 'visit') openMemo(shop);
   else if (act === 'boost') onBoost(shop, b);
-  else if (act === 'sticker') exportSticker(shop).catch(() => toast('產生貼紙失敗'));
+  else if (act === 'sticker') exportSticker(shop, computeBadges(state.shops, store)).catch(() => toast('產生貼紙失敗'));
   else if (act === 'report') openReport(shop);
   else if (act === 'tags') {
     openTagPanel(shop, (tags) => {

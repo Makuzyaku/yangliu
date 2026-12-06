@@ -133,6 +133,33 @@ export function mapsUrl(shop) {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${shop.city}${shop.district}${shop.name}`)}`;
 }
 
+// Google Maps 網址比對鍵：去除追蹤參數（g_st、g_ep、entry、utm_* 等）、統一網域與結尾斜線；
+// 地點頁網址若帶有 Google 地點代碼（!1s0x…:0x…）就直接用代碼比對。
+const TRACKING_PARAM = /^(g_st|g_ep|entry|utm_[a-z_]+|ved|sa|skid|coh|shorturl|hl|gl|authuser|ucbcb|source|si|fbclid|igsh|igshid|lucs|rclk)$/i;
+
+export function mapKey(u) {
+  let x;
+  try {
+    x = new URL(String(u || '').trim());
+  } catch {
+    return '';
+  }
+  if (x.protocol !== 'https:' && x.protocol !== 'http:') return '';
+  let host = x.hostname.toLowerCase().replace(/^www\./, '').replace(/\.$/, '');
+  let path = x.pathname;
+  try { path = decodeURIComponent(path); } catch { /* 保留原樣 */ }
+  if (host === 'maps.google.com') { host = 'google.com'; path = `/maps${path === '/' ? '' : path}`; }
+  const placeId = `${x.pathname}${x.search}`.match(/!1s(0x[0-9a-f]+:0x[0-9a-f]+)/i);
+  if (placeId) return `place:${placeId[1].toLowerCase()}`;
+  if (path.startsWith('/maps/place/')) path = path.split('/@')[0].replace(/\/data=.*$/, '');
+  path = path.replace(/\/+$/, '');
+  const params = [...x.searchParams.entries()]
+    .filter(([k]) => !TRACKING_PARAM.test(k))
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([k, v]) => `${k}=${v}`);
+  return `${host}${path}${params.length ? `?${params.join('&')}` : ''}`;
+}
+
 export const virusTotalUrl = (u) => `https://www.virustotal.com/gui/search/${encodeURIComponent(String(u || '').trim())}`;
 
 // 台灣時間的 YYYY-MM-DD

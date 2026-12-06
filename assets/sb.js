@@ -91,14 +91,14 @@ export async function invokeFn(name, body) {
   const { data, error } = await c.functions.invoke(name, { body });
   if (error) {
     let code = 'NETWORK';
-    let field;
+    let payload = {};
     try {
-      const j = await error.context.json();
-      code = j.error || code;
-      field = j.field;
+      payload = await error.context.json();
+      code = payload.error || code;
     } catch { /* ignore */ }
     const err = new Error(code);
-    err.field = field;
+    err.field = payload.field;
+    err.data = payload;
     throw err;
   }
   return data;
@@ -115,6 +115,8 @@ const ERROR_TEXT = {
   DAILY_LIMIT: '今天的次數用完了，明天再來',
   ALREADY_BOOSTED: '今天已經推過這間了，明天再推一把！',
   DUPLICATE: '這間店已經在名單上囉',
+  DUPLICATE_MAP: '這個 Google Maps 連結已經是網站上的店家了',
+  MIXED_CITY: '同一組投稿的縣市不同，請先拆開個別審核',
   PENDING_DUPLICATE: '已經有人投稿這間店，正在審核中',
   BANNED: '這個帳號目前無法投稿或回報',
   INVALID: '有欄位格式不正確，請檢查後再送出',

@@ -484,3 +484,60 @@ dialog::backdrop { background: rgba(13, 31, 60, .55); }
 .badge { font-size: .74rem; font-weight: 700; border: 2px solid var(--accent); color: var(--accent); border-radius: 6px; padding: 0 6px; }
 .import-box { width: 100%; min-height: 180px; font-family: "JetBrains Mono", monospace; font-size: .8rem; }
 pre.result { white-space: pre-wrap; font-size: .8rem; background: var(--paper); border: 2px dashed var(--line); padding: 8px; border-radius: 8px; }
+
+/* ---------- 第三批：投稿判重提示卡 ---------- */
+.dup-card {
+  justify-self: stretch; margin-top: 6px; padding: 12px 14px; display: grid; gap: 8px;
+  background: var(--card); border: 3px solid var(--accent); border-radius: 10px; box-shadow: 4px 4px 0 var(--shadow);
+}
+.dup-title { margin: 0; font-weight: 900; font-size: 1.02rem; }
+.dup-why { margin: -4px 0 0; }
+.dup-shop { display: grid; gap: 6px; }
+.dup-force { margin: 0; font-size: .86rem; }
+
+/* ---------- 後台合併審核 ---------- */
+.badge.hot { border-color: var(--accent); color: #fff; background: var(--accent); }
+.sub-list { display: grid; gap: 10px; }
+.sub-entry { border: 2px dashed color-mix(in srgb, var(--line) 40%, transparent); border-radius: 8px; padding: 8px 10px; display: grid; gap: 6px; }
+.reason-text { margin: 0; white-space: pre-wrap; word-break: break-word; }
+
+/* ---------- 圖卡工作室 ---------- */
+dialog.sheet.wide { width: min(920px, calc(100vw - 20px)); }
+.studio { display: grid; gap: 14px; }
+@media (min-width: 760px) { .studio { grid-template-columns: 1.1fr 1fr; align-items: start; } }
+.studio .img-preview { position: relative; margin: 0; }
+.studio-busy { position: absolute; right: 8px; top: 8px; background: var(--ink); color: var(--paper); padding: 2px 8px; border-radius: 6px; }
+.studio-controls { display: grid; gap: 12px; }
+
+/* ---------- 縣市制霸 ---------- */
+.tile.conquered .t-main { stroke: var(--accent); stroke-width: 4; }
+.tile .t-flag { font-size: 11px; pointer-events: none; }
+.conquer { font-size: .8rem; color: var(--accent); }
+.map-head .conquer { white-space: nowrap; }
+
+/* ---------- 成就勳章 ---------- */
+.badge-grid { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+.badge-item {
+  display: grid; gap: 2px; justify-items: center; text-align: center; padding: 10px 8px;
+  border: 2px dashed color-mix(in srgb, var(--line) 50%, transparent); border-radius: 10px; color: var(--muted);
+}
+.badge-item.on { border: 2px solid var(--line); color: var(--ink); background: var(--paper); box-shadow: 3px 3px 0 var(--shadow); }
+.badge-emoji { font-size: 1.8rem; line-height: 1.2; }
+.badge-item b { font-size: .9rem; }
+.badge-item small { font-size: .72rem; }
+.badge-item .ok { color: var(--ok); }
+.badge-bar { width: 80%; height: 8px; border: 1.5px solid var(--line); border-radius: 99px; overflow: hidden; margin-top: 4px; }
+.badge-bar i { display: block; height: 100%; background: var(--wave); }
+
+/* ---------- 盲盒抽店 ---------- */
+.box-filters { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); margin: 8px 0; }
+.box-filters select { width: 100%; }
+.box-count { margin: 6px 0; }
+.empty-box { text-align: center; padding: 16px 8px; border: 2px dashed var(--line); border-radius: 10px; }
+.spinning .gift { display: inline-block; margin-right: 6px; animation: giftShake .3s ease-in-out infinite; }
+@keyframes giftShake { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(8deg); } }
+@media (prefers-reduced-motion: reduce) { .spinning .gift { animation: none; } }
+
+/* ---------- 好友分享的口袋名單 ---------- */
+.shared-head { border-width: 3px; border-color: var(--accent); }
+.share-preview { margin: 0; padding-left: 18px; font-size: .9rem; }

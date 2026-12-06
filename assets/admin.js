@@ -1,7 +1,7 @@
 // 洋流航圖 · 管理員後台
 // 安全性不靠「藏網址」：所有讀寫都由資料庫檢查你的帳號是否在 admins 名單裡。
 
-import { CATEGORIES, CAT, catInfo, toCategoryValue, PRESET_TAG_SET, MAX_CATS, validCustom, esc, nameKey, normCity, mapsUrl, toast, downloadBlob, isGoogleMapsUrl, sourceLevel, virusTotalUrl } from './util.js';
+import { CATEGORIES, CAT, catInfo, toCategoryValue, PRESET_TAG_SET, MAX_CATS, validCustom, mapKey, esc, nameKey, normCity, mapsUrl, toast, downloadBlob, isGoogleMapsUrl, sourceLevel, virusTotalUrl } from './util.js';
 import { sbEnabled, getClient, errText } from './sb.js';
 
 const main = document.getElementById('adminMain');
@@ -163,71 +163,189 @@ const tagBadges = (tags) => (tags || []).map((t) => `<span class="tag">${esc(t)}
 
 // ---------- 待審投稿 ----------
 
+// ---------- 同店待審投稿自動合併 ----------
+// 「同縣市＋同行政區＋正規化店名相同」或「Google Maps 連結相同（去除追蹤參數）」的待審投稿，會歸成同一組。
+// 被「拆開個別審核」的投稿，在這次瀏覽期間會個別顯示（存在 sessionStorage，重新整理也保留）。
+
+const SPLIT_KEY = 'yangliu:adminSplit';
+function loadSplit() {
+  try { return new Set(JSON.parse(sessionStorage.getItem(SPLIT_KEY) || '[]')); } catch { return new Set(); }
+}
+function saveSplit(set) {
+  try { sessionStorage.setItem(SPLIT_KEY, JSON.stringify([...set])); } catch { /* ignore */ }
+}
+
+function groupSubmissions(list, split) {
+  const parent = list.map((_, i) => i);
+  const find = (i) => (parent[i] === i ? i : (parent[i] = find(parent[i])));
+  const byKey = new Map();
+  list.forEach((s, i) => {
+    if (split.has(s.id)) return;
+    const keys = [`n:${s.city}|${s.district}|${nameKey(s.name)}`];
+    const mk = mapKey(s.map_url);
+    if (mk) keys.push(`m:${mk}`);
+    for (const k of keys) {
+      if (byKey.has(k)) parent[find(i)] = find(byKey.get(k));
+      else byKey.set(k, i);
+    }
+  });
+  const groups = new Map();
+  list.forEach((s, i) => {
+    const r = find(i);
+    if (!groups.has(r)) groups.set(r, []);
+    groups.get(r).push(s);
+  });
+  return [...groups.values()].map((g) => g.sort((a, b) => new Date(a.created_at) - new Date(b.created_at)));
+}
+
+const uniq = (arr) => [...new Set(arr.filter(Boolean))];
+
+// 類型：勾選＋額外輸入 → 驗證 1～3 個
+function finalCats(values) {
+  const cats = uniq(values.map(toCategoryValue)).filter((c) => c !== 'other');
+  if (cats.length < 1 || cats.length > MAX_CATS) throw new Error(`類型需要 1～${MAX_CATS} 個（目前 ${cats.length} 個）`);
+  const bad = cats.find((c) => !CAT[c] && !validCustom(c, 2, 10));
+  if (bad) throw new Error(`自訂類型「${bad}」需要 2～10 字，且不能有特殊符號`);
+  return cats;
+}
+
 async function renderPending(body) {
   const { data, error } = await client.from('submissions').select('*').eq('status', 'pending').order('created_at');
   if (error) { body.innerHTML = panel(`<p>${esc(errText(error))}</p>`); return; }
   if (!data.length) { body.innerHTML = panel('<p class="empty">目前沒有待審投稿 🎉</p>'); return; }
 
-  body.innerHTML = panel(data.map((s) => {
-    const sim = similarShops(s.city, s.district, s.name);
-    const exact = sim.some((x) => x.city === s.city && x.district === s.district && nameKey(x.name) === nameKey(s.name));
-    return `<div class="admin-item" data-id="${s.id}">
-      <div class="row between"><b>#${s.id}・${esc(s.city)}${esc(s.district)}</b>
-        <span class="mono small muted">${fmtDate(s.created_at)}</span></div>
-      ${sim.length ? `<p class="dup-box ${exact ? 'warn' : ''}">${exact ? '⚠️ 名單裡已有同名店家：' : '💡 名字相近：'}
-        ${sim.map((x) => `${esc(x.name)}（${esc(x.district)}・${esc(x.status)}）`).join('、')}</p>` : ''}
-      <dl>
-        <dt>投稿者</dt><dd>${esc(s.user_email || s.user_id || '')}</dd>
-        <dt>類型</dt><dd>${catBadges(s.categories?.length ? s.categories : [s.category])}</dd>
-        <dt>標籤</dt><dd>${tagBadges(s.tags)}</dd>
-        <dt>推薦原因</dt><dd>${esc(s.reason)}</dd>
-        <dt>地圖</dt><dd>${mapLinkHtml(s.map_url)}</dd>
-        <dt>佐證</dt><dd>${sourceLinkHtml(s.source_url)}</dd>
-      </dl>
-      <div class="admin-grid">
-        <label>店名<input name="name" value="${esc(s.name)}"></label>
-        <label>行政區<input name="district" value="${esc(s.district)}"></label>
-        <label>類型（逗號分隔，最多 ${MAX_CATS} 個）<input name="categories" value="${esc(catsToText(s.categories?.length ? s.categories : [s.category]))}" title="${esc(CAT_HINT)}"></label>
-        <label>標籤（逗號分隔）<input name="tags" value="${esc((s.tags || []).join(', '))}"></label>
-        <label>地圖連結<input name="map_url" value="${esc(s.map_url)}"></label>
-        <label>前台備註<input name="note" placeholder="卡片上的簡短介紹"></label>
-      </div>
-      <label class="admin-grid"><span>退回原因／給投稿者的備註</span><input name="admin_note" placeholder="例：找不到這間店的資料"></label>
-      <div class="btn-row">
-        <button class="btn primary" data-a="approve">✅ 核准上架</button>
-        <button class="btn" data-a="reject">↩️ 退回</button>
-        <button class="btn danger" data-a="ban">⛔ 退回並封鎖</button>
-      </div>
-    </div>`;
-  }).join(''));
+  const split = loadSplit();
+  const groups = groupSubmissions(data, split);
+  const byShopId = new Map(shops.map((s) => [s.id, s]));
+  const multi = groups.filter((g) => g.length > 1).length;
 
-  body.querySelectorAll('.admin-item').forEach((item) => {
-    const id = Number(item.dataset.id);
+  body.innerHTML = panel(`
+    <p class="hint">共 ${data.length} 筆投稿，整理成 ${groups.length} 組${multi ? `，其中 ${multi} 組是多人投稿同一間店` : ''}。${split.size ? ' <button class="link" id="resetSplit">重設分組</button>' : ''}</p>
+    ${groups.map((g, gi) => {
+      const first = g[0];
+      const n = g.length;
+      const catUnion = uniq(g.flatMap((s) => (s.categories?.length ? s.categories : [s.category]))).filter((c) => c !== 'other');
+      const tagUnion = uniq(g.flatMap((s) => s.tags || []));
+      const names = uniq(g.map((s) => s.name.trim()));
+      const maps = uniq(g.map((s) => s.map_url));
+      const goodMap = maps.find((m) => isGoogleMapsUrl(m)) || maps[0] || '';
+      const sim = similarShops(first.city, first.district, first.name);
+      const mk = mapKey(first.map_url);
+      const mapHit = mk ? shops.find((s) => s.map_url && mapKey(s.map_url) === mk) : null;
+      const acks = g.filter((s) => s.dup_ack);
+      return `<div class="admin-item group" data-gi="${gi}" data-ids="${g.map((s) => s.id).join(',')}">
+        <div class="row between">
+          <b>${esc(first.name)}・${esc(first.city)}${esc(first.district)}</b>
+          ${n > 1 ? `<span class="badge hot">🔥 ${n} 人同時投稿</span>` : `<span class="mono small muted">#${first.id}・${fmtDate(first.created_at)}</span>`}
+        </div>
+        ${mapHit ? `<p class="dup-box warn">⚠️ 這個 Google Maps 地點已經是上架店家：${esc(mapHit.name)}（${esc(mapHit.district)}・${esc(mapHit.status)}）</p>` : ''}
+        ${sim.length ? `<p class="dup-box">💡 名單裡名字相近：${sim.map((x) => `${esc(x.name)}（${esc(x.district)}・${esc(x.status)}）`).join('、')}</p>` : ''}
+        ${acks.map((s) => `<p class="dup-box warn">🏪 投稿人 #${s.id} 表示這不是同一間店（例如不同分店）${s.dup_shop_id ? `，相近的上架店家：${esc(byShopId.get(s.dup_shop_id)?.name || s.dup_shop_id)}` : ''}</p>`).join('')}
+
+        <div class="admin-grid">
+          <label>店名<input name="name" value="${esc(names[0])}"></label>
+          <label>行政區<input name="district" value="${esc(first.district)}"></label>
+          <label>地圖連結<input name="map_url" value="${esc(goodMap)}"></label>
+        </div>
+        ${names.length > 1 ? `<p class="small">其他人寫的店名：${names.slice(1).map((x) => `<button type="button" class="chip small" data-fill="name" data-v="${esc(x)}">${esc(x)}</button>`).join(' ')}</p>` : ''}
+        ${maps.length > 1 ? `<p class="small">其他人附的地圖連結：${maps.filter((m) => m !== goodMap).map((m) => isGoogleMapsUrl(m) ? `<button type="button" class="chip small" data-fill="map_url" data-v="${esc(m)}">使用這個連結</button> <code class="url-text">${esc(m)}</code>` : unsafeUrlBlock(m, '不是 Google Maps 官方網址')).join(' ')}</p>` : ''}
+
+        <fieldset class="field">
+          <legend>類型（所有投稿的聯集，勾選要保留的，最多 ${MAX_CATS} 個）</legend>
+          <div class="chip-list">${catUnion.map((c) => { const ci = catInfo(c); return `<label class="chip-check${ci.custom ? ' custom' : ''}"><input type="checkbox" name="cat" value="${esc(c)}" ${catUnion.length <= MAX_CATS ? 'checked' : ''}> ${ci.emoji} ${esc(ci.label)}${ci.custom ? ' <small>自訂</small>' : ''}</label>`; }).join('')}</div>
+          <input name="cat_extra" placeholder="其他類型（逗號分隔，可留空）" title="${esc(CAT_HINT)}">
+        </fieldset>
+        <fieldset class="field">
+          <legend>特色標籤（所有投稿的聯集，勾選要保留的）</legend>
+          <div class="chip-list">${tagUnion.map((t) => `<label class="chip-check${PRESET_TAG_SET.has(t) ? '' : ' custom'}"><input type="checkbox" name="tag" value="${esc(t)}" checked> ${esc(t)}${PRESET_TAG_SET.has(t) ? '' : ' <small>自訂</small>'}</label>`).join('') || '<span class="small muted">投稿沒有附標籤</span>'}</div>
+          <input name="tag_extra" placeholder="其他標籤（逗號分隔，可留空）">
+        </fieldset>
+
+        <div class="sub-list">
+          ${g.map((s) => `<div class="sub-entry" data-sid="${s.id}">
+            <div class="row between">
+              <span class="mono small muted">#${s.id}・${esc(s.user_email || s.user_id || '')}・${fmtDate(s.created_at)}</span>
+              <button type="button" class="chip small" data-fill="note" data-v="${esc(s.reason)}">用這則當前台備註</button>
+            </div>
+            <p class="reason-text">${esc(s.reason)}</p>
+            <dl>
+              <dt>地圖</dt><dd>${mapLinkHtml(s.map_url)}</dd>
+              <dt>佐證</dt><dd>${sourceLinkHtml(s.source_url)}</dd>
+            </dl>
+            ${n > 1 ? `<div class="btn-row tight"><button type="button" class="btn small danger" data-a="ban-one">⛔ 只退回這則並封鎖此人</button></div>` : ''}
+          </div>`).join('')}
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="note-${gi}">前台備註（卡片上的簡短介紹，可直接編輯）</label>
+          <textarea id="note-${gi}" name="note" rows="2" maxlength="200" placeholder="可以點上面任一則「用這則當前台備註」，或自己寫"></textarea>
+        </div>
+        <div class="field">
+          <label class="field-label" for="anote-${gi}">退回原因／給投稿者的備註</label>
+          <input id="anote-${gi}" name="admin_note" placeholder="例：找不到這間店的資料">
+        </div>
+        <div class="btn-row">
+          <button class="btn primary" data-a="approve">✅ ${n > 1 ? `合併核准上架（${n} 筆 → 1 間）` : '核准上架'}</button>
+          <button class="btn" data-a="reject">↩️ ${n > 1 ? '全部退回' : '退回'}</button>
+          ${n === 1 ? '<button class="btn danger" data-a="ban">⛔ 退回並封鎖</button>' : '<button class="btn ghost" data-a="split">✂️ 拆開個別審核</button>'}
+        </div>
+      </div>`;
+    }).join('')}`);
+
+  body.querySelector('#resetSplit')?.addEventListener('click', () => { saveSplit(new Set()); render(); });
+
+  body.querySelectorAll('.admin-item.group').forEach((item) => {
+    const ids = item.dataset.ids.split(',').map(Number);
     const val = (n) => item.querySelector(`[name="${n}"]`).value.trim();
+    item.addEventListener('click', (e) => {
+      const f = e.target.closest('[data-fill]');
+      if (f) item.querySelector(`[name="${f.dataset.fill}"]`).value = f.dataset.v;
+    });
+    // 類型勾選上限
+    item.addEventListener('change', (e) => {
+      if (e.target.name === 'cat' && e.target.checked && item.querySelectorAll('input[name="cat"]:checked').length > MAX_CATS) {
+        e.target.checked = false;
+        toast(`類型最多 ${MAX_CATS} 個`);
+      }
+    });
     item.querySelectorAll('[data-a]').forEach((btn) => {
       btn.onclick = async () => {
         const a = btn.dataset.a;
-        if (a === 'ban' && !confirm('確定要退回並封鎖這位投稿者嗎？他之後將無法投稿與回報。')) return;
-        if (a === 'approve' && !isGoogleMapsUrl(val('map_url')) && !confirm('地圖連結看起來不是 Google Maps 網址，仍要上架嗎？')) return;
+        if (a === 'split') {
+          const sp = loadSplit();
+          ids.forEach((id) => sp.add(id));
+          saveSplit(sp);
+          render();
+          return;
+        }
+        if ((a === 'ban' || a === 'ban-one') && !confirm('確定要退回並封鎖這位投稿者嗎？他之後將無法投稿與回報。')) return;
+        if (a === 'reject' && ids.length > 1 && !confirm(`確定要退回這一組全部 ${ids.length} 筆投稿嗎？`)) return;
+        if (a === 'approve' && !isGoogleMapsUrl(val('map_url')) && !confirm('地圖連結看起來不是 Google Maps 官方網址，仍要上架嗎？')) return;
         btn.disabled = true;
         try {
           if (a === 'approve') {
-            const cats = textToCats(val('categories'));
-            const { data: newId, error } = await client.rpc('approve_submission', {
-              p_id: id, p_name: val('name'), p_district: val('district'), p_categories: cats,
-              p_tags: splitList(val('tags')), p_note: val('note'), p_map_url: val('map_url'),
+            const cats = finalCats([...item.querySelectorAll('input[name="cat"]:checked')].map((i) => i.value).concat(splitList(val('cat_extra'))));
+            const tags = uniq([...item.querySelectorAll('input[name="tag"]:checked')].map((i) => i.value).concat(splitList(val('tag_extra'))));
+            const { data: newId, error } = await client.rpc('approve_submission_group', {
+              p_ids: ids, p_name: val('name'), p_district: val('district'), p_categories: cats,
+              p_tags: tags, p_note: val('note'), p_map_url: val('map_url'),
             });
             if (error) throw error;
-            toast(`已上架：${newId}`);
+            toast(ids.length > 1 ? `已合併上架：${newId}（${ids.length} 筆投稿都標記為通過）` : `已上架：${newId}`, 3400);
             await loadShops();
-          } else {
-            const { error } = await client.rpc('reject_submission', { p_id: id, p_note: val('admin_note'), p_ban: a === 'ban' });
+          } else if (a === 'reject') {
+            const { error } = await client.rpc('reject_submission_group', { p_ids: ids, p_note: val('admin_note') });
             if (error) throw error;
-            toast(a === 'ban' ? '已退回並封鎖' : '已退回');
+            toast('已退回');
+          } else {
+            const sid = a === 'ban-one' ? Number(btn.closest('[data-sid]').dataset.sid) : ids[0];
+            const { error } = await client.rpc('reject_submission', { p_id: sid, p_note: val('admin_note'), p_ban: true });
+            if (error) throw error;
+            toast('已退回並封鎖');
           }
           render();
         } catch (e) {
-          toast(/[\u4e00-\u9fff]/.test(e.message || '') ? e.message : errText(e), 3200);
+          toast(/[一-鿿]/.test(e.message || '') ? e.message : errText(e), 3400);
           btn.disabled = false;
         }
       };

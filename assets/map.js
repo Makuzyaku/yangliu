@@ -71,12 +71,14 @@ export function tileMapSVG(layout, stats, { selected = '', interactive = true, m
     const attrs = interactive
       ? `role="button" tabindex="0" data-pick="${esc(key)}" aria-pressed="${sel}" aria-label="${esc(desc)}"`
       : 'aria-hidden="true"';
-    return `<g class="tile lv${lv}${sel ? ' sel' : ''}${st.total ? '' : ' empty'}" ${attrs}>
+    const conquered = mode === 'county' && st.landed > 0;
+    return `<g class="tile lv${lv}${sel ? ' sel' : ''}${st.total ? '' : ' empty'}${conquered ? ' conquered' : ''}" ${attrs}>
       <rect class="t-shadow" x="${x + 4}" y="${y + 4}" width="${TILE}" height="${TILE}" rx="6"/>
       <rect class="t-main" x="${x}" y="${y}" width="${TILE}" height="${TILE}" rx="6"/>
       <text class="t-name" x="${x + TILE / 2}" y="${y + 29}" text-anchor="middle" font-size="${size}">${esc(name)}</text>
       <text class="t-count" x="${x + TILE / 2}" y="${y + 50}" text-anchor="middle">${sub}</text>
       ${sel ? `<text class="t-anchor" x="${x + TILE - 8}" y="${y + 14}" text-anchor="middle">⚓</text>` : ''}
+      ${conquered ? `<text class="t-flag" x="${x + 9}" y="${y + 15}" text-anchor="middle">🚩</text>` : ''}
     </g>`;
   }).join('');
   // 寬度：理想是 1:1（方塊 64px），容器太窄時最小縮到 72%（方塊約 46px），再窄就改成左右滑動
@@ -109,6 +111,9 @@ export function districtStats(shops, store, city) {
   }
   return out;
 }
+
+// 全台探索進度：有登陸紀錄的縣市數
+export const conqueredCount = (stats) => Object.values(stats).filter((st) => st.landed > 0).length;
 
 // 各縣市的登陸／總數
 export function countyStats(shops, store) {
