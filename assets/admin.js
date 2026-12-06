@@ -1,7 +1,7 @@
 // 洋流航圖 · 管理員後台
 // 安全性不靠「藏網址」：所有讀寫都由資料庫檢查你的帳號是否在 admins 名單裡。
 
-import { CATEGORIES, CAT, esc, nameKey, normCity, mapsUrl, toast, downloadBlob, isGoogleMapsUrl, sourceLevel, virusTotalUrl } from './util.js';
+import { CATEGORIES, CAT, catInfo, toCategoryValue, PRESET_TAG_SET, MAX_CATS, validCustom, esc, nameKey, normCity, mapsUrl, toast, downloadBlob, isGoogleMapsUrl, sourceLevel, virusTotalUrl } from './util.js';
 import { sbEnabled, getClient, errText } from './sb.js';
 
 const main = document.getElementById('adminMain');
@@ -119,16 +119,18 @@ values ('${esc(user.id)}', '${esc(user.email || '')}');</pre>
 // ---------- 版面 ----------
 
 async function render() {
-  const [{ count: pendingN }, { count: reportN }, { count: feedbackN }] = await Promise.all([
+  const [{ count: pendingN }, { count: reportN }, { count: feedbackN }, { count: tagN }] = await Promise.all([
     client.from('submissions').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
     client.from('reports').select('id', { count: 'exact', head: true }).eq('status', 'open'),
     client.from('feedback').select('id', { count: 'exact', head: true }).eq('status', 'new'),
+    client.from('tag_suggestions').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
   ]);
   const reviewN = shops.filter((s) => s.review_note).length;
   const tabs = [
     ['pending', `📥 待審投稿 (${pendingN ?? 0})`],
     ['reports', `🚩 回報 (${reportN ?? 0})`],
     ['shops', `🏪 店家管理${reviewN ? ` (${reviewN} 待確認)` : ''}`],
+    ['tags', `🏷️ 標籤協作 (${tagN ?? 0})`],
     ['feedback', `📮 意見箱 (${feedbackN ?? 0})`],
     ['import', '📦 批次匯入／快照'],
   ];
@@ -141,10 +143,23 @@ async function render() {
   else if (tab === 'reports') await renderReports(body);
   else if (tab === 'shops') renderShops(body);
   else if (tab === 'feedback') await renderFeedback(body);
+  else if (tab === 'tags') await renderTagCollab(body);
   else renderImport(body);
 }
 
-const catOptions = (sel) => CATEGORIES.map((c) => `<option value="${c.id}" ${c.id === sel ? 'selected' : ''}>${c.emoji} ${c.label}</option>`).join('');
+// 多類型：以「中文名稱, 逗號分隔」編輯；預設類型存 id，其他視為自訂類型
+const catsToText = (cats) => (cats || []).filter((c) => c !== 'other').map((c) => catInfo(c).label).join(', ');
+function textToCats(text) {
+  const cats = [...new Set(splitList(text).map(toCategoryValue))].filter((c) => c && c !== 'other');
+  if (cats.length < 1 || cats.length > MAX_CATS) throw new Error(`類型需要 1～${MAX_CATS} 個`);
+  const bad = cats.find((c) => !CAT[c] && !validCustom(c, 2, 10));
+  if (bad) throw new Error(`自訂類型「${bad}」需要 2～10 字，且不能有特殊符號`);
+  return cats;
+}
+const CAT_HINT = `預設類型：${CATEGORIES.map((c) => c.label).join('、')}；其他文字會成為自訂類型`;
+// 顯示類型／標籤，自訂的加上「自訂」標記
+const catBadges = (cats) => (cats || []).map((c) => { const ci = catInfo(c); return `<span class="pill cat${ci.custom ? ' custom' : ''}">${ci.emoji} ${esc(ci.label)}${ci.custom ? ' <small>自訂</small>' : ''}</span>`; }).join(' ');
+const tagBadges = (tags) => (tags || []).map((t) => `<span class="tag">${esc(t)}${PRESET_TAG_SET.has(t) ? '' : ' <small class="badge warn">自訂</small>'}</span>`).join(' ') || '（無）';
 
 // ---------- 待審投稿 ----------
 
@@ -163,6 +178,8 @@ async function renderPending(body) {
         ${sim.map((x) => `${esc(x.name)}（${esc(x.district)}・${esc(x.status)}）`).join('、')}</p>` : ''}
       <dl>
         <dt>投稿者</dt><dd>${esc(s.user_email || s.user_id || '')}</dd>
+        <dt>類型</dt><dd>${catBadges(s.categories?.length ? s.categories : [s.category])}</dd>
+        <dt>標籤</dt><dd>${tagBadges(s.tags)}</dd>
         <dt>推薦原因</dt><dd>${esc(s.reason)}</dd>
         <dt>地圖</dt><dd>${mapLinkHtml(s.map_url)}</dd>
         <dt>佐證</dt><dd>${sourceLinkHtml(s.source_url)}</dd>
@@ -170,7 +187,7 @@ async function renderPending(body) {
       <div class="admin-grid">
         <label>店名<input name="name" value="${esc(s.name)}"></label>
         <label>行政區<input name="district" value="${esc(s.district)}"></label>
-        <label>類型<select name="category">${catOptions(s.category)}</select></label>
+        <label>類型（逗號分隔，最多 ${MAX_CATS} 個）<input name="categories" value="${esc(catsToText(s.categories?.length ? s.categories : [s.category]))}" title="${esc(CAT_HINT)}"></label>
         <label>標籤（逗號分隔）<input name="tags" value="${esc((s.tags || []).join(', '))}"></label>
         <label>地圖連結<input name="map_url" value="${esc(s.map_url)}"></label>
         <label>前台備註<input name="note" placeholder="卡片上的簡短介紹"></label>
@@ -195,8 +212,9 @@ async function renderPending(body) {
         btn.disabled = true;
         try {
           if (a === 'approve') {
+            const cats = textToCats(val('categories'));
             const { data: newId, error } = await client.rpc('approve_submission', {
-              p_id: id, p_name: val('name'), p_district: val('district'), p_category: val('category'),
+              p_id: id, p_name: val('name'), p_district: val('district'), p_categories: cats,
               p_tags: splitList(val('tags')), p_note: val('note'), p_map_url: val('map_url'),
             });
             if (error) throw error;
@@ -209,7 +227,7 @@ async function renderPending(body) {
           }
           render();
         } catch (e) {
-          toast(errText(e), 3200);
+          toast(/[\u4e00-\u9fff]/.test(e.message || '') ? e.message : errText(e), 3200);
           btn.disabled = false;
         }
       };
@@ -303,7 +321,7 @@ function renderShops(body) {
         <label>店名<input name="name" value="${esc(s.name)}"></label>
         <label>縣市<input name="city" value="${esc(s.city)}"></label>
         <label>行政區<input name="district" value="${esc(s.district)}"></label>
-        <label>類型<select name="category">${catOptions(s.category)}</select></label>
+        <label>類型（逗號分隔，最多 ${MAX_CATS} 個）<input name="categories" value="${esc(catsToText(s.categories?.length ? s.categories : [s.category]))}" title="${esc(CAT_HINT)}"></label>
         <label>標籤（逗號分隔）<input name="tags" value="${esc((s.tags || []).join(', '))}"></label>
         <label>捷運線（逗號分隔）<input name="mrt" value="${esc((s.mrt || []).join(', '))}"></label>
         <label>前台備註<input name="note" value="${esc(s.note)}"></label>
@@ -325,10 +343,11 @@ function renderShops(body) {
     item.querySelector('[data-a="save"]').onclick = async (e) => {
       const btn = e.currentTarget;
       const patch = {
-        name: val('name'), city: normCity(val('city')), district: val('district'), category: val('category'),
+        name: val('name'), city: normCity(val('city')), district: val('district'),
         tags: splitList(val('tags')), mrt: splitList(val('mrt')), note: val('note'), map_url: val('map_url'), status: val('status'),
       };
-      if (!patch.name || !patch.city || !patch.district || !CAT[patch.category]) { toast('店名、縣市、行政區、類型不能空白'); return; }
+      if (!patch.name || !patch.city || !patch.district) { toast('店名、縣市、行政區不能空白'); return; }
+      try { patch.categories = textToCats(val('categories')); } catch (err) { toast(err.message, 3200); return; }
       const clear = item.querySelector('[name="clear_review"]');
       if (clear?.checked) patch.review_note = null;
       btn.disabled = true;
@@ -338,6 +357,81 @@ function renderShops(body) {
         toast('已儲存');
         await loadShops();
         renderShops(body);
+      } catch (err) {
+        toast(errText(err), 3200);
+        btn.disabled = false;
+      }
+    };
+  });
+}
+
+// ---------- 標籤協作 ----------
+
+async function renderTagCollab(body) {
+  const [{ data: sugg, error: e1 }, { data: logs, error: e2 }] = await Promise.all([
+    client.from('tag_suggestions').select('*').eq('status', 'pending').order('created_at').limit(100),
+    client.from('shop_tag_logs').select('*').order('created_at', { ascending: false }).limit(60),
+  ]);
+  if (e1 || e2) { body.innerHTML = panel(`<p>${esc(errText(e1 || e2))}</p>`); return; }
+  const byId = new Map(shops.map((s) => [s.id, s]));
+  const shopLine = (id) => { const s = byId.get(id); return s ? `${esc(s.name)}<span class="mono muted small">・${esc(s.city)}${esc(s.district)}</span>` : esc(id); };
+  const src = (r) => `<span class="mono muted small" title="來源雜湊（不含原始 IP）">#${esc((r.ip_hash || r.device_id || '—').slice(0, 8))}</span>`;
+
+  body.innerHTML = panel(`
+    <h2 class="h2">待審核自訂標籤</h2>
+    <p class="hint">核准後會自動寫入該店家的標籤。可以先修改文字再核准。</p>
+    ${(sugg || []).map((t) => `<div class="admin-item" data-sid="${t.id}">
+      <div class="row between"><b>${shopLine(t.shop_id)}</b><span class="mono small muted">${fmtDate(t.created_at)} ${src(t)}</span></div>
+      <div class="row">
+        <input name="tag" value="${esc(t.tag)}" maxlength="12" aria-label="標籤文字" style="flex:1 1 140px">
+        <button class="btn small primary" data-a="approve">✅ 核准</button>
+        <button class="btn small" data-a="reject">↩️ 退回</button>
+      </div>
+      <p class="small muted">目前標籤：${tagBadges(byId.get(t.shop_id)?.tags)}</p>
+    </div>`).join('') || '<p class="empty">目前沒有待審核的標籤 🎉</p>'}
+  `) + panel(`
+    <h2 class="h2">近期群眾免審標籤紀錄</h2>
+    <p class="hint">訪客從預設標籤直接補上的紀錄（最新 60 筆）。發現亂標，按「撤銷」就會從店家移除。</p>
+    ${(logs || []).map((l) => `<div class="admin-item compact${l.reverted ? ' is-reverted' : ''}" data-lid="${l.id}">
+      <div class="row between">
+        <span><span class="tag">${esc(l.tag)}</span> → ${shopLine(l.shop_id)}</span>
+        <span class="mono small muted">${fmtDate(l.created_at)} ${src(l)}</span>
+      </div>
+      ${l.reverted ? `<p class="small muted">已於 ${fmtDate(l.reverted_at)} 撤銷</p>` : '<div class="btn-row tight"><button class="btn small danger" data-a="revert">↩️ 一鍵撤銷</button></div>'}
+    </div>`).join('') || '<p class="empty">還沒有群眾補標籤的紀錄</p>'}
+  `);
+
+  body.querySelectorAll('[data-sid]').forEach((item) => {
+    const id = Number(item.dataset.sid);
+    item.querySelectorAll('[data-a]').forEach((btn) => {
+      btn.onclick = async () => {
+        btn.disabled = true;
+        try {
+          const { error } = btn.dataset.a === 'approve'
+            ? await client.rpc('approve_tag_suggestion', { p_id: id, p_tag: item.querySelector('[name="tag"]').value.trim() })
+            : await client.rpc('reject_tag_suggestion', { p_id: id });
+          if (error) throw error;
+          toast(btn.dataset.a === 'approve' ? '已核准並寫入店家標籤' : '已退回');
+          await loadShops();
+          render();
+        } catch (err) {
+          toast(errText(err), 3200);
+          btn.disabled = false;
+        }
+      };
+    });
+  });
+  body.querySelectorAll('[data-lid] [data-a="revert"]').forEach((btn) => {
+    btn.onclick = async () => {
+      const item = btn.closest('[data-lid]');
+      if (!confirm('確定撤銷這個標籤？會從店家的標籤中移除。')) return;
+      btn.disabled = true;
+      try {
+        const { error } = await client.rpc('revert_crowd_tag', { p_log_id: Number(item.dataset.lid) });
+        if (error) throw error;
+        toast('已撤銷');
+        await loadShops();
+        render();
       } catch (err) {
         toast(errText(err), 3200);
         btn.disabled = false;
@@ -405,7 +499,7 @@ async function renderFeedback(body) {
 // ---------- 批次匯入／快照 ----------
 
 const EXAMPLE = `[
-  { "city": "新北市", "district": "板橋區", "name": "範例咖啡", "category": "咖啡廳", "tags": ["有貓"], "note": "", "mapUrl": "" }
+  { "city": "新北市", "district": "板橋區", "name": "範例咖啡", "categories": ["咖啡廳", "獨立書店"], "tags": ["有貓", "不限時"], "note": "", "mapUrl": "" }
 ]`;
 
 function parseItems(text) {
@@ -418,7 +512,7 @@ function parseItems(text) {
 function renderImport(body) {
   body.innerHTML = panel(`
     <h2 class="h2">JSON 批次匯入</h2>
-    <p class="hint">貼上店家陣列（或整份 shops.json）。類型可用代碼（cafe）或中文（咖啡廳）。同縣市同區同名的店家會自動略過。</p>
+    <p class="hint">貼上店家陣列（或整份 shops.json）。類型用 categories 陣列（最多 3 個，代碼如 cafe 或中文如 咖啡廳皆可；其他文字會成為自訂類型），舊格式的單一 category 也接受。同縣市同區同名的店家會自動略過。</p>
     <textarea class="import-box" id="importText" placeholder='${esc(EXAMPLE)}'></textarea>
     <div class="btn-row">
       <button class="btn" id="previewBtn">🔍 預覽</button>
@@ -474,6 +568,7 @@ function renderImport(body) {
     const approved = shops.filter((s) => s.status === 'approved').map((s) => ({
       id: s.id, city: s.city, district: s.district, name: s.name, category: s.category, tags: s.tags || [], mrt: s.mrt || [],
       note: s.note || '', mapUrl: s.map_url || '', status: s.status, boost_count: s.boost_count || 0,
+      categories: s.categories?.length ? s.categories : [s.category],
     }));
     const snap = { ...base, updatedAt: new Date().toISOString().slice(0, 10), shops: approved };
     downloadBlob(new Blob([JSON.stringify(snap, null, 1)], { type: 'application/json' }), 'shops.json');

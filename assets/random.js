@@ -22,9 +22,9 @@ const ADJ = {
 };
 
 const STATIONS = [
-  { label: '第一站・吃飽再出發', cats: ['meal', 'snack'] },
-  { label: '第二站・喝一杯歇歇腳', cats: ['cafe', 'dessert'] },
-  { label: '第三站・逛逛小店', cats: ['culture', 'lifestyle'] },
+  { label: '第一站・吃飽再出發', cats: ['meal', 'snack', 'bistro', 'latenight'] },
+  { label: '第二站・喝一杯歇歇腳', cats: ['cafe', 'dessert', 'bakery'] },
+  { label: '第三站・逛逛小店', cats: ['bookstore', 'culture', 'lifestyle', 'oldhouse', 'arts'] },
 ];
 
 let single = null;     // 單抽結果的店家 id
@@ -47,7 +47,7 @@ function pickStation(ctx, city, district, station, excludeId) {
   const all = ctx.shops().filter((s) => s.city === city);
   const districts = [...new Set(all.map((s) => s.district))];
   for (const d of districtOrder(city, district, districts)) {
-    let cands = all.filter((s) => s.district === d && station.cats.includes(s.category) && s.id !== excludeId);
+    let cands = all.filter((s) => s.district === d && s.categories.some((c) => station.cats.includes(c)) && s.id !== excludeId);
     if (avoidLanded) {
       const fresh = cands.filter((s) => !ctx.store.isVisited(s.id));
       if (fresh.length) cands = fresh;

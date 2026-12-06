@@ -1,6 +1,6 @@
 {
- "version": 1,
- "updatedAt": "2026-12-06",
+ "version": 3,
+ "updatedAt": "2026-12-07",
  "regions": {
   "台北市": [
    "北投區",
@@ -35,12 +35,36 @@
    "label": "甜點飲品"
   },
   {
+   "id": "bakery",
+   "label": "烘焙麵包"
+  },
+  {
+   "id": "bistro",
+   "label": "餐酒館"
+  },
+  {
+   "id": "latenight",
+   "label": "深夜食堂"
+  },
+  {
+   "id": "bookstore",
+   "label": "獨立書店"
+  },
+  {
    "id": "culture",
-   "label": "書店文創"
+   "label": "文創小店"
   },
   {
    "id": "lifestyle",
-   "label": "生活選物"
+   "label": "選物店"
+  },
+  {
+   "id": "oldhouse",
+   "label": "老屋空間"
+  },
+  {
+   "id": "arts",
+   "label": "藝文展演"
   },
   {
    "id": "beauty",
@@ -59,7 +83,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
   },
   {
    "id": "tpe-0002",
@@ -74,7 +101,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
   },
   {
    "id": "tpe-0003",
@@ -87,7 +117,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "dessert"
+   ]
   },
   {
    "id": "tpe-0004",
@@ -100,7 +133,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "lifestyle"
+   ]
   },
   {
    "id": "tpe-0005",
@@ -109,13 +145,16 @@
    "name": "張媽媽素食",
    "category": "meal",
    "tags": [
-    "素食"
+    "素食友善"
    ],
    "mrt": [],
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
   },
   {
    "id": "tpe-0006",
@@ -128,7 +167,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
   },
   {
    "id": "tpe-0007",
@@ -141,7 +183,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
   },
   {
    "id": "tpe-0008",
@@ -154,7 +199,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "snack"
+   ]
   },
   {
    "id": "tpe-0009",
@@ -167,7 +215,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
   },
   {
    "id": "tpe-0010",
@@ -180,7 +231,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
   },
   {
    "id": "tpe-0011",
@@ -193,7 +247,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
   },
   {
    "id": "tpe-0012",
@@ -206,7 +263,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
   },
   {
    "id": "tpe-0013",
@@ -219,7 +279,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
   },
   {
    "id": "tpe-0014",
@@ -232,7 +295,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
   },
   {
    "id": "tpe-0015",
@@ -245,7 +311,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
   },
   {
    "id": "tpe-0016",
@@ -258,7 +327,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "dessert"
+   ]
   },
   {
    "id": "tpe-0017",
@@ -271,7 +343,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "snack"
+   ]
   },
   {
    "id": "tpe-0018",
@@ -284,7 +359,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
   },
   {
    "id": "tpe-0019",
@@ -297,7 +375,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
   },
   {
    "id": "tpe-0020",
@@ -310,7 +391,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "dessert"
+   ]
   },
   {
    "id": "tpe-0021",
@@ -323,7 +407,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
   },
   {
    "id": "tpe-0022",
@@ -336,7 +423,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "dessert"
+   ]
   },
   {
    "id": "tpe-0023",
@@ -349,7 +439,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "snack"
+   ]
   },
   {
    "id": "tpe-0024",
@@ -358,13 +451,16 @@
    "name": "素配灶咖",
    "category": "meal",
    "tags": [
-    "素食"
+    "素食友善"
    ],
    "mrt": [],
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
   },
   {
    "id": "tpe-0025",
@@ -377,7 +473,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "beauty"
+   ]
   },
   {
    "id": "tpe-0026",
@@ -390,7 +489,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
   },
   {
    "id": "tpe-0027",
@@ -403,7 +505,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
   },
   {
    "id": "tpe-0028",
@@ -416,7 +521,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
   },
   {
    "id": "tpe-0029",
@@ -429,7 +537,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "snack"
+   ]
   },
   {
    "id": "tpe-0030",
@@ -442,7 +553,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
   },
   {
    "id": "tpe-0031",
@@ -455,7 +569,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
   },
   {
    "id": "tpe-0032",
@@ -468,7 +585,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
   },
   {
    "id": "tpe-0033",
@@ -481,7 +601,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "lifestyle"
+   ]
   },
   {
    "id": "tpe-0034",
@@ -494,7 +617,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
   },
   {
    "id": "tpe-0035",
@@ -507,7 +633,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "snack"
+   ]
   },
   {
    "id": "tpe-0036",
@@ -520,7 +649,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "dessert"
+   ]
   },
   {
    "id": "tpe-0037",
@@ -533,7 +665,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
   },
   {
    "id": "tpe-0038",
@@ -546,7 +681,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
   },
   {
    "id": "tpe-0039",
@@ -559,7 +697,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "dessert"
+   ]
   },
   {
    "id": "tpe-0040",
@@ -572,7 +713,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "lifestyle"
+   ]
   },
   {
    "id": "tpe-0041",
@@ -585,7 +729,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
   },
   {
    "id": "tpe-0042",
@@ -598,7 +745,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
   },
   {
    "id": "tpe-0043",
@@ -611,7 +761,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "dessert"
+   ]
   },
   {
    "id": "tpe-0044",
@@ -624,7 +777,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "snack"
+   ]
   },
   {
    "id": "tpe-0045",
@@ -637,7 +793,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "culture"
+   ]
   },
   {
    "id": "tpe-0046",
@@ -650,7 +809,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "snack"
+   ]
   },
   {
    "id": "tpe-0047",
@@ -663,7 +825,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "snack"
+   ]
   },
   {
    "id": "tpe-0048",
@@ -676,7 +841,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
   },
   {
    "id": "tpe-0049",
@@ -689,7 +857,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
   },
   {
    "id": "tpe-0050",
@@ -702,7 +873,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "dessert"
+   ]
   },
   {
    "id": "tpe-0051",
@@ -715,7 +889,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "lifestyle"
+   ]
   },
   {
    "id": "tpe-0052",
@@ -728,7 +905,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "dessert"
+   ]
   },
   {
    "id": "tpe-0053",
@@ -741,7 +921,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "dessert"
+   ]
   },
   {
    "id": "tpe-0054",
@@ -754,7 +937,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
   },
   {
    "id": "tpe-0055",
@@ -767,7 +953,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "dessert"
+   ]
   },
   {
    "id": "tpe-0056",
@@ -780,7 +969,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
   },
   {
    "id": "tpe-0057",
@@ -793,7 +985,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
   },
   {
    "id": "tpe-0058",
@@ -806,7 +1001,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
   },
   {
    "id": "tpe-0059",
@@ -819,7 +1017,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
   },
   {
    "id": "tpe-0060",
@@ -832,7 +1033,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
   },
   {
    "id": "tpe-0061",
@@ -845,7 +1049,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "snack"
+   ]
   },
   {
    "id": "tpe-0062",
@@ -858,7 +1065,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "beauty"
+   ]
   },
   {
    "id": "tpe-0063",
@@ -871,7 +1081,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
   },
   {
    "id": "tpe-0064",
@@ -884,7 +1097,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
   },
   {
    "id": "tpe-0065",
@@ -897,7 +1113,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
   },
   {
    "id": "tpe-0066",
@@ -910,7 +1129,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "beauty"
+   ]
   },
   {
    "id": "tpe-0067",
@@ -923,7 +1145,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
   },
   {
    "id": "tpe-0068",
@@ -936,7 +1161,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
   },
   {
    "id": "tpe-0069",
@@ -949,7 +1177,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
   },
   {
    "id": "tpe-0070",
@@ -962,7 +1193,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
   },
   {
    "id": "tpe-0071",
@@ -975,7 +1209,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
   },
   {
    "id": "tpe-0072",
@@ -988,7 +1225,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "snack"
+   ]
   },
   {
    "id": "tpe-0073",
@@ -1001,7 +1241,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
   },
   {
    "id": "tpe-0074",
@@ -1014,7 +1257,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
   },
   {
    "id": "tpe-0075",
@@ -1027,7 +1273,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
   },
   {
    "id": "tpe-0076",
@@ -1040,7 +1289,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
   },
   {
    "id": "tpe-0077",
@@ -1053,7 +1305,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
   },
   {
    "id": "tpe-0078",
@@ -1066,7 +1321,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "dessert"
+   ]
   },
   {
    "id": "tpe-0079",
@@ -1079,7 +1337,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
   },
   {
    "id": "tpe-0080",
@@ -1092,7 +1353,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "snack"
+   ]
   },
   {
    "id": "tpe-0081",
@@ -1105,7 +1369,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "culture"
+   ]
   },
   {
    "id": "tpe-0082",
@@ -1118,7 +1385,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "dessert"
+   ]
   },
   {
    "id": "tpe-0083",
@@ -1131,7 +1401,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "lifestyle"
+   ]
   },
   {
    "id": "tpe-0084",
@@ -1144,7 +1417,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "beauty"
+   ]
   },
   {
    "id": "tpe-0085",
@@ -1157,7 +1433,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
   },
   {
    "id": "tpe-0086",
@@ -1170,22 +1449,27 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
   },
   {
    "id": "tpe-0087",
    "city": "台北市",
    "district": "中正區",
    "name": "左轉有書",
-   "category": "culture",
-   "tags": [
-    "獨立書店"
-   ],
+   "category": "bookstore",
+   "tags": [],
    "mrt": [],
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "bookstore",
+    "culture"
+   ]
   },
   {
    "id": "tpe-0088",
@@ -1194,13 +1478,16 @@
    "name": "這島深夜咖啡甜點",
    "category": "cafe",
    "tags": [
-    "深夜"
+    "深夜營業"
    ],
    "mrt": [],
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
   },
   {
    "id": "tpe-0089",
@@ -1213,7 +1500,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
   },
   {
    "id": "tpe-0090",
@@ -1226,7 +1516,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
   },
   {
    "id": "tpe-0091",
@@ -1241,7 +1534,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
   },
   {
    "id": "tpe-0092",
@@ -1254,7 +1550,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "beauty"
+   ]
   },
   {
    "id": "tpe-0093",
@@ -1267,7 +1566,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
   },
   {
    "id": "tpe-0094",
@@ -1280,7 +1582,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
   },
   {
    "id": "tpe-0095",
@@ -1293,7 +1598,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
   },
   {
    "id": "tpe-0096",
@@ -1306,7 +1614,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "dessert"
+   ]
   },
   {
    "id": "tpe-0097",
@@ -1319,7 +1630,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "lifestyle"
+   ]
   },
   {
    "id": "tpe-0098",
@@ -1332,7 +1646,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "dessert"
+   ]
   },
   {
    "id": "tpe-0099",
@@ -1345,7 +1662,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "snack"
+   ]
   },
   {
    "id": "tpe-0100",
@@ -1358,7 +1678,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
   },
   {
    "id": "tpe-0101",
@@ -1371,7 +1694,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
   },
   {
    "id": "tpe-0102",
@@ -1384,7 +1710,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
   },
   {
    "id": "tpe-0103",
@@ -1397,7 +1726,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
   },
   {
    "id": "tpe-0104",
@@ -1410,7 +1742,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
   },
   {
    "id": "tpe-0105",
@@ -1423,7 +1758,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "lifestyle"
+   ]
   },
   {
    "id": "tpe-0106",
@@ -1436,7 +1774,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
   },
   {
    "id": "tpe-0107",
@@ -1449,7 +1790,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "dessert"
+   ]
   },
   {
    "id": "tpe-0108",
@@ -1462,7 +1806,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
   },
   {
    "id": "tpe-0109",
@@ -1475,22 +1822,27 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "dessert"
+   ]
   },
   {
    "id": "tpe-0110",
    "city": "台北市",
    "district": "大安區",
    "name": "Boven雜誌圖書館",
-   "category": "culture",
-   "tags": [
-    "獨立書店"
-   ],
+   "category": "bookstore",
+   "tags": [],
    "mrt": [],
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "bookstore",
+    "culture"
+   ]
   },
   {
    "id": "tpe-0111",
@@ -1503,7 +1855,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
   },
   {
    "id": "tpe-0112",
@@ -1516,7 +1871,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
   },
   {
    "id": "tpe-0113",
@@ -1529,7 +1887,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
   },
   {
    "id": "tpe-0114",
@@ -1542,7 +1903,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "dessert"
+   ]
   },
   {
    "id": "tpe-0115",
@@ -1555,7 +1919,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "dessert"
+   ]
   },
   {
    "id": "tpe-0116",
@@ -1568,7 +1935,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
   },
   {
    "id": "tpe-0117",
@@ -1581,7 +1951,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
   },
   {
    "id": "tpe-0118",
@@ -1594,7 +1967,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "dessert"
+   ]
   },
   {
    "id": "tpe-0119",
@@ -1607,22 +1983,27 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
   },
   {
    "id": "tpe-0120",
    "city": "台北市",
    "district": "文山區",
    "name": "生活在他方",
-   "category": "culture",
-   "tags": [
-    "獨立書店"
-   ],
+   "category": "bookstore",
+   "tags": [],
    "mrt": [],
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "bookstore",
+    "culture"
+   ]
   },
   {
    "id": "tpe-0121",
@@ -1635,22 +2016,27 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "dessert"
+   ]
   },
   {
    "id": "tpe-0122",
    "city": "台北市",
    "district": "文山區",
    "name": "Book Bar",
-   "category": "culture",
-   "tags": [
-    "獨立書店"
-   ],
+   "category": "bookstore",
+   "tags": [],
    "mrt": [],
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "bookstore",
+    "culture"
+   ]
   },
   {
    "id": "tpe-0123",
@@ -1663,7 +2049,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "culture"
+   ]
   },
   {
    "id": "tpe-0124",
@@ -1676,7 +2065,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
   },
   {
    "id": "tpe-0125",
@@ -1689,7 +2081,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "snack"
+   ]
   },
   {
    "id": "tpe-0126",
@@ -1702,7 +2097,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
   },
   {
    "id": "tpe-0127",
@@ -1715,7 +2113,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "lifestyle"
+   ]
   },
   {
    "id": "tpe-0128",
@@ -1728,7 +2129,10 @@
    "note": "",
    "mapUrl": "",
    "status": "approved",
-   "boost_count": 0
+   "boost_count": 0,
+   "categories": [
+    "snack"
+   ]
   }
  ]
 }

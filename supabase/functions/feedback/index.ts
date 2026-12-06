@@ -1,4 +1,4 @@
-// 洋流航圖 · 聯絡航長／意見箱（Edge Function：feedback）
+// 洋流航圖 · 意見回饋／聯絡我們（Edge Function：feedback）
 // 訪客不需要登入，但每則意見都要通過：
 //   0. 來源網域（ALLOWED_ORIGINS）＋蜜罐＋欄位檢查
 //   1. Turnstile 真人驗證

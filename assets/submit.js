@@ -1,18 +1,79 @@
 // 「回報新航點」投稿頁 ＋「回報歇業／資訊有誤」視窗
 // 前端檢查只是讓使用者少走冤枉路，真正的把關在 Edge Function 與資料庫。
 
-import { CATEGORIES, TAGS, DEFAULT_CITY, esc, nameKey, charLen, isGoogleMapsUrl, sourceLevel, toast } from './util.js';
+import {
+  CATEGORIES, TAGS, MAX_CATS, MAX_TAGS, DEFAULT_CITY, esc, nameKey, charLen, isGoogleMapsUrl, sourceLevel,
+  toast, validCustom, blurOnBlankTap,
+} from './util.js';
 import { TW_REGIONS, districtsOf, isValidDistrict } from './taiwan-districts.js';
 import { sbEnabled, getClient, getUser, getTurnstileToken, ensureSession, invokeFn, errText, errCode } from './sb.js';
 
 const STATUS_TEXT = { pending: '⏳ 審核中', approved: '✅ 已上架', rejected: '↩️ 未通過' };
 const FIELD_TEXT = {
-  name: '店名', city: '縣市', district: '行政區', category: '類型',
+  name: '店名', city: '縣市', district: '行政區', categories: '類型', tags: '特色標籤',
   mapUrl: 'Google Maps 連結', reason: '推薦原因', sourceUrl: '佐證連結',
 };
 const MAP_URL_RULE = '只接受 Google Maps 官方連結：maps.app.goo.gl、goo.gl/maps、www.google.com/maps 或 maps.google.com';
 
 let renderedFor = null; // 避免重繪時清掉填到一半的表單
+
+// ---------- 可複選＋自訂的標籤選擇器 ----------
+// 只有「方塊本身」可以點；周圍空白處不會觸發任何選取。
+function chipPickerHTML({ id, name, presets, customText, customMin, customMax }) {
+  return `<div class="chip-picker" id="${id}">
+    <div class="chip-list">
+      ${presets.map((p) => `<label class="chip-check"><input type="checkbox" name="${name}" value="${esc(p.value)}"> ${p.emoji} ${esc(p.label)}</label>`).join('')}
+      <button type="button" class="chip add-custom" data-open-custom>＋ ${esc(customText)}</button>
+    </div>
+    <div class="custom-row" hidden>
+      <input type="text" class="custom-input" maxlength="${customMax}" placeholder="${customMin}～${customMax} 字" aria-label="${esc(customText)}">
+      <button type="button" class="btn small" data-add-custom>加入</button>
+      <button type="button" class="btn small ghost" data-cancel-custom>取消</button>
+    </div>
+    <small class="hint picker-hint" aria-live="polite"></small>
+  </div>`;
+}
+
+function bindChipPicker(root, { name, max, customMin, customMax, onLimit, countWith }) {
+  const list = root.querySelector('.chip-list');
+  const row = root.querySelector('.custom-row');
+  const input = row.querySelector('.custom-input');
+  const hint = root.querySelector('.picker-hint');
+  const checked = () => [...root.querySelectorAll(`input[name="${name}"]:checked`)];
+  const total = () => checked().length + (countWith ? countWith() : 0);
+  const update = () => { hint.textContent = `已選 ${checked().length}${countWith ? `（標籤合計 ${total()}）` : ''} / 最多 ${max} 個`; };
+
+  root.addEventListener('change', (e) => {
+    if (e.target.name !== name) return;
+    if (e.target.checked && total() > max) {
+      e.target.checked = false;
+      onLimit(`最多只能選 ${max} 個`);
+    }
+    update();
+  });
+  root.querySelector('[data-open-custom]').onclick = () => { row.hidden = false; input.focus(); };
+  root.querySelector('[data-cancel-custom]').onclick = () => { row.hidden = true; input.value = ''; };
+  const add = () => {
+    const v = input.value.trim().replace(/\s+/g, ' ');
+    if (!validCustom(v, customMin, customMax)) { onLimit(`請輸入 ${customMin}～${customMax} 個字（不能放網址或特殊符號）`); return; }
+    const exists = [...root.querySelectorAll(`input[name="${name}"]`)].find((i) => i.value === v);
+    if (exists) { exists.checked = true; root.dispatchEvent(new Event('change')); }
+    else {
+      if (total() >= max) { onLimit(`最多只能選 ${max} 個`); return; }
+      const label = document.createElement('label');
+      label.className = 'chip-check custom';
+      label.innerHTML = `<input type="checkbox" name="${name}" value="${esc(v)}" checked> 🏷️ ${esc(v)}`;
+      list.insertBefore(label, list.querySelector('[data-open-custom]'));
+    }
+    input.value = '';
+    row.hidden = true;
+    update();
+  };
+  root.querySelector('[data-add-custom]').onclick = add;
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } });
+  update();
+  return { values: () => checked().map((i) => i.value), reset: () => { root.querySelectorAll('.chip-check.custom').forEach((x) => x.remove()); update(); }, update };
+}
 
 export async function renderSubmit(el, ctx, force = false) {
   if (!sbEnabled) {
@@ -58,36 +119,53 @@ export async function renderSubmit(el, ctx, force = false) {
     ${rules}
     <form id="subForm" class="form" novalidate>
       <div class="form-errors" id="formErrors" role="alert" hidden></div>
-      <label>店名 <b class="req">*</b>
-        <input name="shopName" required maxlength="60" autocomplete="off" placeholder="例：洋流咖啡">
-      </label>
-      <div class="dup-box" id="dupBox" hidden></div>
-      <div class="row two">
-        <label>縣市 <b class="req">*</b>
-          <select name="city">${TW_REGIONS.map((g) => `<optgroup label="${g.region}">${g.cities.map(({ city }) => `<option ${city === DEFAULT_CITY ? 'selected' : ''}>${city}</option>`).join('')}</optgroup>`).join('')}</select>
-        </label>
-        <label>行政區 <b class="req">*</b><span id="districtField"></span></label>
+
+      <div class="field">
+        <label class="field-label" for="fShopName">店名 <b class="req">*</b></label>
+        <input id="fShopName" name="shopName" required maxlength="60" autocomplete="off" placeholder="例：洋流咖啡">
+        <div class="dup-box" id="dupBox" hidden></div>
       </div>
-      <label>類型 <b class="req">*</b>
-        <select name="category" required><option value="">請選擇</option>
-          ${CATEGORIES.map((c) => `<option value="${c.id}">${c.emoji} ${c.label}</option>`).join('')}</select>
-      </label>
-      <fieldset class="tag-pick"><legend>特色標籤（選填）</legend>
-        ${TAGS.map((t) => `<label class="chip-check"><input type="checkbox" name="tags" value="${esc(t.id)}"> ${t.emoji} ${esc(t.id)}</label>`).join('')}
+
+      <div class="row two">
+        <div class="field">
+          <label class="field-label" for="fCity">縣市 <b class="req">*</b></label>
+          <select id="fCity" name="city">${TW_REGIONS.map((g) => `<optgroup label="${g.region}">${g.cities.map(({ city }) => `<option ${city === DEFAULT_CITY ? 'selected' : ''}>${city}</option>`).join('')}</optgroup>`).join('')}</select>
+        </div>
+        <div class="field">
+          <label class="field-label" for="fDistrict">行政區 <b class="req">*</b></label>
+          <select id="fDistrict" name="district" required></select>
+        </div>
+      </div>
+
+      <fieldset class="field">
+        <legend>類型 <b class="req">*</b> <span class="muted small">（可複選，最多 ${MAX_CATS} 個）</span></legend>
+        ${chipPickerHTML({ id: 'catPicker', name: 'cats', presets: CATEGORIES.map((c) => ({ value: c.id, label: c.label, emoji: c.emoji })), customText: '自訂類型', customMin: 2, customMax: 10 })}
       </fieldset>
-      <label>Google Maps 連結 <b class="req">*</b>
-        <input name="mapUrl" type="url" required inputmode="url" placeholder="https://maps.app.goo.gl/…">
+
+      <fieldset class="field">
+        <legend>特色標籤 <span class="muted small">（選填，含自訂最多 ${MAX_TAGS} 個）</span></legend>
+        ${chipPickerHTML({ id: 'tagPicker', name: 'tags', presets: TAGS.map((t) => ({ value: t.id, label: t.id, emoji: t.emoji })), customText: '自訂標籤', customMin: 2, customMax: 12 })}
+      </fieldset>
+
+      <div class="field">
+        <label class="field-label" for="fMapUrl">Google Maps 連結 <b class="req">*</b></label>
+        <input id="fMapUrl" name="mapUrl" type="url" required inputmode="url" placeholder="https://maps.app.goo.gl/…">
         <small class="hint">在 Google Maps 打開店家 → 分享 → 複製連結（例：https://maps.app.goo.gl/…）</small>
         <small class="url-check" id="mapCheck" hidden></small>
-      </label>
-      <label>推薦原因 <b class="req">*</b>
-        <textarea name="reason" required rows="4" maxlength="500" placeholder="為什麼推薦？友善在哪裡？（至少 15 字）"></textarea>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="fReason">推薦原因 <b class="req">*</b></label>
+        <textarea id="fReason" name="reason" required rows="4" maxlength="500" placeholder="為什麼推薦？友善在哪裡？（至少 15 字）"></textarea>
         <small class="hint"><span id="reasonCount">0</span> / 至少 15 字</small>
-      </label>
-      <label>佐證來源連結（選填）
-        <input name="sourceUrl" type="url" inputmode="url" placeholder="https://… 店家貼文、新聞、粉專等">
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="fSourceUrl">佐證來源連結（選填）</label>
+        <input id="fSourceUrl" name="sourceUrl" type="url" inputmode="url" placeholder="https://… 店家貼文、新聞、粉專等">
         <small class="url-check" id="sourceCheck" hidden></small>
-      </label>
+      </div>
+
       <div class="hp" aria-hidden="true"><label>網站<input name="website" tabindex="-1" autocomplete="off"></label></div>
       <button class="btn primary huge" type="submit" id="subBtn">🌊 送出新航點</button>
     </form>
@@ -98,10 +176,16 @@ export async function renderSubmit(el, ctx, force = false) {
   </section>`;
 
   const form = el.querySelector('#subForm');
-  const districtField = el.querySelector('#districtField');
+  blurOnBlankTap(form);
+  const errBox = el.querySelector('#formErrors');
+  const flash = (msg) => toast(msg, 2600);
+
+  const catPicker = bindChipPicker(el.querySelector('#catPicker'), { name: 'cats', max: MAX_CATS, customMin: 2, customMax: 10, onLimit: flash });
+  const tagPicker = bindChipPicker(el.querySelector('#tagPicker'), { name: 'tags', max: MAX_TAGS, customMin: 2, customMax: 12, onLimit: flash });
+
   const setDistrictField = () => {
     const list = districtsOf(form.city.value);
-    districtField.innerHTML = `<select name="district" required><option value="">請選擇（${list.length} 區）</option>${list.map((d) => `<option>${esc(d)}</option>`).join('')}</select>`;
+    form.district.innerHTML = `<option value="">請選擇（${list.length} 區）</option>${list.map((d) => `<option>${esc(d)}</option>`).join('')}`;
     checkDup();
   };
 
@@ -123,6 +207,9 @@ export async function renderSubmit(el, ctx, force = false) {
   };
 
   form.city.onchange = setDistrictField;
+  form.shopName.oninput = checkDup;
+  form.reason.oninput = () => { el.querySelector('#reasonCount').textContent = charLen(form.reason.value); };
+  setDistrictField();
 
   // 連結即時檢查：地圖連結嚴格白名單；佐證連結分綠燈／黃燈
   const mapCheck = el.querySelector('#mapCheck');
@@ -142,9 +229,6 @@ export async function renderSubmit(el, ctx, force = false) {
     else if (lv === 'unknown') showCheck(sourceCheck, 'warn', '⚠️ 不在常見來源清單，可以送出，但管理員會先查毒再審核');
     else showCheck(sourceCheck, 'bad', '⛔ 連結需以 https:// 開頭');
   };
-  form.shopName.oninput = checkDup;
-  form.reason.oninput = () => { el.querySelector('#reasonCount').textContent = charLen(form.reason.value); };
-  setDistrictField();
 
   el.querySelector('#logoutBtn').onclick = async () => {
     const c = await getClient();
@@ -158,30 +242,35 @@ export async function renderSubmit(el, ctx, force = false) {
     const v = {
       name: form.shopName.value.trim(),
       city: form.city.value,
-      district: (form.district?.value || '').trim(),
-      category: form.category.value,
-      tags: [...form.querySelectorAll('input[name="tags"]:checked')].map((i) => i.value),
+      district: form.district.value.trim(),
+      categories: catPicker.values(),
+      tags: tagPicker.values(),
       mapUrl: form.mapUrl.value.trim(),
       reason: form.reason.value.trim(),
       sourceUrl: form.sourceUrl.value.trim(),
       website: form.website.value,
     };
     form.querySelectorAll('.invalid').forEach((x) => x.classList.remove('invalid'));
-    const mark = (field, msg) => { errs.push(msg); form.elements.namedItem(field === 'name' ? 'shopName' : field)?.classList?.add('invalid'); };
+    const mark = (field, msg) => {
+      errs.push(msg);
+      const target = { name: '#fShopName', district: '#fDistrict', categories: '#catPicker', mapUrl: '#fMapUrl', reason: '#fReason', sourceUrl: '#fSourceUrl' }[field];
+      if (target) form.querySelector(target)?.classList.add('invalid');
+    };
     if (!v.name) mark('name', '請填寫店名');
     if (!isValidDistrict(v.city, v.district)) mark('district', '請選擇行政區');
-    if (!v.category) mark('category', '請選擇類型');
+    if (v.categories.length < 1) mark('categories', '請至少選擇 1 個類型');
+    if (v.categories.length > MAX_CATS) mark('categories', `類型最多 ${MAX_CATS} 個`);
+    if (v.tags.length > MAX_TAGS) mark('tags', `特色標籤最多 ${MAX_TAGS} 個`);
     if (!isGoogleMapsUrl(v.mapUrl)) mark('mapUrl', MAP_URL_RULE);
     if (charLen(v.reason) < 15) mark('reason', `推薦原因至少 15 字（目前 ${charLen(v.reason)} 字）`);
     if (v.sourceUrl && sourceLevel(v.sourceUrl) === 'invalid') mark('sourceUrl', '佐證連結需以 https:// 開頭');
-    const box = el.querySelector('#formErrors');
     if (errs.length) {
-      box.hidden = false;
-      box.innerHTML = `<ul>${errs.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
-      box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      errBox.hidden = false;
+      errBox.innerHTML = `<ul>${errs.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
+      errBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
-    box.hidden = true;
+    errBox.hidden = true;
 
     const btn = el.querySelector('#subBtn');
     btn.disabled = true;
@@ -191,6 +280,8 @@ export async function renderSubmit(el, ctx, force = false) {
       await invokeFn('submit', { ...v, turnstileToken });
       toast('🌊 收到你的新航點！審核通過後就會上架', 3800);
       form.reset();
+      catPicker.reset();
+      tagPicker.reset();
       setDistrictField();
       el.querySelector('#reasonCount').textContent = '0';
       dupBox.hidden = true;
@@ -202,8 +293,8 @@ export async function renderSubmit(el, ctx, force = false) {
       let msg = errText(err);
       if (code === 'INVALID' && err.field && FIELD_TEXT[err.field]) msg = `「${FIELD_TEXT[err.field]}」格式不正確`;
       if (code === 'BAD_MAP_URL') msg = MAP_URL_RULE;
-      box.hidden = false;
-      box.innerHTML = esc(msg);
+      errBox.hidden = false;
+      errBox.innerHTML = esc(msg);
     } finally {
       btn.disabled = false;
       btn.textContent = '🌊 送出新航點';
@@ -241,13 +332,16 @@ export function openReport(shop) {
     <h3>回報：${esc(shop.name)}</h3>
     <p class="hint">回報只會送給管理員查核，不會自動隱藏店家。</p>
     <fieldset class="radio-list">
-      <label><input type="radio" name="kind" value="closed" checked> 🚪 已歇業／搬遷</label>
-      <label><input type="radio" name="kind" value="wrong"> ✏️ 資訊有誤（地點、類型等）</label>
-      <label><input type="radio" name="kind" value="other"> 💬 其他</label>
+      <legend>回報類型</legend>
+      <label class="opt"><input type="radio" name="kind" value="closed" checked> 🚪 已歇業／搬遷</label>
+      <label class="opt"><input type="radio" name="kind" value="wrong"> ✏️ 資訊有誤（地點、類型等）</label>
+      <label class="opt"><input type="radio" name="kind" value="other"> 💬 其他</label>
     </fieldset>
-    <label>說明 <small class="hint">（選「資訊有誤／其他」時至少 5 字）</small>
-      <textarea name="detail" rows="3" maxlength="300" placeholder="哪裡有誤？正確的資訊是？"></textarea>
-    </label>
+    <div class="field">
+      <label class="field-label" for="rDetail">說明</label>
+      <textarea id="rDetail" name="detail" rows="3" maxlength="300" placeholder="哪裡有誤？正確的資訊是？"></textarea>
+      <small class="hint">選「資訊有誤／其他」時至少 5 字</small>
+    </div>
     <div class="hp" aria-hidden="true"><label>網站<input name="website" tabindex="-1" autocomplete="off"></label></div>
     <p class="form-errors" hidden></p>
     <div class="btn-row">
@@ -256,6 +350,7 @@ export function openReport(shop) {
     </div>
   </form>`;
   const form = dlg.querySelector('form');
+  blurOnBlankTap(form);
   const errBox = dlg.querySelector('.form-errors');
   form.addEventListener('submit', async (e) => {
     if (e.submitter?.value !== 'send') return;

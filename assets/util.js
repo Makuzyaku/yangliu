@@ -2,25 +2,73 @@
 
 import { CITY_LIST } from './taiwan-districts.js';
 
+// ---------- 類型與標籤（與 Edge Functions、003_upgrade.sql 的清單一致） ----------
+
+// 預設類型（id 永久不變；label 可以調整）
 export const CATEGORIES = [
   { id: 'meal', label: '正餐', emoji: '🍚' },
   { id: 'snack', label: '小吃', emoji: '🥟' },
   { id: 'cafe', label: '咖啡廳', emoji: '☕' },
   { id: 'dessert', label: '甜點飲品', emoji: '🍧' },
-  { id: 'culture', label: '書店文創', emoji: '📖' },
-  { id: 'lifestyle', label: '生活選物', emoji: '🧺' },
+  { id: 'bakery', label: '烘焙麵包', emoji: '🥐' },
+  { id: 'bistro', label: '餐酒館', emoji: '🍷' },
+  { id: 'latenight', label: '深夜食堂', emoji: '🏮' },
+  { id: 'bookstore', label: '獨立書店', emoji: '📚' },
+  { id: 'culture', label: '文創小店', emoji: '🎨' },
+  { id: 'lifestyle', label: '選物店', emoji: '🧺' },
+  { id: 'oldhouse', label: '老屋空間', emoji: '🏚️' },
+  { id: 'arts', label: '藝文展演', emoji: '🎭' },
   { id: 'beauty', label: '美髮養生', emoji: '💈' },
 ];
 export const CAT = Object.fromEntries(CATEGORIES.map((c) => [c.id, c]));
+export const MAX_CATS = 3;
 
+// 舊名稱 → id（匯入舊資料或手打中文時使用）
+const CAT_ALIASES = { 書店文創: 'culture', 生活選物: 'lifestyle', 甜點烘焙: 'bakery', 甜點: 'dessert', 其他: 'other' };
+
+// 類型顯示資訊：預設類型用 emoji＋名稱；自訂類型直接顯示文字
+export function catInfo(c) {
+  if (CAT[c]) return CAT[c];
+  if (c === 'other') return { id: 'other', label: '其他', emoji: '🏷️' };
+  return { id: c, label: c, emoji: '🏷️', custom: true };
+}
+
+// 把「咖啡廳」「cafe」「黑膠唱片行」轉成要存的值（預設類型存 id，自訂類型存文字）
+export function toCategoryValue(text) {
+  const t = String(text || '').trim();
+  if (CAT[t]) return t;
+  const byLabel = CATEGORIES.find((c) => c.label === t);
+  if (byLabel) return byLabel.id;
+  return CAT_ALIASES[t] || t;
+}
+
+// 預設特色標籤
 export const TAGS = [
   { id: '有貓', emoji: '🐱' },
-  { id: '素食', emoji: '🌱' },
-  { id: '深夜', emoji: '🌙' },
+  { id: '寵物友善', emoji: '🐶' },
+  { id: '不限時', emoji: '⏳' },
+  { id: '有插座', emoji: '🔌' },
+  { id: '一人友善', emoji: '🧍' },
+  { id: '深夜營業', emoji: '🌙' },
+  { id: '素食友善', emoji: '🌱' },
   { id: '早餐', emoji: '🍳' },
-  { id: '獨立書店', emoji: '📚' },
+  { id: '復古裝潢', emoji: '🪑' },
+  { id: '銅板價', emoji: '🪙' },
+  { id: '氣氛安靜', emoji: '🤫' },
+  { id: '老闆親切', emoji: '😊' },
+  { id: '親子友善', emoji: '👶' },
 ];
 export const TAG_EMOJI = Object.fromEntries(TAGS.map((t) => [t.id, t.emoji]));
+export const PRESET_TAG_SET = new Set(TAGS.map((t) => t.id));
+export const MAX_TAGS = 8;
+
+// 自訂類型／標籤：只能是文字、數字、空白與少數符號（不能放網址）
+const CUSTOM_RE = /^[\p{L}\p{N}][\p{L}\p{N} ·・&＆+\-]*$/u;
+export function validCustom(text, min, max) {
+  const t = String(text || '').trim().replace(/\s+/g, ' ');
+  const n = Array.from(t).length;
+  return n >= min && n <= max && CUSTOM_RE.test(t) && !/https?|www\.|\.(com|tw|net|org)/i.test(t);
+}
 
 export const CITIES = CITY_LIST;
 
@@ -108,6 +156,29 @@ export function downloadBlob(blob, filename) {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+
+// 每台裝置一組隨機代碼（只用來做冷卻與每日次數限制，不含任何個人資料）
+export function deviceId() {
+  try {
+    let id = localStorage.getItem('yangliu:device');
+    if (!id) {
+      id = crypto.randomUUID ? crypto.randomUUID() : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+      localStorage.setItem('yangliu:device', id);
+    }
+    return id;
+  } catch {
+    return '';
+  }
+}
+
+// 點表單裡的空白處 → 讓目前聚焦的輸入框失焦（iOS 預設不會這樣做）
+export function blurOnBlankTap(root) {
+  root.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('input, select, textarea, button, a, label, [contenteditable], [role="button"]')) return;
+    const a = document.activeElement;
+    if (a && a !== document.body && root.contains(a)) a.blur();
+  });
 }
 
 let toastTimer;

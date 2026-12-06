@@ -1,10 +1,12 @@
 // 風格化方塊地圖（雙層）
 // 第一層：全台 22 縣市方塊（依地理位置大致排列），顯示上架店家數，0 間的縣市以虛線淡色呈現「待開荒」。
-// 第二層：點選縣市後展開行政區方塊。台北市使用手排的地理版面，其他縣市自動排成方格。
+// 第二層：點選縣市後展開行政區方塊。22 縣市都依實際地理方位排位（見 district-layouts.js）。
+// 行政區多的縣市（例如高雄 38 區）在手機上維持好點的方塊大小，可左右滑動。
 // 點亮規則：已登陸 0 間＝米白、1–2 間＝水藍、3 間以上＝洋流橘紅。
 
 import { esc, shortDistrict } from './util.js';
 import { districtsOf } from './taiwan-districts.js';
+import { DISTRICT_LAYOUTS } from './district-layouts.js';
 
 export const TILE = 64;
 export const STEP = 74;
@@ -27,25 +29,11 @@ export const COUNTY_LAYOUT = {
   ],
 };
 
-// 手排的行政區地理版面（其他縣市會自動排成方格）
-const HAND_LAYOUTS = {
-  台北市: {
-    cols: 5,
-    rows: 4,
-    tiles: [
-      { key: '北投區', c: 1, r: 0 }, { key: '士林區', c: 2, r: 0 }, { key: '內湖區', c: 3, r: 0 },
-      { key: '大同區', c: 1, r: 1 }, { key: '中山區', c: 2, r: 1 }, { key: '松山區', c: 3, r: 1 }, { key: '南港區', c: 4, r: 1 },
-      { key: '萬華區', c: 0, r: 2 }, { key: '中正區', c: 1, r: 2 }, { key: '大安區', c: 2, r: 2 }, { key: '信義區', c: 3, r: 2 },
-      { key: '文山區', c: 2, r: 3 },
-    ],
-  },
-};
-
 const cache = {};
 
-// 取得某縣市的行政區版面；沒有手排版面時自動排成方格
+// 取得某縣市的行政區版面；資料裡出現清單以外的縣市時，才自動排成方格
 export function layoutFor(city) {
-  if (HAND_LAYOUTS[city]) return HAND_LAYOUTS[city];
+  if (DISTRICT_LAYOUTS[city]) return DISTRICT_LAYOUTS[city];
   if (cache[city]) return cache[city];
   const ds = districtsOf(city);
   if (!ds.length) return null;
@@ -91,7 +79,10 @@ export function tileMapSVG(layout, stats, { selected = '', interactive = true, m
       ${sel ? `<text class="t-anchor" x="${x + TILE - 8}" y="${y + 14}" text-anchor="middle">⚓</text>` : ''}
     </g>`;
   }).join('');
-  return `<svg class="tile-map ${mode}" viewBox="0 0 ${w} ${h}" role="${interactive ? 'group' : 'img'}" aria-label="${esc(label)}">${tiles}</svg>`;
+  // 寬度：理想是 1:1（方塊 64px），容器太窄時最小縮到 72%（方塊約 46px），再窄就改成左右滑動
+  const svg = `<svg class="tile-map ${mode}" viewBox="0 0 ${w} ${h}" style="width:${w}px;min-width:${Math.round(w * 0.72)}px" role="${interactive ? 'group' : 'img'}" aria-label="${esc(label)}">${tiles}</svg>`;
+  const wide = layout.cols >= 6;
+  return `<div class="tile-scroll${wide ? ' wide' : ''}">${svg}</div>${wide ? '<p class="scroll-hint mono small">← 方塊較多，可左右滑動 →</p>' : ''}`;
 }
 
 // 掛上點擊與鍵盤事件

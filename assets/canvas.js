@@ -3,7 +3,7 @@
 
 import { drawRibbon, computeUnlocks, CANVAS_FONTS, RW, UNLOCK_AT } from './ribbons.js';
 import { layoutFor, districtList, districtStats, litLevel, TILE, STEP, PAD } from './map.js';
-import { CAT, shortDistrict, downloadBlob, toast } from './util.js';
+import { catInfo, shortDistrict, downloadBlob, toast } from './util.js';
 
 const PAL = {
   light: { bg: '#F7F4EC', ink: '#141414', card: '#FFFDF7', strip: '#141414', stripText: '#F7F4EC', muted: '#5B574E', lv: ['#F7F4EC', '#7EC8E3', '#E84A27'], tileText: '#141414' },
@@ -285,7 +285,7 @@ function fitName(ctx, name, maxW) {
 }
 
 export async function exportSticker(shop) {
-  const cat = CAT[shop.category];
+  const cat = catInfo((shop.categories && shop.categories[0]) || shop.category);
   const today = new Date().toLocaleDateString('zh-TW', { timeZone: 'Asia/Taipei' });
   const meta = `${shop.district} · ${cat ? `${cat.emoji} ${cat.label}` : ''} · ${today}`;
   await ensureFonts([shop.name, meta, '已登陸⚓️LANDED', STRIP_TEXT]);

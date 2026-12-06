@@ -13,6 +13,26 @@
 
 ---
 
+## 升級到第二批功能（003）：多類型店家、擴充標籤、群眾協作補標籤
+
+已經部署過 002 的專案，照下面 5 步升級：
+
+1. **資料庫**：SQL Editor 貼上 `supabase/migrations/003_upgrade.sql` 全文執行（可以重複執行）。舊的單一類型會自動轉成多類型；舊標籤會自動更名（素食→素食友善、深夜→深夜營業），「獨立書店」從標籤改成類型。
+   - ⚠️ 跑過 003 之後**不要再執行 002**（002 裡的舊版函式授權會找不到）。全新安裝只要跑 `schema.sql`。
+2. **更新 submit 函式**：用新版 `supabase/functions/submit/index.ts` 整份取代後 Deploy。
+3. **新增 shop-tags 函式**：Deploy a new function → 名稱填 **`shop-tags`**，貼上 `supabase/functions/shop-tags/index.ts`，Deploy 後把 **Verify JWT 關閉**。會沿用現有的 `TURNSTILE_SECRET`、`ALLOWED_ORIGINS`、`FEEDBACK_SALT`。
+4. **（選擇性）更新 feedback 函式**：這次只改了註解用語，不更新也可以正常運作。
+5. **前端**：上傳升級包裡的檔案覆蓋舊檔（升級包不含 `assets/config.js`）。快取版本已升到 `yangliu-v3`。
+
+升級後的變化：
+- **類型改成可複選（最多 3 個）**，預設類型擴充為 13 種：正餐、小吃、咖啡廳、甜點飲品、烘焙麵包、餐酒館、深夜食堂、獨立書店、文創小店、選物店、老屋空間、藝文展演、美髮養生。投稿時也可以自訂類型（2～10 字）。原本的「書店文創」改稱「文創小店」、「生活選物」改稱「選物店」，類型代碼不變，舊連結照常可用。
+- **預設標籤擴充為 13 個**：有貓、寵物友善、不限時、有插座、一人友善、深夜營業、素食友善、早餐、復古裝潢、銅板價、氣氛安靜、老闆親切、親子友善。投稿可自訂標籤（2～12 字），類型與標籤合計最多 8 個標籤。
+- **店家卡片新增「＋補充標籤」**：從預設標籤補充免審核、立即生效（同一網路或裝置每天最多 5 個）；建議新的特色標籤要經過管理員審核。
+- **22 縣市的行政區方塊都依實際地理方位排位**；行政區多的縣市在手機上可以左右滑動。
+- 意見箱用語改為「意見回饋／聯絡我們」。
+
+---
+
 ## 已經部署過舊版？請看這裡：第一批功能升級
 
 這一版新增了全台 22 縣市 × 368 區、連結防毒防釣魚、意見箱和隱藏管理入口。已經部署過的專案，照下面 4 步升級即可：
@@ -43,7 +63,9 @@
 │  ├─ app.js           前台主程式：資料、篩選、網址同步、卡片
 │  ├─ util.js          共用常數（類型、標籤）、連結白名單與小工具
 │  ├─ taiwan-districts.js  全台 22 縣市 × 368 鄉鎮市區（北中南東離島分組）
-│  ├─ feedback.js      意見箱表單、隱藏管理入口彩蛋
+│  ├─ district-layouts.js  22 縣市行政區方塊的地理排位
+│  ├─ feedback.js      意見回饋表單、隱藏管理入口彩蛋
+│  ├─ tags.js          「＋補充標籤」面板
 │  ├─ store.js         個人紀錄（localStorage）
 │  ├─ sb.js            Supabase 連線、Turnstile、匿名身分
 │  ├─ map.js           雙層方塊地圖（全台縣市 → 行政區）
@@ -58,11 +80,13 @@
 │  ├─ schema.sql       全新安裝用：資料表、RLS、GRANT、觸發器、函式（已含 002）
 │  ├─ seed.sql         初始 128 間店家
 │  ├─ migrations/
-│  │  └─ 002_upgrade.sql   舊版升級用
+│  │  ├─ 002_upgrade.sql   第一批升級
+│  │  └─ 003_upgrade.sql   第二批升級
 │  └─ functions/
 │     ├─ submit/index.ts     投稿驗證（含 368 區與連結白名單）
 │     ├─ report/index.ts     回報驗證
-│     └─ feedback/index.ts   意見箱驗證
+│     ├─ feedback/index.ts   意見箱驗證
+│     └─ shop-tags/index.ts  群眾補標籤、建議標籤
 └─ .github/workflows/keepalive.yml   每日喚醒＋更新快照
 ```
 
@@ -123,8 +147,8 @@
 
 1. Supabase 左側選 **Edge Functions → Deploy a new function → Via Editor**。
 2. 函式名稱填 **`submit`**（名稱必須完全一樣），把編輯器內容全部刪掉，貼上 `supabase/functions/submit/index.ts`，按 **Deploy**。
-3. 用同樣方式建立 **`report`**（貼上 `supabase/functions/report/index.ts`）和 **`feedback`**（貼上 `supabase/functions/feedback/index.ts`）。
-4. 三支函式都要進入 **Details／Settings**，把 **Enforce JWT Verification（Verify JWT）關閉**並儲存。
+3. 用同樣方式建立 **`report`**、**`feedback`**、**`shop-tags`**，分別貼上對應資料夾裡的 `index.ts`。
+4. 四支函式都要進入 **Details／Settings**，把 **Enforce JWT Verification（Verify JWT）關閉**並儲存。
    - 這不會降低安全性：函式內部會自己驗證登入身分。關閉它，是為了避免新版金鑰格式被閘道擋下。
 5. 到 **Edge Functions → Secrets**（或 **Project Settings → Edge Functions**），新增：
    - `TURNSTILE_SECRET` ＝ 第 5 步的 Secret Key（**必填**）
@@ -193,6 +217,8 @@
 | 惡意佐證連結 | 常見社群、論壇、新聞網域為綠燈；其他網域為黃燈，後台只顯示純文字，附 VirusTotal 查毒按鈕 | Edge Function 標記＋後台安全顯示 |
 | 意見箱洗版 | Turnstile＋同一 IP（雜湊）或同一裝置 10 分鐘 1 則 | Edge Function＋資料庫觸發器 |
 | 意見箱辱罵 | 嚴重辱罵直接攔截；輕度不雅字詞照收但自動歸到「垃圾」 | Edge Function |
+| 亂補標籤 | 只能補預設標籤；同店不可重複；Turnstile＋同一 IP（雜湊）或裝置每天 5 個；後台可一鍵撤銷 | Edge Function＋資料庫函式 |
+| 自訂標籤／類型惡搞 | 2～12 字、不能放網址、不雅字詞過濾，且一律先審後上 | Edge Function＋人工審核 |
 | 管理頁被找到 | 前台不放連結；就算被找到，沒有管理員身分也讀不到任何資料 | 資料庫 RLS |
 
 ---
@@ -215,6 +241,10 @@
 
 **審核連結**：投稿裡的連結，只有通過白名單的才會變成可點擊的連結。未知網域會顯示成純文字，並標示 ⚠️，請先按「用 VirusTotal 檢查」確認安全，再決定要不要開啟。
 
+**標籤協作**：「標籤協作」分頁上方是訪客建議的自訂標籤，可以先改字再核准（會自動寫入該店家）或退回。下方是最近的群眾免審補標籤紀錄，發現亂標，按「一鍵撤銷」就會從店家移除。來源只顯示雜湊值的前幾碼，不會顯示 IP。
+
+**多類型**：審核投稿與店家管理的「類型」欄位用逗號分隔，例如 `咖啡廳, 獨立書店, 黑膠唱片行`。預設類型寫中文名稱就好，其他文字會成為自訂類型，最多 3 個。
+
 **意見箱**：「意見箱」分頁預設只顯示未讀。可以標記已讀、標為垃圾或刪除。被自動判定用語不當的意見會直接歸到「垃圾」，需要時可以切換篩選查看。訪客 IP 只會以雜湊值保存。
 
 **解除封鎖**：在 SQL Editor 執行
@@ -224,10 +254,11 @@
 
 ## 擴充指南
 
-- **行政區方塊版面**：台北市使用手排的地理版面，其他縣市會自動排成方格。想替某個縣市手排地理位置，在 `assets/map.js` 的 `HAND_LAYOUTS` 加一組 `{ key: 行政區, c: 欄, r: 列 }`。想讓半日散步優先從「隔壁區」補位，可以在 `assets/random.js` 的 `ADJ` 加入相鄰表；沒有相鄰表的縣市，會依清單順序補位。
+- **行政區方塊版面**：22 縣市的排位都在 `assets/district-layouts.js`，格式是「行政區:欄,列」，想微調位置直接改數字即可（同一縣市內不可重複）。想讓半日散步優先從「隔壁區」補位，可以在 `assets/random.js` 的 `ADJ` 加入相鄰表；沒有相鄰表的縣市，會依清單順序補位。
+- **預設類型／標籤**：要同時修改 4 個地方，前端 `assets/util.js`（`CATEGORIES`、`TAGS`）、`submit` 函式、`shop-tags` 函式（只有標籤），以及資料庫函式 `preset_category_ids()`／`preset_tags()`（在 SQL Editor 用 `create or replace function` 更新）。類型 id 一經使用就不要再改。
 - **行政區資料**：如果日後行政區有調整，要同時修改 `assets/taiwan-districts.js` 和 `supabase/functions/submit/index.ts` 裡的 `TW_RAW`，並重新部署 submit 函式。
 - **佐證連結綠燈網域**：要同時修改 `assets/util.js` 和 `supabase/functions/submit/index.ts` 裡的 `TRUSTED_SOURCE_DOMAINS`。
-- **不雅字詞清單**：在 `supabase/functions/feedback/index.ts` 的 `BLOCK_WORDS`（直接攔截）與 `FLAG_WORDS`（歸為垃圾）。
+- **不雅字詞清單**：`BLOCK_WORDS`（直接攔截）與 `FLAG_WORDS`（歸為垃圾），在 feedback、submit、shop-tags 三支函式裡各有一份相同的清單，修改時三個都要改。
 - **新增特色標籤**：在 `assets/util.js` 的 `TAGS` 與 `supabase/functions/submit/index.ts` 的 `TAGS` 都加上，並重新部署 submit 函式。
 - **捷運線篩選**：在管理頁「店家管理」的捷運線欄位填入（例如「淡水信義線」）。只要有任何一間店填了資料，前台就會自動出現捷運篩選。
 - **網址參數**：`?city=台北市&d=大安區&cat=cafe&tag=有貓&q=咖啡&fav=1&sort=boost&view=random`，可以直接分享。

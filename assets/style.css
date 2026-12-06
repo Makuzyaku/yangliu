@@ -67,6 +67,9 @@
 *::before,
 *::after { box-sizing: border-box; }
 
+/* 有 hidden 屬性的元素一律隱藏（避免被 display:flex 等樣式蓋過） */
+[hidden] { display: none !important; }
+
 html { -webkit-text-size-adjust: 100%; }
 
 body {
@@ -159,7 +162,8 @@ h3 { font-weight: 900; }
 }
 .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 10px 0; }
 .row.between { justify-content: space-between; }
-.row.two > label { flex: 1 1 140px; }
+.row.two { align-items: start; }
+.row.two > .field { flex: 1 1 140px; }
 .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
 
 .btn {
@@ -218,13 +222,16 @@ textarea { width: 100%; resize: vertical; }
 .notice { background: var(--paper); border: 2px dashed var(--line); border-radius: 8px; padding: 12px; }
 .empty { text-align: center; color: var(--muted); padding: 22px 8px; }
 .result-info { font-size: .8rem; color: var(--muted); margin: 0 2px 10px; }
-.check { display: flex; gap: 8px; align-items: center; font-weight: 700; font-size: .9rem; margin: 8px 0; }
+.check { display: inline-flex; gap: 8px; align-items: center; font-weight: 700; font-size: .9rem; margin: 8px 0; cursor: pointer; }
 .check input { width: 20px; height: 20px; accent-color: var(--accent); }
 
 /* ---------- 方塊地圖 ---------- */
 .map-box { margin: 12px 0; }
 .map-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; color: var(--muted); }
-.tile-map { width: 100%; max-width: 440px; display: block; margin: 0 auto; }
+.tile-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; padding-bottom: 4px; }
+.tile-map { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+.scroll-hint { display: none; text-align: center; color: var(--muted); margin: 2px 0 0; }
+@media (max-width: 560px) { .scroll-hint { display: block; } }
 .tile { cursor: pointer; }
 .tile .t-shadow { fill: var(--shadow); }
 .tile .t-main { fill: var(--tile0); stroke: var(--line); stroke-width: 2.5; transition: fill .2s; }
@@ -240,7 +247,6 @@ textarea { width: 100%; resize: vertical; }
 .tile.empty .t-main { stroke-dasharray: 5 4; fill: transparent; }
 .tile.empty .t-shadow { fill: transparent; }
 .tile.empty.sel { opacity: 1; }
-.tile-map.county { max-width: 400px; }
 .map-title { font-weight: 900; font-size: 1.05rem; }
 .lg-note { margin-left: 2px; }
 .tile:hover .t-main, .tile:focus-visible .t-main { stroke-width: 4; }
@@ -349,7 +355,12 @@ textarea { width: 100%; resize: vertical; }
 
 /* ---------- 表單 ---------- */
 .form { display: grid; gap: 12px; }
-.form label { display: grid; gap: 4px; font-weight: 700; font-size: .92rem; }
+/* 欄位：標題文字（label）只包住文字本身，控制項獨立放置；
+   這樣點欄位周圍的空白處不會誤觸輸入框或選單，只有點到控制項本體才會聚焦。 */
+.field { display: grid; gap: 6px; justify-items: start; min-width: 0; margin: 0; }
+.field > input, .field > select, .field > textarea, .field > .dup-box, .field > .chip-picker { justify-self: stretch; width: 100%; }
+.field-label { display: inline-block; font-weight: 700; font-size: .92rem; cursor: pointer; }
+fieldset.field > legend { font-weight: 700; font-size: .92rem; }
 .req { color: var(--accent); }
 .rules { padding-left: 0; list-style: none; margin: 8px 0 12px; font-size: .88rem; }
 .rules li { margin: 4px 0; }
@@ -363,11 +374,26 @@ textarea { width: 100%; resize: vertical; }
 .dup-box ul { margin: 4px 0 0; padding-left: 18px; }
 fieldset { border: 2px dashed var(--line); border-radius: 8px; padding: 8px 12px; margin: 0; }
 legend { font-weight: 700; font-size: .9rem; padding: 0 4px; }
-.tag-pick { display: flex; flex-wrap: wrap; gap: 8px; }
-.chip-check { display: inline-flex !important; grid-template-columns: none; align-items: center; gap: 6px; font-weight: 700; border: 2px solid var(--line); border-radius: 999px; padding: 4px 10px; }
-.chip-check input { accent-color: var(--accent); width: 18px; height: 18px; }
-.radio-list { display: grid; gap: 6px; }
-.radio-list label { display: flex; gap: 8px; align-items: center; font-weight: 700; }
+.chip-list { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.chip-check {
+  display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+  font-weight: 700; font-size: .88rem; border: 2px solid var(--line); border-radius: 999px; padding: 4px 10px;
+  background: var(--card); user-select: none; -webkit-user-select: none;
+}
+.chip-check:has(input:checked) { background: var(--chip-on); color: var(--chip-on-fg); }
+.chip-check.custom { border-style: dashed; }
+.chip-check input { accent-color: var(--accent); width: 18px; height: 18px; margin: 0; }
+.chip.add-custom { border-style: dashed; }
+.custom-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; align-items: center; }
+.custom-row .custom-input { flex: 1 1 140px; min-width: 0; }
+.picker-hint { display: block; margin-top: 6px; }
+.chip-picker.invalid { outline: 3px solid var(--danger); outline-offset: 4px; border-radius: 6px; }
+.radio-list { display: grid; gap: 6px; justify-items: start; }
+.radio-list label { display: inline-flex; gap: 8px; align-items: center; font-weight: 700; cursor: pointer; }
+.tag-sec { border-top: 2px dashed color-mix(in srgb, var(--line) 40%, transparent); padding-top: 12px; display: grid; gap: 8px; }
+.tag-sec h4 { margin: 0; font-weight: 900; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.pill.ok-pill { background: var(--wave); color: #0D1F3C; }
+.pill.cat.custom { border-style: dashed; }
 .radio-list input { width: 20px; height: 20px; accent-color: var(--accent); }
 .hp { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; overflow: hidden; }
 
@@ -452,6 +478,9 @@ dialog::backdrop { background: rgba(13, 31, 60, .55); }
 .url-text { font-family: "JetBrains Mono", monospace; font-size: .78rem; word-break: break-all; background: var(--paper); padding: 2px 4px; border-radius: 4px; }
 .btn-row.tight { margin-top: 0; }
 .fb-message { white-space: pre-wrap; word-break: break-word; margin: 0; background: var(--paper); border-left: 4px solid var(--wave); padding: 8px 10px; }
+.admin-item.compact { padding: 8px 0; gap: 4px; }
+.admin-item.is-reverted { opacity: .55; }
+.admin-item.is-reverted .tag { text-decoration: line-through; }
 .badge { font-size: .74rem; font-weight: 700; border: 2px solid var(--accent); color: var(--accent); border-radius: 6px; padding: 0 6px; }
 .import-box { width: 100%; min-height: 180px; font-family: "JetBrains Mono", monospace; font-size: .8rem; }
 pre.result { white-space: pre-wrap; font-size: .8rem; background: var(--paper); border: 2px dashed var(--line); padding: 8px; border-radius: 8px; }

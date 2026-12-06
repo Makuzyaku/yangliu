@@ -1,7 +1,8 @@
 // 洋流航圖 · 投稿新店家（Edge Function：submit）
 // 前端無法直接寫入 submissions，只能經過這裡的檢查：
 //   1. 來源網域（ALLOWED_ORIGINS）  2. 蜜罐欄位  3. Google 登入（拒絕匿名身分）  4. 封鎖名單
-//   5. Turnstile 真人驗證  6. 欄位格式（368 行政區、Google Maps 嚴格白名單、佐證連結分級）
+//   5. Turnstile 真人驗證  6. 欄位格式（368 行政區、Google Maps 嚴格白名單、佐證連結分級、
+//      1～3 個類型、最多 8 個標籤、自訂類型／標籤的長度與不雅字詞過濾）
 //   7. 重複檢查 + 每日 3 筆
 // 需要的 Secret：TURNSTILE_SECRET（必填）、ALLOWED_ORIGINS（選填，逗號分隔）
 // SUPABASE_URL、SUPABASE_SERVICE_ROLE_KEY 由 Supabase 自動提供。
@@ -9,9 +10,50 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const CATEGORIES = ["meal", "snack", "cafe", "dessert", "culture", "lifestyle", "beauty"];
-const TAGS = ["有貓", "素食", "深夜", "早餐", "獨立書店"];
+// 預設類型與標籤（與 assets/util.js、資料庫 preset_category_ids()／preset_tags() 一致）
+const CATEGORIES = ["meal", "snack", "cafe", "dessert", "bakery", "bistro", "latenight",
+  "bookstore", "culture", "lifestyle", "oldhouse", "arts", "beauty"];
+const TAGS = ["有貓", "寵物友善", "不限時", "有插座", "一人友善", "深夜營業", "素食友善",
+  "早餐", "復古裝潢", "銅板價", "氣氛安靜", "老闆親切", "親子友善"];
+const MAX_CATS = 3;
+const MAX_TAGS = 8;
 const DAILY_LIMIT = 3;
+
+// 自訂類型／標籤：只能是文字、數字、空白與少數符號，不能放網址
+const CUSTOM_RE = /^[\p{L}\p{N}][\p{L}\p{N} ·・&＆+\-]*$/u;
+function validCustom(text: string, min: number, max: number): boolean {
+  const n = Array.from(text).length;
+  return n >= min && n <= max && CUSTOM_RE.test(text) && !/https?|www\.|\.(com|tw|net|org)/i.test(text);
+}
+const clean = (t: unknown) => String(t ?? "").trim().replace(/\s+/g, " ");
+
+// ---------- 不雅字詞過濾（與 feedback 函式同一份清單） ----------
+// 嚴重：直接攔截（不寫入資料庫）
+const BLOCK_WORDS = [
+  "幹你娘", "幹妳娘", "幹恁娘", "幹拎娘", "幹林娘", "淦你娘", "干你娘", "姦你娘", "ㄍㄋㄋ",
+  "幹你老", "幹妳老", "操你", "操妳", "肏", "他媽的", "你媽的", "妳媽的", "你媽逼",
+  "機掰", "雞掰", "機八", "雞巴", "機巴", "婊子", "賤人", "賤貨", "賤婊", "破麻",
+  "去死", "死全家", "全家死", "吃屎", "王八蛋", "畜生", "畜牲", "支那",
+  "fuck", "fuk", "fck", "motherfucker", "bitch", "cunt", "asshole", "nigger", "nigga",
+];
+// 輕度：照收但標記為垃圾
+const FLAG_WORDS = [
+  "靠北", "靠杯", "靠腰", "ㄎㄅ", "三小", "殺小", "廢物", "白癡", "白痴", "北七",
+  "智障", "腦殘", "低能", "爛透", "shit", "wtf", "damn", "retard", "idiot", "stupid",
+];
+
+// 正規化：全形轉半形、小寫、移除空白／標點／符號／零寬字元，讓「幹 你 娘」「f.u.c.k」也能比對到
+const normalize = (s: string) => s.normalize("NFKC").toLowerCase().replace(/[\s\p{P}\p{S}\p{Cf}_]+/gu, "");
+
+function checkWords(text: string): { level: "block" | "flag" | "ok"; word?: string } {
+  const t = normalize(text);
+  const b = BLOCK_WORDS.find((w) => t.includes(normalize(w)));
+  if (b) return { level: "block", word: b };
+  const f = FLAG_WORDS.find((w) => t.includes(normalize(w)));
+  if (f) return { level: "flag", word: f };
+  return { level: "ok" };
+}
+
 
 // 全台 22 縣市 × 368 鄉鎮市區（與 assets/taiwan-districts.js 同一份資料）
 const TW_RAW: Record<string, string> = {
@@ -153,17 +195,26 @@ Deno.serve(async (req) => {
     const name = String(body.name ?? "").trim();
     const city = String(body.city ?? "").trim().replace(/臺/g, "台");
     const district = String(body.district ?? "").trim().replace(/臺/g, "台");
-    const category = String(body.category ?? "");
+    // 類型：新版送 categories 陣列；舊版前台送單一 category 也接受
+    const rawCats = Array.isArray(body.categories) ? body.categories : (body.category ? [body.category] : []);
+    const categories = [...new Set(rawCats.map(clean).filter(Boolean))];
+    const rawTags = Array.isArray(body.tags) ? body.tags : [];
+    const tags = [...new Set(rawTags.map(clean).filter(Boolean))];
     const mapUrl = String(body.mapUrl ?? "").trim();
     const reason = String(body.reason ?? "").trim();
     const sourceUrl = String(body.sourceUrl ?? "").trim();
-    const tags = Array.isArray(body.tags) ? [...new Set(body.tags.map(String).filter((t) => TAGS.includes(t)))] : [];
 
     const bad = (field: string) => reply({ error: "INVALID", field }, 400);
     if (charLen(name) < 1 || charLen(name) > 60) return bad("name");
     if (!TW[city]) return bad("city");
     if (!TW[city].includes(district)) return reply({ error: "BAD_DISTRICT", field: "district" }, 400);
-    if (!CATEGORIES.includes(category)) return bad("category");
+    if (categories.length < 1 || categories.length > MAX_CATS) return bad("categories");
+    if (categories.some((c) => !CATEGORIES.includes(c) && !validCustom(c, 2, 10))) return bad("categories");
+    if (tags.length > MAX_TAGS) return bad("tags");
+    if (tags.some((t) => !TAGS.includes(t) && !validCustom(t, 2, 12))) return bad("tags");
+    const customText = [...categories.filter((c) => !CATEGORIES.includes(c)), ...tags.filter((t) => !TAGS.includes(t))].join(" ");
+    if (customText && checkWords(customText).level !== "ok") return reply({ error: "PROFANITY" }, 422);
+    const category = categories.find((c) => CATEGORIES.includes(c)) ?? "other";
     if (mapUrl.length > 500 || !isGoogleMapsUrl(mapUrl)) return reply({ error: "BAD_MAP_URL", field: "mapUrl" }, 400);
     if (charLen(reason) < 15 || charLen(reason) > 500) return bad("reason");
     let sourceLvl = "";
@@ -186,7 +237,7 @@ Deno.serve(async (req) => {
 
     const { error: insErr } = await admin.from("submissions").insert({
       user_id: user.id, user_email: user.email ?? null,
-      city, district, name, category, tags,
+      city, district, name, category, categories, tags,
       map_url: mapUrl, reason, source_url: sourceUrl, source_level: sourceLvl, status: "pending",
     });
     if (insErr) {

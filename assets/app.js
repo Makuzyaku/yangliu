@@ -1,7 +1,8 @@
 // 洋流航圖 · 前台主程式
 // 負責：載入資料、篩選與搜尋、網址參數同步、店家卡片、四個分頁切換、各種按鈕動作。
 
-import { CATEGORIES, CAT, TAGS, TAG_EMOJI, DEFAULT_CITY, esc, mapsUrl, nameKey, normCity, toast, downloadBlob } from './util.js';
+import { CATEGORIES, CAT, catInfo, TAGS, TAG_EMOJI, DEFAULT_CITY, esc, mapsUrl, nameKey, normCity, toast, downloadBlob } from './util.js';
+import { openTagPanel } from './tags.js';
 import { store } from './store.js';
 import { sbEnabled, getClient, boostShop, errText, errCode } from './sb.js';
 import { tileMapSVG, bindTileMap, districtStats, countyStats, layoutFor, COUNTY_LAYOUT } from './map.js';
@@ -28,6 +29,10 @@ const state = {
 
 // ---------- 資料 ----------
 
+// 搜尋用的文字：店名、地區、所有類型名稱、標籤、捷運、備註
+const searchKey = (shop) => nameKey([shop.name, shop.city, shop.district, ...shop.categories.map((c) => catInfo(c).label),
+  ...shop.tags, ...shop.mrt, shop.note].join(' '));
+
 function setShops(rows) {
   const districtOrder = {};
   for (const [city, list] of Object.entries(DISTRICTS)) list.forEach((d, i) => { districtOrder[`${city}|${d}`] = i; });
@@ -37,10 +42,11 @@ function setShops(rows) {
     .map((s) => {
       const shop = {
         id: s.id, city: normCity(s.city), district: s.district, name: s.name, category: s.category,
+        categories: Array.isArray(s.categories) && s.categories.length ? s.categories : [s.category || 'other'],
         tags: s.tags || [], mrt: s.mrt || [], note: s.note || '', mapUrl: s.mapUrl || s.map_url || '',
         boost_count: s.boost_count || 0,
       };
-      shop._key = nameKey([shop.name, shop.city, shop.district, CAT[shop.category]?.label, ...shop.tags, ...shop.mrt, shop.note].join(' '));
+      shop._key = searchKey(shop);
       shop._order = (cityOrder[shop.city] ?? 99) * 1000 + (districtOrder[`${shop.city}|${shop.district}`] ?? 999);
       return shop;
     });
@@ -87,7 +93,7 @@ function filtered() {
   const q = nameKey(f.q);
   const list = state.shops.filter((s) => (!f.city || s.city === f.city)
     && (!f.district || s.district === f.district)
-    && (!f.cat || s.category === f.cat)
+    && (!f.cat || s.categories.includes(f.cat))
     && (!f.tag || s.tags.includes(f.tag))
     && (!f.mrt || s.mrt.includes(f.mrt))
     && (!f.fav || store.isFav(s.id))
@@ -99,7 +105,7 @@ function filtered() {
 
 function filterSummary() {
   const f = state.f;
-  const parts = [f.city || '全台', f.district, CAT[f.cat]?.label, f.tag && `${TAG_EMOJI[f.tag] || ''}${f.tag}`, f.mrt, f.q && `「${f.q}」`, f.fav && '我的航圖'];
+  const parts = [f.city || '全台', f.district, f.cat && catInfo(f.cat).label, f.tag && `${TAG_EMOJI[f.tag] || ''}${f.tag}`, f.mrt, f.q && `「${f.q}」`, f.fav && '我的航圖'];
   return parts.filter(Boolean).join('・');
 }
 
@@ -110,7 +116,7 @@ function readURL() {
   const f = state.f;
   if (p.has('city')) f.city = p.get('city') === 'all' ? '' : normCity(p.get('city'));
   f.district = p.get('d') || '';
-  f.cat = CAT[p.get('cat')] ? p.get('cat') : '';
+  f.cat = (p.get('cat') || '').slice(0, 20);
   f.tag = p.get('tag') || '';
   f.mrt = p.get('mrt') || '';
   f.q = p.get('q') || '';
@@ -140,14 +146,13 @@ const writeURL = () => history.replaceState(null, '', urlFor());
 // ---------- 店家卡片 ----------
 
 function renderCard(s) {
-  const cat = CAT[s.category];
   const fav = store.isFav(s.id);
   const visit = store.getVisit(s.id);
   const boosted = store.boostedToday(s.id);
   return `<article class="card${visit ? ' is-landed' : ''}" data-id="${esc(s.id)}">
     <div class="card-top">
       <span class="pill dist">${esc(s.district)}</span>
-      ${cat ? `<span class="pill cat cat-${s.category}">${cat.emoji} ${esc(cat.label)}</span>` : ''}
+      ${s.categories.map((c) => { const ci = catInfo(c); return `<span class="pill cat${ci.custom ? ' custom' : ''}">${ci.emoji} ${esc(ci.label)}</span>`; }).join('')}
       ${visit ? '<span class="stamp">已登陸 ⚓️</span>' : ''}
     </div>
     <h3 class="card-name">${esc(s.name)}</h3>
@@ -162,6 +167,7 @@ function renderCard(s) {
     <div class="actions sub">
       <button class="btn ghost small${boosted ? ' on' : ''}" data-act="boost" data-id="${esc(s.id)}" aria-label="推一把，目前 ${s.boost_count} 次">推一把 🌊 <b class="mono">${s.boost_count}</b></button>
       <button class="btn ghost small" data-act="sticker" data-id="${esc(s.id)}">🏷️ 打卡貼紙</button>
+      <button class="btn ghost small" data-act="tags" data-id="${esc(s.id)}">＋補充標籤</button>
       <button class="link small" data-act="report" data-id="${esc(s.id)}">回報有誤</button>
     </div>
   </article>`;
@@ -192,7 +198,15 @@ function buildExploreControls() {
   $('#mrtSel').hidden = mrts.length === 0;
   $('#mrtSel').innerHTML = `<option value="">🚇 全部捷運線</option>${mrts.map((m) => `<option ${m === state.f.mrt ? 'selected' : ''}>${esc(m)}</option>`).join('')}`;
 
-  $('#catChips').innerHTML = `<button class="chip${!state.f.cat ? ' on' : ''}" data-cat="">全部類型</button>${CATEGORIES.map((c) => `<button class="chip${state.f.cat === c.id ? ' on' : ''}" data-cat="${c.id}">${c.emoji} ${esc(c.label)}</button>`).join('')}`;
+  // 類型：所有預設類型＋資料中出現過的自訂類型（依店家數排序）
+  const customCats = [...state.shops.flatMap((s) => s.categories.filter((c) => !CAT[c] && c !== 'other'))
+    .reduce((m, c) => m.set(c, (m.get(c) || 0) + 1), new Map())].sort((a, b) => b[1] - a[1]).map(([c]) => c);
+  const catList = [...CATEGORIES.map((c) => c.id), ...customCats];
+  if (state.f.cat && !catList.includes(state.f.cat)) catList.push(state.f.cat);
+  $('#catChips').innerHTML = `<button class="chip${!state.f.cat ? ' on' : ''}" data-cat="">全部類型</button>${catList.map((id) => {
+    const ci = catInfo(id);
+    return `<button class="chip${state.f.cat === id ? ' on' : ''}" data-cat="${esc(id)}">${ci.emoji} ${esc(ci.label)}</button>`;
+  }).join('')}`;
 
   const usedTags = new Set(state.shops.flatMap((s) => s.tags));
   const tags = TAGS.filter((t) => usedTags.has(t.id));
@@ -211,6 +225,10 @@ const LEGEND = `<div class="map-legend mono small"><span class="lg lv0"></span>0
 function renderDistrictPicker() {
   const city = state.f.city;
   const box = $('#mapBox');
+  const prev = box.querySelector('.tile-scroll');
+  const keep = prev && box.dataset.city === city ? prev.scrollLeft : 0;
+  box.dataset.city = city;
+  requestAnimationFrame(() => { const sc = box.querySelector('.tile-scroll'); if (sc) sc.scrollLeft = keep; });
   if (!city) {
     box.innerHTML = `<div class="map-head"><span class="mono small">全台 22 縣市・點縣市展開行政區・虛線＝待開荒</span></div>
       ${tileMapSVG(COUNTY_LAYOUT, countyStats(state.shops, store), { mode: 'county', label: '全台縣市地圖' })}
@@ -414,6 +432,13 @@ document.addEventListener('click', (e) => {
   else if (act === 'boost') onBoost(shop, b);
   else if (act === 'sticker') exportSticker(shop).catch(() => toast('產生貼紙失敗'));
   else if (act === 'report') openReport(shop);
+  else if (act === 'tags') {
+    openTagPanel(shop, (tags) => {
+      shop.tags = tags;
+      shop._key = searchKey(shop);
+      renderAll();
+    });
+  }
 });
 
 // ---------- 主題 ----------
