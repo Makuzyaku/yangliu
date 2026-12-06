@@ -4,7 +4,7 @@
 
 export const CONFIG = {
   // Supabase → Project Settings → API：Project URL
-  supabaseUrl: 'https://mvlhkgqqvemzxxbgbjnt.supabase.co/rest/v1/',
+  supabaseUrl: 'https://mvlhkgqqvemzxxbgbjnt.supabase.co',
   // Supabase → Project Settings → API Keys：Publishable key（或舊版 anon public key）
   supabaseKey: 'sb_publishable_XWkMv29rmCoRFlhO_wDkwA_Cre2dZr4',
   // Cloudflare → Turnstile → 你的網站：Site Key
