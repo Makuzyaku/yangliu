@@ -63,7 +63,6 @@
           </select>
         </div>
         <div id="mapBox" class="map-box"></div>
-        <div id="districtChips" class="chips" hidden></div>
         <div id="catChips" class="chips"></div>
         <div id="tagChips" class="chips"></div>
         <div class="chips">
@@ -83,9 +82,9 @@
   </main>
 
   <footer class="foot mono">
-    <span>25.0375°N 121.5644°E</span>
+    <span id="coordsEgg" class="coords-egg">25.0375°N 121.5644°E</span>
     <span>洋流不息 · THE GREAT CURRENT</span>
-    <a href="admin.html">管理</a>
+    <button id="feedbackBtn" class="link foot-link" type="button">📮 聯絡航長／意見箱</button>
   </footer>
 
   <nav class="bottom-nav" aria-label="主要功能">
@@ -109,6 +108,8 @@
   </dialog>
 
   <dialog id="reportDlg" class="sheet"></dialog>
+
+  <dialog id="feedbackDlg" class="sheet"></dialog>
 
   <dialog id="tsDlg" class="sheet small">
     <h3>真人驗證中…</h3>

@@ -1,7 +1,7 @@
 // 隨機靠岸（單抽）＋ 半日洋流散步（三站行程）
 
 import { esc, pick, reducedMotion, shortDistrict } from './util.js';
-import { TILE_LAYOUTS } from './map.js';
+import { districtList } from './map.js';
 
 // 台北市 12 區相鄰表（依推薦優先順序）
 const ADJ = {
@@ -64,9 +64,11 @@ function buildWalk(ctx, city, district) {
 export function renderRandom(el, ctx) {
   const f = ctx.filters();
   const cityForWalk = f.city || '台北市';
-  const districts = TILE_LAYOUTS[cityForWalk]?.tiles.map((t) => t.d)
-    || [...new Set(ctx.shops().filter((s) => s.city === cityForWalk).map((s) => s.district))];
-  const walkDistrict = walk?.district || f.district || districts[0];
+  const listed = districtList(cityForWalk);
+  const withShops = new Set(ctx.shops().filter((s) => s.city === cityForWalk).map((s) => s.district));
+  // 只列出有店家的區；全部都沒有時才列出完整清單
+  const districts = listed.filter((d) => withShops.has(d)).length ? listed.filter((d) => withShops.has(d)) : (listed.length ? listed : [...withShops]);
+  const walkDistrict = (walk?.city === cityForWalk && walk.district) || (districts.includes(f.district) ? f.district : districts[0]);
   const byId = (id) => ctx.shops().find((s) => s.id === id);
 
   const singleShop = single ? byId(single) : null;

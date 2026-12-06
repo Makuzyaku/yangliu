@@ -1,7 +1,7 @@
 // 洋流航圖 · 管理員後台
 // 安全性不靠「藏網址」：所有讀寫都由資料庫檢查你的帳號是否在 admins 名單裡。
 
-import { CATEGORIES, CAT, esc, nameKey, normCity, mapsUrl, toast, downloadBlob, isGoogleMapsUrl } from './util.js';
+import { CATEGORIES, CAT, esc, nameKey, normCity, mapsUrl, toast, downloadBlob, isGoogleMapsUrl, sourceLevel, virusTotalUrl } from './util.js';
 import { sbEnabled, getClient, errText } from './sb.js';
 
 const main = document.getElementById('adminMain');
@@ -14,6 +14,39 @@ let shopFilter = 'review';
 const panel = (html) => `<section class="panel">${html}</section>`;
 const splitList = (s) => String(s || '').split(/[,，、]/).map((x) => x.trim()).filter(Boolean);
 const fmtDate = (d) => new Date(d).toLocaleString('zh-TW', { hour12: false });
+
+// ---------- 連結安全顯示 ----------
+// 通過白名單的連結才會變成可點擊的 <a>；其他一律以純文字顯示，附 VirusTotal 查毒按鈕。
+function unsafeUrlBlock(url, why) {
+  return `<div class="unsafe-url">
+    <span class="badge warn">⚠️ ${esc(why)}</span>
+    <code class="url-text">${esc(url)}</code>
+    <div class="btn-row tight">
+      <a class="btn small" href="${esc(virusTotalUrl(url))}" target="_blank" rel="noopener noreferrer">🛡️ 用 VirusTotal 檢查</a>
+      <button class="btn small ghost" type="button" data-copy="${esc(url)}">📋 複製網址</button>
+    </div>
+  </div>`;
+}
+
+function mapLinkHtml(url) {
+  if (!url) return '（無）';
+  if (isGoogleMapsUrl(url)) return `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer nofollow">✅ 開啟 Google Maps ↗</a>`;
+  return unsafeUrlBlock(url, '不是 Google Maps 官方網址，請勿直接開啟');
+}
+
+function sourceLinkHtml(url) {
+  if (!url) return '（無）';
+  const lv = sourceLevel(url);
+  if (lv === 'trusted') return `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer nofollow">✅ ${esc(url)}</a>`;
+  return unsafeUrlBlock(url, lv === 'invalid' ? '格式不正確的連結' : '未知網域，請先查毒再開啟');
+}
+
+// 全頁共用：複製按鈕
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-copy]');
+  if (!b) return;
+  try { await navigator.clipboard.writeText(b.dataset.copy); toast('已複製網址'); } catch { prompt('複製這個網址：', b.dataset.copy); }
+});
 
 function fillMarquees() {
   document.querySelectorAll('[data-marquee]').forEach((el) => {
@@ -86,15 +119,17 @@ values ('${esc(user.id)}', '${esc(user.email || '')}');</pre>
 // ---------- 版面 ----------
 
 async function render() {
-  const [{ count: pendingN }, { count: reportN }] = await Promise.all([
+  const [{ count: pendingN }, { count: reportN }, { count: feedbackN }] = await Promise.all([
     client.from('submissions').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
     client.from('reports').select('id', { count: 'exact', head: true }).eq('status', 'open'),
+    client.from('feedback').select('id', { count: 'exact', head: true }).eq('status', 'new'),
   ]);
   const reviewN = shops.filter((s) => s.review_note).length;
   const tabs = [
     ['pending', `📥 待審投稿 (${pendingN ?? 0})`],
     ['reports', `🚩 回報 (${reportN ?? 0})`],
     ['shops', `🏪 店家管理${reviewN ? ` (${reviewN} 待確認)` : ''}`],
+    ['feedback', `📮 意見箱 (${feedbackN ?? 0})`],
     ['import', '📦 批次匯入／快照'],
   ];
   main.innerHTML = `<div class="admin-tabs">${tabs.map(([k, l]) => `<button class="chip${tab === k ? ' on' : ''}" data-tab="${k}">${l}</button>`).join('')}
@@ -105,6 +140,7 @@ async function render() {
   if (tab === 'pending') await renderPending(body);
   else if (tab === 'reports') await renderReports(body);
   else if (tab === 'shops') renderShops(body);
+  else if (tab === 'feedback') await renderFeedback(body);
   else renderImport(body);
 }
 
@@ -128,8 +164,8 @@ async function renderPending(body) {
       <dl>
         <dt>投稿者</dt><dd>${esc(s.user_email || s.user_id || '')}</dd>
         <dt>推薦原因</dt><dd>${esc(s.reason)}</dd>
-        <dt>地圖</dt><dd><a href="${esc(s.map_url)}" target="_blank" rel="noopener noreferrer">開啟 Google Maps ↗</a></dd>
-        ${s.source_url ? `<dt>佐證</dt><dd><a href="${esc(s.source_url)}" target="_blank" rel="noopener noreferrer">${esc(s.source_url)}</a></dd>` : ''}
+        <dt>地圖</dt><dd>${mapLinkHtml(s.map_url)}</dd>
+        <dt>佐證</dt><dd>${sourceLinkHtml(s.source_url)}</dd>
       </dl>
       <div class="admin-grid">
         <label>店名<input name="name" value="${esc(s.name)}"></label>
@@ -307,6 +343,62 @@ function renderShops(body) {
         btn.disabled = false;
       }
     };
+  });
+}
+
+// ---------- 意見箱 ----------
+
+const FB_CAT = { feature: '💡 功能建議', data: '🗂️ 資料回報', collab: '🤝 合作聯繫' };
+const FB_STATUS = { new: '未讀', read: '已讀', spam: '垃圾／用語不當' };
+let fbFilter = 'new';
+
+async function renderFeedback(body) {
+  let q = client.from('feedback').select('*').order('created_at', { ascending: false }).limit(100);
+  if (fbFilter !== 'all') q = q.eq('status', fbFilter);
+  const { data, error } = await q;
+  if (error) { body.innerHTML = panel(`<p>${esc(errText(error))}</p>`); return; }
+
+  body.innerHTML = panel(`
+    <div class="row">
+      <select id="fbF" aria-label="篩選">
+        ${['new', 'read', 'spam', 'all'].map((k) => `<option value="${k}" ${fbFilter === k ? 'selected' : ''}>${k === 'all' ? '全部' : FB_STATUS[k]}</option>`).join('')}
+      </select>
+      <span class="hint">內容一律以純文字顯示，裡面的網址不會變成連結。</span>
+    </div>
+    ${data.map((f) => `<div class="admin-item" data-id="${f.id}">
+      <div class="row between"><b>${FB_CAT[f.category] || esc(f.category)}</b>
+        <span class="mono small muted">${fmtDate(f.created_at)}・${FB_STATUS[f.status] || esc(f.status)}</span></div>
+      ${f.flagged ? `<span class="badge warn">⚠️ 自動標記：${esc(f.flagged)}</span>` : ''}
+      <p class="fb-message">${esc(f.message)}</p>
+      ${f.contact ? `<p class="small"><span class="muted">聯絡方式：</span><code class="url-text">${esc(f.contact)}</code></p>` : ''}
+      <div class="btn-row">
+        ${f.status !== 'read' ? '<button class="btn small" data-a="read">✅ 標記已讀</button>' : '<button class="btn small" data-a="new">↩️ 標回未讀</button>'}
+        ${f.status !== 'spam' ? '<button class="btn small ghost" data-a="spam">🗑️ 標為垃圾</button>' : ''}
+        <button class="btn small danger" data-a="delete">刪除</button>
+      </div>
+    </div>`).join('') || '<p class="empty">這裡沒有意見 🎉</p>'}`);
+
+  body.querySelector('#fbF').onchange = (e) => { fbFilter = e.target.value; renderFeedback(body); };
+  body.querySelectorAll('.admin-item').forEach((item) => {
+    const id = Number(item.dataset.id);
+    item.querySelectorAll('[data-a]').forEach((btn) => {
+      btn.onclick = async () => {
+        const a = btn.dataset.a;
+        if (a === 'delete' && !confirm('確定要永久刪除這則意見嗎？刪除後無法復原。')) return;
+        btn.disabled = true;
+        try {
+          const { error } = a === 'delete'
+            ? await client.from('feedback').delete().eq('id', id)
+            : await client.from('feedback').update({ status: a }).eq('id', id);
+          if (error) throw error;
+          toast(a === 'delete' ? '已刪除' : '已更新');
+          render();
+        } catch (err) {
+          toast(errText(err), 3200);
+          btn.disabled = false;
+        }
+      };
+    });
   });
 }
 

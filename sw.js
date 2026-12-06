@@ -2,11 +2,11 @@
 // 策略：同網域的檔案「網路優先、失敗才用快取」，所以更新網站後使用者會立刻拿到新版，
 // 離線時仍能打開已看過的頁面與店家資料。Supabase、字型等外部請求一律不經過快取。
 
-const CACHE = 'yangliu-v1';
+const CACHE = 'yangliu-v2';
 const SHELL = [
   './', 'index.html', 'manifest.json', 'data/shops.json',
   'assets/style.css', 'assets/config.js', 'assets/util.js', 'assets/store.js', 'assets/sb.js',
-  'assets/map.js', 'assets/ribbons.js', 'assets/canvas.js', 'assets/random.js', 'assets/submit.js', 'assets/app.js',
+  'assets/taiwan-districts.js', 'assets/feedback.js', 'assets/map.js', 'assets/ribbons.js', 'assets/canvas.js', 'assets/random.js', 'assets/submit.js', 'assets/app.js',
   'assets/icons/icon-192.png',
 ];
 

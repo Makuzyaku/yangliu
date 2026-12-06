@@ -4,7 +4,9 @@
 import { CATEGORIES, CAT, TAGS, TAG_EMOJI, DEFAULT_CITY, esc, mapsUrl, nameKey, normCity, toast, downloadBlob } from './util.js';
 import { store } from './store.js';
 import { sbEnabled, getClient, boostShop, errText, errCode } from './sb.js';
-import { tileMapSVG, bindTileMap, districtStats, TILE_LAYOUTS } from './map.js';
+import { tileMapSVG, bindTileMap, districtStats, countyStats, layoutFor, COUNTY_LAYOUT } from './map.js';
+import { TW_REGIONS, DISTRICTS, CITY_LIST } from './taiwan-districts.js';
+import { openFeedback, bindAdminEgg } from './feedback.js';
 import { renderRandom } from './random.js';
 import { renderWall } from './ribbons.js';
 import { renderSubmit, openReport } from './submit.js';
@@ -17,7 +19,7 @@ const PAGE = 40;
 const state = {
   shops: [],
   byId: new Map(),
-  regions: {},
+  regions: structuredClone(DISTRICTS),
   view: 'explore',
   f: { city: DEFAULT_CITY, district: '', cat: '', tag: '', mrt: '', q: '', fav: false, sort: '' },
   limit: PAGE,
@@ -28,7 +30,8 @@ const state = {
 
 function setShops(rows) {
   const districtOrder = {};
-  for (const [city, list] of Object.entries(state.regions)) list.forEach((d, i) => { districtOrder[`${city}|${d}`] = i; });
+  for (const [city, list] of Object.entries(DISTRICTS)) list.forEach((d, i) => { districtOrder[`${city}|${d}`] = i; });
+  const cityOrder = Object.fromEntries(CITY_LIST.map((c, i) => [c, i]));
   state.shops = rows
     .filter((s) => (s.status || 'approved') === 'approved')
     .map((s) => {
@@ -38,7 +41,7 @@ function setShops(rows) {
         boost_count: s.boost_count || 0,
       };
       shop._key = nameKey([shop.name, shop.city, shop.district, CAT[shop.category]?.label, ...shop.tags, ...shop.mrt, shop.note].join(' '));
-      shop._order = districtOrder[`${shop.city}|${shop.district}`] ?? 99;
+      shop._order = (cityOrder[shop.city] ?? 99) * 1000 + (districtOrder[`${shop.city}|${shop.district}`] ?? 999);
       return shop;
     });
   state.byId = new Map(state.shops.map((s) => [s.id, s]));
@@ -65,7 +68,6 @@ async function loadData() {
   try {
     const res = await fetch('data/shops.json', { cache: 'no-cache' });
     const base = await res.json();
-    state.regions = structuredClone(base.regions || {});
     setShops(base.shops || []);
   } catch {
     toast('離線資料載入失敗');
@@ -91,7 +93,7 @@ function filtered() {
     && (!f.fav || store.isFav(s.id))
     && (!q || s._key.includes(q)));
   if (f.sort === 'boost') list.sort((a, b) => b.boost_count - a.boost_count || a._order - b._order);
-  else list.sort((a, b) => a.city.localeCompare(b.city) || a._order - b._order || a.id.localeCompare(b.id));
+  else list.sort((a, b) => a._order - b._order || a.id.localeCompare(b.id));
   return list;
 }
 
@@ -179,8 +181,11 @@ function renderProgress() {
 // ---------- 探索 ----------
 
 function buildExploreControls() {
-  const cities = Object.keys(state.regions).sort((a, b) => (a === DEFAULT_CITY ? -1 : b === DEFAULT_CITY ? 1 : a.localeCompare(b)));
-  $('#citySel').innerHTML = `<option value="">全台</option>${cities.map((c) => `<option ${c === state.f.city ? 'selected' : ''}>${esc(c)}</option>`).join('')}`;
+  const counts = state.shops.reduce((m, s) => m.set(s.city, (m.get(s.city) || 0) + 1), new Map());
+  const extra = Object.keys(state.regions).filter((c) => !CITY_LIST.includes(c));
+  $('#citySel').innerHTML = `<option value="">全台 22 縣市</option>${TW_REGIONS.map((g) => `<optgroup label="${g.region}">${
+    g.cities.map(({ city }) => `<option value="${esc(city)}">${esc(city)}（${counts.get(city) || 0}）</option>`).join('')}</optgroup>`).join('')}${
+    extra.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join('')}`;
   $('#citySel').value = state.f.city;
 
   const mrts = [...new Set(state.shops.flatMap((s) => s.mrt))].sort();
@@ -200,22 +205,27 @@ function buildExploreControls() {
   if ($('#q').value !== state.f.q) $('#q').value = state.f.q;
 }
 
+const LEGEND = `<div class="map-legend mono small"><span class="lg lv0"></span>0 間 <span class="lg lv1"></span>1–2 間 <span class="lg lv2"></span>3 間以上<span class="lg-note">（已登陸）</span></div>`;
+
+// 雙層方塊地圖：沒選縣市 → 全台 22 縣市；選了縣市 → 該縣市的行政區
 function renderDistrictPicker() {
   const city = state.f.city;
-  const stats = city ? districtStats(state.shops, store, city) : {};
-  if (city && TILE_LAYOUTS[city]) {
-    $('#mapBox').hidden = false;
-    $('#mapBox').innerHTML = `<div class="map-head"><span class="mono small">點地圖篩選行政區・顏色代表你的登陸進度</span>
-      <button class="chip small${!state.f.district ? ' on' : ''}" data-district-all>全部區</button></div>
-      ${tileMapSVG(city, stats, state.f.district, true)}
-      <div class="map-legend mono small"><span class="lg lv0"></span>0 間 <span class="lg lv1"></span>1–2 間 <span class="lg lv2"></span>3 間以上</div>`;
-    $('#districtChips').hidden = true;
-  } else {
-    $('#mapBox').hidden = true;
-    const ds = city ? (state.regions[city] || []) : [];
-    $('#districtChips').hidden = ds.length === 0;
-    $('#districtChips').innerHTML = ds.length ? `<button class="chip small${!state.f.district ? ' on' : ''}" data-district="">全部區</button>${ds.map((d) => `<button class="chip small${state.f.district === d ? ' on' : ''}" data-district="${esc(d)}">${esc(d)}</button>`).join('')}` : '';
+  const box = $('#mapBox');
+  if (!city) {
+    box.innerHTML = `<div class="map-head"><span class="mono small">全台 22 縣市・點縣市展開行政區・虛線＝待開荒</span></div>
+      ${tileMapSVG(COUNTY_LAYOUT, countyStats(state.shops, store), { mode: 'county', label: '全台縣市地圖' })}
+      ${LEGEND}`;
+    return;
   }
+  const layout = layoutFor(city);
+  box.innerHTML = `<div class="map-head">
+      <button class="chip small" type="button" data-map-back>← 返回全台</button>
+      <b class="map-title">${esc(city)}</b>
+      <button class="chip small${!state.f.district ? ' on' : ''}" type="button" data-district-all>全部區</button>
+    </div>
+    ${layout ? tileMapSVG(layout, districtStats(state.shops, store, city), { selected: state.f.district, label: `${city}行政區地圖` })
+      : '<p class="hint">這個縣市還沒有行政區資料。</p>'}
+    ${LEGEND}`;
 }
 
 function renderList() {
@@ -263,12 +273,14 @@ function bindExplore() {
     const b = e.target.closest('[data-tag]');
     if (b) setFilter({ tag: b.dataset.tag === state.f.tag ? '' : b.dataset.tag });
   };
-  $('#districtChips').onclick = (e) => {
-    const b = e.target.closest('[data-district]');
-    if (b) setFilter({ district: b.dataset.district });
-  };
-  bindTileMap($('#mapBox'), (d) => setFilter({ district: state.f.district === d ? '' : d }));
-  $('#mapBox').addEventListener('click', (e) => { if (e.target.closest('[data-district-all]')) setFilter({ district: '' }); });
+  bindTileMap($('#mapBox'), (key) => {
+    if (!state.f.city) setFilter({ city: key, district: '' });
+    else setFilter({ district: state.f.district === key ? '' : key });
+  });
+  $('#mapBox').addEventListener('click', (e) => {
+    if (e.target.closest('[data-district-all]')) setFilter({ district: '' });
+    else if (e.target.closest('[data-map-back]')) setFilter({ city: '', district: '' });
+  });
   $('#favToggle').onclick = () => setFilter({ fav: !state.f.fav });
   $('#resetBtn').onclick = () => {
     $('#q').value = '';
@@ -427,6 +439,8 @@ async function init() {
   bindExplore();
   bindImageDialog();
   document.querySelectorAll('[data-nav]').forEach((b) => { b.onclick = () => showView(b.dataset.nav); });
+  $('#feedbackBtn').onclick = () => openFeedback();
+  bindAdminEgg($('#coordsEgg'));
   $('#themeBtn').onclick = () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
   store.onChange(() => {
     renderProgress();

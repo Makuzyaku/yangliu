@@ -2,7 +2,7 @@
 // 同一份「圖形規格」同時輸出成 SVG（飄帶牆）與 Canvas（飄帶證），兩邊長得一模一樣。
 
 import { esc, shortDistrict } from './util.js';
-import { tileMapSVG, bindTileMap, districtStats, TILE_LAYOUTS } from './map.js';
+import { tileMapSVG, bindTileMap, districtStats, countyStats, layoutFor, districtList, COUNTY_LAYOUT } from './map.js';
 
 export const UNLOCK_AT = 3;
 export const RW = 90;   // 飄帶寬（單位座標）
@@ -160,12 +160,14 @@ export function renderWall(el, ctx) {
   const landedIds = store.visitedIds().filter((id) => idSet.has(id));
   const { all, unlocked } = computeUnlocks(shops(), store);
   const stats = districtStats(shops(), store, city);
-  const districts = TILE_LAYOUTS[city]?.tiles.map((t) => t.d) || Object.keys(stats);
+  const districts = districtList(city).length ? districtList(city) : Object.keys(stats);
   const lit = districts.filter((d) => (stats[d]?.landed || 0) > 0).length;
   const total = shops().length;
   const favCount = store.favIds().filter((id) => idSet.has(id)).length;
 
-  const ribbonItems = districts.map((d) => {
+  // 行政區少（例如台北 12 區）就全部列出當目標；行政區多的縣市只列出有登陸紀錄的區
+  const ribbonDistricts = districts.length <= 12 ? districts : districts.filter((d) => (stats[d]?.landed || 0) > 0);
+  const ribbonItems = ribbonDistricts.map((d) => {
     const u = unlocked.find((g) => g.city === city && g.district === d);
     const n = all.find((g) => g.city === city && g.district === d)?.count || 0;
     if (u) {
@@ -197,12 +199,15 @@ export function renderWall(el, ctx) {
       <div class="stat"><b class="mono">${unlocked.length}</b><span>洋流飄帶</span></div>
       <div class="stat"><b class="mono">${favCount}</b><span>收入航圖 🧭</span></div>
     </div>
-    ${TILE_LAYOUTS[city] ? `<div class="map-box" id="wallMap">${tileMapSVG(city, stats, '', true)}</div>
-      <p class="hint">點地圖上的區，直接去探索那一區的店。</p>` : ''}
+    ${layoutFor(city) ? `<h3 class="h3">${esc(city)}點亮地圖</h3>
+      <div class="map-box" id="wallMap">${tileMapSVG(layoutFor(city), stats, { label: `${city}點亮地圖` })}</div>` : ''}
+    <h3 class="h3">全台點亮地圖</h3>
+    <div class="map-box" id="wallCounty">${tileMapSVG(COUNTY_LAYOUT, countyStats(shops(), store), { mode: 'county', label: '全台點亮地圖' })}</div>
+    <p class="hint">點地圖上的方塊，直接去探索那裡的店。</p>
   </section>
   <section class="panel">
     <h2 class="h2">我的飄帶牆</h2>
-    <p class="hint">同一區登陸滿 ${UNLOCK_AT} 間，就能解鎖一條專屬洋流飄帶。</p>
+    <p class="hint">同一區登陸滿 ${UNLOCK_AT} 間，就能解鎖一條專屬洋流飄帶。${ribbonDistricts.length < districts.length ? `（${esc(city)}只列出已有登陸紀錄的區）` : ''}</p>
     <div class="rope">${ribbonItems}${otherCity}</div>
     <div class="btn-row">
       <button class="btn primary" id="certBtn">🎫 匯出洋流飄帶證</button>
@@ -219,6 +224,7 @@ export function renderWall(el, ctx) {
 
   const mapEl = el.querySelector('#wallMap');
   if (mapEl) bindTileMap(mapEl, (d) => ctx.goExplore({ city, district: d }));
+  bindTileMap(el.querySelector('#wallCounty'), (c) => ctx.goExplore({ city: c }));
   el.querySelector('#certBtn').onclick = () => ctx.exportCertificate();
   el.querySelector('#exportBtn').onclick = () => ctx.exportRecords();
   el.querySelector('#importBtn').onclick = () => el.querySelector('#importFile').click();

@@ -1,7 +1,8 @@
 // 「回報新航點」投稿頁 ＋「回報歇業／資訊有誤」視窗
 // 前端檢查只是讓使用者少走冤枉路，真正的把關在 Edge Function 與資料庫。
 
-import { CATEGORIES, TAGS, CITIES, DEFAULT_CITY, esc, nameKey, charLen, isGoogleMapsUrl, isHttpsUrl, toast } from './util.js';
+import { CATEGORIES, TAGS, DEFAULT_CITY, esc, nameKey, charLen, isGoogleMapsUrl, sourceLevel, toast } from './util.js';
+import { TW_REGIONS, districtsOf, isValidDistrict } from './taiwan-districts.js';
 import { sbEnabled, getClient, getUser, getTurnstileToken, ensureSession, invokeFn, errText, errCode } from './sb.js';
 
 const STATUS_TEXT = { pending: '⏳ 審核中', approved: '✅ 已上架', rejected: '↩️ 未通過' };
@@ -9,6 +10,7 @@ const FIELD_TEXT = {
   name: '店名', city: '縣市', district: '行政區', category: '類型',
   mapUrl: 'Google Maps 連結', reason: '推薦原因', sourceUrl: '佐證連結',
 };
+const MAP_URL_RULE = '只接受 Google Maps 官方連結：maps.app.goo.gl、goo.gl/maps、www.google.com/maps 或 maps.google.com';
 
 let renderedFor = null; // 避免重繪時清掉填到一半的表單
 
@@ -49,7 +51,6 @@ export async function renderSubmit(el, ctx, force = false) {
     return;
   }
 
-  const regions = ctx.regions();
   el.innerHTML = `
   <section class="panel">
     <div class="row between"><h2 class="h2">回報新航點</h2>
@@ -63,7 +64,7 @@ export async function renderSubmit(el, ctx, force = false) {
       <div class="dup-box" id="dupBox" hidden></div>
       <div class="row two">
         <label>縣市 <b class="req">*</b>
-          <select name="city">${CITIES.map((c) => `<option ${c === DEFAULT_CITY ? 'selected' : ''}>${c}</option>`).join('')}</select>
+          <select name="city">${TW_REGIONS.map((g) => `<optgroup label="${g.region}">${g.cities.map(({ city }) => `<option ${city === DEFAULT_CITY ? 'selected' : ''}>${city}</option>`).join('')}</optgroup>`).join('')}</select>
         </label>
         <label>行政區 <b class="req">*</b><span id="districtField"></span></label>
       </div>
@@ -76,7 +77,8 @@ export async function renderSubmit(el, ctx, force = false) {
       </fieldset>
       <label>Google Maps 連結 <b class="req">*</b>
         <input name="mapUrl" type="url" required inputmode="url" placeholder="https://maps.app.goo.gl/…">
-        <small class="hint">在 Google Maps 打開店家 → 分享 → 複製連結</small>
+        <small class="hint">在 Google Maps 打開店家 → 分享 → 複製連結（例：https://maps.app.goo.gl/…）</small>
+        <small class="url-check" id="mapCheck" hidden></small>
       </label>
       <label>推薦原因 <b class="req">*</b>
         <textarea name="reason" required rows="4" maxlength="500" placeholder="為什麼推薦？友善在哪裡？（至少 15 字）"></textarea>
@@ -84,6 +86,7 @@ export async function renderSubmit(el, ctx, force = false) {
       </label>
       <label>佐證來源連結（選填）
         <input name="sourceUrl" type="url" inputmode="url" placeholder="https://… 店家貼文、新聞、粉專等">
+        <small class="url-check" id="sourceCheck" hidden></small>
       </label>
       <div class="hp" aria-hidden="true"><label>網站<input name="website" tabindex="-1" autocomplete="off"></label></div>
       <button class="btn primary huge" type="submit" id="subBtn">🌊 送出新航點</button>
@@ -97,11 +100,8 @@ export async function renderSubmit(el, ctx, force = false) {
   const form = el.querySelector('#subForm');
   const districtField = el.querySelector('#districtField');
   const setDistrictField = () => {
-    const city = form.city.value;
-    const list = regions[city];
-    districtField.innerHTML = list
-      ? `<select name="district" required><option value="">請選擇</option>${list.map((d) => `<option>${esc(d)}</option>`).join('')}</select>`
-      : '<input name="district" required maxlength="5" placeholder="例：板橋區">';
+    const list = districtsOf(form.city.value);
+    districtField.innerHTML = `<select name="district" required><option value="">請選擇（${list.length} 區）</option>${list.map((d) => `<option>${esc(d)}</option>`).join('')}</select>`;
     checkDup();
   };
 
@@ -123,6 +123,25 @@ export async function renderSubmit(el, ctx, force = false) {
   };
 
   form.city.onchange = setDistrictField;
+
+  // 連結即時檢查：地圖連結嚴格白名單；佐證連結分綠燈／黃燈
+  const mapCheck = el.querySelector('#mapCheck');
+  const sourceCheck = el.querySelector('#sourceCheck');
+  const showCheck = (box, cls, text) => { box.hidden = !text; box.className = `url-check ${cls}`; box.textContent = text; };
+  form.mapUrl.oninput = () => {
+    const v = form.mapUrl.value.trim();
+    if (!v) showCheck(mapCheck, '', '');
+    else if (isGoogleMapsUrl(v)) showCheck(mapCheck, 'ok', '✅ Google Maps 官方連結');
+    else showCheck(mapCheck, 'bad', `⛔ ${MAP_URL_RULE}`);
+  };
+  form.sourceUrl.oninput = () => {
+    const v = form.sourceUrl.value.trim();
+    const lv = v ? sourceLevel(v) : '';
+    if (!lv) showCheck(sourceCheck, '', '');
+    else if (lv === 'trusted') showCheck(sourceCheck, 'ok', '✅ 常見來源（社群、論壇或新聞媒體）');
+    else if (lv === 'unknown') showCheck(sourceCheck, 'warn', '⚠️ 不在常見來源清單，可以送出，但管理員會先查毒再審核');
+    else showCheck(sourceCheck, 'bad', '⛔ 連結需以 https:// 開頭');
+  };
   form.shopName.oninput = checkDup;
   form.reason.oninput = () => { el.querySelector('#reasonCount').textContent = charLen(form.reason.value); };
   setDistrictField();
@@ -150,11 +169,11 @@ export async function renderSubmit(el, ctx, force = false) {
     form.querySelectorAll('.invalid').forEach((x) => x.classList.remove('invalid'));
     const mark = (field, msg) => { errs.push(msg); form.elements.namedItem(field === 'name' ? 'shopName' : field)?.classList?.add('invalid'); };
     if (!v.name) mark('name', '請填寫店名');
-    if (!/^[一-鿿]{1,4}[區鄉鎮市]$/.test(v.district)) mark('district', '請選擇或填寫行政區（例：大安區）');
+    if (!isValidDistrict(v.city, v.district)) mark('district', '請選擇行政區');
     if (!v.category) mark('category', '請選擇類型');
-    if (!isGoogleMapsUrl(v.mapUrl)) mark('mapUrl', 'Google Maps 連結格式不正確（需以 https:// 開頭的 Google 地圖網址）');
+    if (!isGoogleMapsUrl(v.mapUrl)) mark('mapUrl', MAP_URL_RULE);
     if (charLen(v.reason) < 15) mark('reason', `推薦原因至少 15 字（目前 ${charLen(v.reason)} 字）`);
-    if (v.sourceUrl && !isHttpsUrl(v.sourceUrl)) mark('sourceUrl', '佐證連結需以 https:// 開頭');
+    if (v.sourceUrl && sourceLevel(v.sourceUrl) === 'invalid') mark('sourceUrl', '佐證連結需以 https:// 開頭');
     const box = el.querySelector('#formErrors');
     if (errs.length) {
       box.hidden = false;
@@ -175,11 +194,14 @@ export async function renderSubmit(el, ctx, force = false) {
       setDistrictField();
       el.querySelector('#reasonCount').textContent = '0';
       dupBox.hidden = true;
+      mapCheck.hidden = true;
+      sourceCheck.hidden = true;
       loadMine(el);
     } catch (err) {
       const code = errCode(err);
       let msg = errText(err);
       if (code === 'INVALID' && err.field && FIELD_TEXT[err.field]) msg = `「${FIELD_TEXT[err.field]}」格式不正確`;
+      if (code === 'BAD_MAP_URL') msg = MAP_URL_RULE;
       box.hidden = false;
       box.innerHTML = esc(msg);
     } finally {

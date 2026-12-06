@@ -2,7 +2,7 @@
 // 產生後先顯示預覽，使用者再按一次「分享」才會叫出系統分享選單（iOS 需要這一下點擊）。
 
 import { drawRibbon, computeUnlocks, CANVAS_FONTS, RW, UNLOCK_AT } from './ribbons.js';
-import { TILE_LAYOUTS, districtStats, litLevel, TILE, STEP, PAD } from './map.js';
+import { layoutFor, districtList, districtStats, litLevel, TILE, STEP, PAD } from './map.js';
 import { CAT, shortDistrict, downloadBlob, toast } from './util.js';
 
 const PAL = {
@@ -60,12 +60,14 @@ function band(ctx, y, h, W, text, size) {
   repeatText(ctx, text, y + h / 2 + 2, W, -40);
 }
 
-function drawTileMap(ctx, p, city, stats, x, y, width) {
-  const layout = TILE_LAYOUTS[city];
+function drawTileMap(ctx, p, city, stats, cx, y, maxW, maxH) {
+  const layout = layoutFor(city);
   if (!layout) return 0;
   const unitW = PAD * 2 + layout.cols * STEP;
-  const s = width / unitW;
-  for (const { d, c, r } of layout.tiles) {
+  const unitH = PAD * 2 + layout.rows * STEP;
+  const s = Math.min(maxW / unitW, maxH / unitH);
+  const x = cx - (unitW * s) / 2;
+  for (const { key: d, c, r } of layout.tiles) {
     const tx = x + (PAD + c * STEP) * s;
     const ty = y + (PAD + r * STEP) * s;
     const size = TILE * s;
@@ -83,12 +85,12 @@ function drawTileMap(ctx, p, city, stats, x, y, width) {
     ctx.fillStyle = textColor;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = font(900, Math.round(19 * s));
+    ctx.font = font(900, Math.round((Array.from(shortDistrict(d)).length >= 3 ? 15 : 19) * s));
     ctx.fillText(shortDistrict(d), tx + size / 2, ty + size * 0.42);
     ctx.font = font(700, Math.round(12 * s), 'mono');
     ctx.fillText(`${st.landed}/${st.total}`, tx + size / 2, ty + size * 0.76);
   }
-  return (PAD * 2 + layout.rows * STEP) * s;
+  return unitH * s;
 }
 
 function statBox(ctx, p, x, y, w, h, big, small, label) {
@@ -169,13 +171,14 @@ export async function exportCertificate({ shops, store, city, theme }) {
   const idSet = new Set(shops.map((s) => s.id));
   const landed = store.visitedIds().filter((id) => idSet.has(id)).length;
   const stats = districtStats(shops, store, city);
-  const districts = TILE_LAYOUTS[city]?.tiles.map((t) => t.d) || Object.keys(stats);
+  const districts = districtList(city).length ? districtList(city) : Object.keys(stats);
   const lit = districts.filter((d) => (stats[d]?.landed || 0) > 0).length;
   const { all, unlocked } = computeUnlocks(shops, store);
+  const shownUnlocked = unlocked.filter((u) => u.city === city);
   const today = new Date().toLocaleDateString('zh-TW', { timeZone: 'Asia/Taipei' });
   const bandText = '洋流 / 台北順起來 / KEEP FLOWING / ';
 
-  await ensureFonts(['洋流飄帶證已登陸點亮的區洋流飄帶再間就能解鎖第一條', bandText, STRIP_TEXT, districts.join(''),
+  await ensureFonts([`洋流飄帶證已登陸點亮的區洋流飄帶再間就能解鎖第一條${city}地圖`, bandText, STRIP_TEXT, districts.join(''),
     '黑潮航海順流而行虎爺保庇戒慎恐懼⚓×0123456789/', location.host]);
 
   const cv = document.createElement('canvas');
@@ -220,20 +223,23 @@ export async function exportCertificate({ shops, store, city, theme }) {
   const bx = (W - (bw * 3 + gap * 2)) / 2;
   statBox(ctx, p, bx, 490, bw, 210, String(landed), `/${shops.length}`, '已登陸 ⚓️');
   statBox(ctx, p, bx + bw + gap, 490, bw, 210, String(lit), `/${districts.length}`, '點亮的區');
-  statBox(ctx, p, bx + (bw + gap) * 2, 490, bw, 210, String(unlocked.length), '', '洋流飄帶');
+  statBox(ctx, p, bx + (bw + gap) * 2, 490, bw, 210, String(shownUnlocked.length), '', '洋流飄帶');
 
-  const mapW = 620;
-  const mapH = drawTileMap(ctx, p, city, stats, (W - mapW) / 2, 760, mapW);
+  ctx.fillStyle = p.ink;
+  ctx.font = font(900, 40);
+  ctx.textAlign = 'center';
+  ctx.fillText(`${city}點亮地圖`, W / 2, 790);
+  const mapH = drawTileMap(ctx, p, city, stats, W / 2, 820, 620, 500);
 
   // 飄帶
-  const ry = 760 + mapH + 70;
+  const ry = 820 + mapH + 70;
   ctx.strokeStyle = p.ink;
   ctx.lineWidth = 4;
   ctx.beginPath();
   ctx.moveTo(80, ry - 18);
   ctx.quadraticCurveTo(W / 2, ry + 10, W - 80, ry - 18);
   ctx.stroke();
-  const shown = unlocked.slice(0, 6);
+  const shown = shownUnlocked.slice(0, 6);
   if (shown.length) {
     const rg = 40;
     const scale = Math.min(1.3, (900 - (shown.length - 1) * rg) / (shown.length * RW));
@@ -241,7 +247,7 @@ export async function exportCertificate({ shops, store, city, theme }) {
     const startX = (W - (shown.length * rw + (shown.length - 1) * rg)) / 2;
     shown.forEach((u, i) => drawRibbon(ctx, u.style, u.district, u.count, startX + i * (rw + rg), ry, scale));
   } else {
-    const best = Math.max(0, ...all.map((g) => g.count));
+    const best = Math.max(0, ...all.filter((g) => g.city === city).map((g) => g.count));
     ctx.fillStyle = p.ink;
     ctx.font = font(900, 44);
     ctx.textAlign = 'center';

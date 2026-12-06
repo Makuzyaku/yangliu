@@ -13,6 +13,22 @@
 
 ---
 
+## 已經部署過舊版？請看這裡：第一批功能升級
+
+這一版新增了全台 22 縣市 × 368 區、連結防毒防釣魚、意見箱和隱藏管理入口。已經部署過的專案，照下面 4 步升級即可：
+
+1. **資料庫**：Supabase → SQL Editor，貼上 `supabase/migrations/002_upgrade.sql` 全文並執行（可以重複執行，不會影響既有資料）。
+2. **更新 submit 函式**：Edge Functions → `submit` → 用新版 `supabase/functions/submit/index.ts` 的內容整份取代，然後 Deploy。
+3. **新增 feedback 函式**：Deploy a new function → Via Editor，名稱填 **`feedback`**，貼上 `supabase/functions/feedback/index.ts`，Deploy 後一樣把 **Verify JWT 關閉**。
+   - 選填：在 Secrets 加一個 `FEEDBACK_SALT`（隨便打一長串英數字），用來把訪客 IP 加鹽雜湊。沒設定時會改用 `TURNSTILE_SECRET` 當鹽。
+4. **前端**：把新版檔案上傳到 GitHub，覆蓋舊檔案（**注意不要覆蓋你已經填好的 `assets/config.js`**）。Cloudflare 會自動重新部署；`sw.js` 的快取版本已經升到 `yangliu-v2`，使用者重新整理一次就會拿到新版。
+
+升級後：
+- 頁尾的「管理」連結已經移除。管理頁一樣可以直接輸入 `/admin.html` 進入，或在頁尾的經緯度座標上 **2 秒內連點 5 下**。
+- Google Maps 連結改成嚴格白名單，只接受 `maps.app.goo.gl`、`goo.gl/maps`、`www.google.com/maps`、`maps.google.com`。`google.com.tw` 等其他網址會被擋下（手機 App 按「分享」得到的都是 `maps.app.goo.gl`，不受影響）。已上架但不在白名單的舊連結，前台的導航按鈕會自動改用店名搜尋。
+
+---
+
 ## 檔案結構
 
 ```
@@ -25,10 +41,12 @@
 │  ├─ config.js        ★ 唯一需要你填的設定檔
 │  ├─ style.css        雙主題（順報街頭飄帶風／黑潮星空航海風）
 │  ├─ app.js           前台主程式：資料、篩選、網址同步、卡片
-│  ├─ util.js          共用常數（類型、標籤、縣市）與小工具
+│  ├─ util.js          共用常數（類型、標籤）、連結白名單與小工具
+│  ├─ taiwan-districts.js  全台 22 縣市 × 368 鄉鎮市區（北中南東離島分組）
+│  ├─ feedback.js      意見箱表單、隱藏管理入口彩蛋
 │  ├─ store.js         個人紀錄（localStorage）
 │  ├─ sb.js            Supabase 連線、Turnstile、匿名身分
-│  ├─ map.js           台北 12 區方塊地圖
+│  ├─ map.js           雙層方塊地圖（全台縣市 → 行政區）
 │  ├─ random.js        隨機靠岸、半日散步、相鄰區補位
 │  ├─ ribbons.js       5 款洋流飄帶、飄帶牆
 │  ├─ canvas.js        洋流飄帶證、打卡貼紙
@@ -37,11 +55,14 @@
 │  └─ icons/           App 圖示
 ├─ data/shops.json     店家靜態快照（首屏載入＋資料庫備援）
 ├─ supabase/
-│  ├─ schema.sql       資料表、權限規則、觸發器、函式
+│  ├─ schema.sql       全新安裝用：資料表、RLS、GRANT、觸發器、函式（已含 002）
 │  ├─ seed.sql         初始 128 間店家
+│  ├─ migrations/
+│  │  └─ 002_upgrade.sql   舊版升級用
 │  └─ functions/
-│     ├─ submit/index.ts   投稿驗證
-│     └─ report/index.ts   回報驗證
+│     ├─ submit/index.ts     投稿驗證（含 368 區與連結白名單）
+│     ├─ report/index.ts     回報驗證
+│     └─ feedback/index.ts   意見箱驗證
 └─ .github/workflows/keepalive.yml   每日喚醒＋更新快照
 ```
 
@@ -102,12 +123,13 @@
 
 1. Supabase 左側選 **Edge Functions → Deploy a new function → Via Editor**。
 2. 函式名稱填 **`submit`**（名稱必須完全一樣），把編輯器內容全部刪掉，貼上 `supabase/functions/submit/index.ts`，按 **Deploy**。
-3. 用同樣方式建立 **`report`**，貼上 `supabase/functions/report/index.ts`。
-4. 兩支函式都要進入 **Details／Settings**，把 **Enforce JWT Verification（Verify JWT）關閉**並儲存。
+3. 用同樣方式建立 **`report`**（貼上 `supabase/functions/report/index.ts`）和 **`feedback`**（貼上 `supabase/functions/feedback/index.ts`）。
+4. 三支函式都要進入 **Details／Settings**，把 **Enforce JWT Verification（Verify JWT）關閉**並儲存。
    - 這不會降低安全性：函式內部會自己驗證登入身分。關閉它，是為了避免新版金鑰格式被閘道擋下。
 5. 到 **Edge Functions → Secrets**（或 **Project Settings → Edge Functions**），新增：
    - `TURNSTILE_SECRET` ＝ 第 5 步的 Secret Key（**必填**）
-   - `ALLOWED_ORIGINS` ＝ `https://你的專案.pages.dev`（選填，多個網址用逗號分隔，只允許這些網站呼叫）
+   - `ALLOWED_ORIGINS` ＝ `https://你的專案.pages.dev`（選填，多個網址用逗號分隔；設定後，從其他網站送來的投稿與意見會直接被拒絕）
+   - `FEEDBACK_SALT` ＝ 任意一長串英數字（選填，意見箱把 IP 加鹽雜湊用）
 
 `SUPABASE_URL` 和 `SUPABASE_SERVICE_ROLE_KEY` 由 Supabase 自動提供，不用另外設定。
 
@@ -137,7 +159,7 @@
 
 ### 步驟 8：設定自己為管理員
 
-1. 打開 `https://專案名.pages.dev/admin.html`，用你的 Google 帳號登入。
+1. 打開 `https://專案名.pages.dev/admin.html`，用你的 Google 帳號登入。（前台頁尾沒有管理連結；也可以在頁尾經緯度座標上 2 秒內連點 5 下進入。）
 2. 頁面會顯示「這個帳號不是管理員」，並附上一段 SQL，把它複製下來。
 3. 到 Supabase **SQL Editor** 貼上執行，再重新整理管理頁即可。
 
@@ -167,6 +189,11 @@
 | 竄改人氣數字 | `boost_count` 只能由資料庫函式累加 | 資料庫 RLS |
 | 重複投稿 | 前端即時提醒＋伺服器比對＋資料庫唯一索引 | 三層 |
 | 慣犯 | 管理頁「退回並封鎖」 | `banned_users` |
+| 釣魚／惡意地圖連結 | 只接受 4 種 Google Maps 官方網址，擋下帳密、連接埠、相似網域等偽裝手法 | 前端提示＋Edge Function 強制攔截 |
+| 惡意佐證連結 | 常見社群、論壇、新聞網域為綠燈；其他網域為黃燈，後台只顯示純文字，附 VirusTotal 查毒按鈕 | Edge Function 標記＋後台安全顯示 |
+| 意見箱洗版 | Turnstile＋同一 IP（雜湊）或同一裝置 10 分鐘 1 則 | Edge Function＋資料庫觸發器 |
+| 意見箱辱罵 | 嚴重辱罵直接攔截；輕度不雅字詞照收但自動歸到「垃圾」 | Edge Function |
+| 管理頁被找到 | 前台不放連結；就算被找到，沒有管理員身分也讀不到任何資料 | 資料庫 RLS |
 
 ---
 
@@ -186,6 +213,10 @@
 ]
 ```
 
+**審核連結**：投稿裡的連結，只有通過白名單的才會變成可點擊的連結。未知網域會顯示成純文字，並標示 ⚠️，請先按「用 VirusTotal 檢查」確認安全，再決定要不要開啟。
+
+**意見箱**：「意見箱」分頁預設只顯示未讀。可以標記已讀、標為垃圾或刪除。被自動判定用語不當的意見會直接歸到「垃圾」，需要時可以切換篩選查看。訪客 IP 只會以雜湊值保存。
+
 **解除封鎖**：在 SQL Editor 執行
 `delete from public.banned_users where user_id = '使用者的 id';`
 
@@ -193,7 +224,10 @@
 
 ## 擴充指南
 
-- **新增縣市的方塊地圖**：在 `assets/map.js` 的 `TILE_LAYOUTS` 加一組 `{ d: 行政區, c: 欄, r: 列 }`。沒有設定地圖的縣市，會自動改用行政區按鈕篩選。如果要讓半日散步也能跨區補位，可以在 `assets/random.js` 的 `ADJ` 加入相鄰表。
+- **行政區方塊版面**：台北市使用手排的地理版面，其他縣市會自動排成方格。想替某個縣市手排地理位置，在 `assets/map.js` 的 `HAND_LAYOUTS` 加一組 `{ key: 行政區, c: 欄, r: 列 }`。想讓半日散步優先從「隔壁區」補位，可以在 `assets/random.js` 的 `ADJ` 加入相鄰表；沒有相鄰表的縣市，會依清單順序補位。
+- **行政區資料**：如果日後行政區有調整，要同時修改 `assets/taiwan-districts.js` 和 `supabase/functions/submit/index.ts` 裡的 `TW_RAW`，並重新部署 submit 函式。
+- **佐證連結綠燈網域**：要同時修改 `assets/util.js` 和 `supabase/functions/submit/index.ts` 裡的 `TRUSTED_SOURCE_DOMAINS`。
+- **不雅字詞清單**：在 `supabase/functions/feedback/index.ts` 的 `BLOCK_WORDS`（直接攔截）與 `FLAG_WORDS`（歸為垃圾）。
 - **新增特色標籤**：在 `assets/util.js` 的 `TAGS` 與 `supabase/functions/submit/index.ts` 的 `TAGS` 都加上，並重新部署 submit 函式。
 - **捷運線篩選**：在管理頁「店家管理」的捷運線欄位填入（例如「淡水信義線」）。只要有任何一間店填了資料，前台就會自動出現捷運篩選。
 - **網址參數**：`?city=台北市&d=大安區&cat=cafe&tag=有貓&q=咖啡&fav=1&sort=boost&view=random`，可以直接分享。
@@ -218,4 +252,5 @@ python3 -m http.server 8000
 - **真人驗證一直失敗**：檢查 Turnstile 的 Hostnames 有沒有包含目前的網址。
 - **Google 登入後回到首頁、沒有登入成功**：檢查 Supabase 的 Redirect URLs 有沒有 `https://你的網域/**`。
 - **投稿顯示「伺服器設定未完成」**：Edge Function 的 Secret 少了 `TURNSTILE_SECRET`。
+- **意見箱顯示「剛剛已經收到你的來信」**：同一個網路或裝置 10 分鐘內只能寄 1 則，這是正常的防洗版機制。
 - **改了程式但手機上看起來沒變**：Service Worker 採「網路優先」，重新整理一次就會更新。若還是沒變，清除網站資料後再試。
