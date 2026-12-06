@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-Hant-TW" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>洋流航圖｜台派友善店家・吃喝玩樂航海指南</title>
+  <meta name="description" content="找台派友善的咖啡廳、小吃、甜點、書店與選物店。依行政區與類型篩選、隨機靠岸、半日散步、收集洋流飄帶。">
+  <meta name="theme-color" content="#E84A27">
+  <meta property="og:title" content="洋流航圖｜台派友善店家">
+  <meta property="og:description" content="洋流不息，台北順起來。一起找好店、收集洋流飄帶！">
+  <meta property="og:type" content="website">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="assets/icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="洋流航圖">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+  <script>
+    try {
+      var t = localStorage.getItem('yangliu:theme');
+      if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">跳到主要內容</a>
+
+  <header class="masthead">
+    <div class="current-band" aria-hidden="true">
+      <div class="strip"><div class="track" data-marquee="TÂI-UÂN • THE GREAT CURRENT • "></div></div>
+      <div class="band"><div class="track slow" data-marquee="洋流 / 台北順起來 / KEEP FLOWING / "></div></div>
+      <div class="strip rev"><div class="track" data-marquee="TÂI-UÂN • THE GREAT CURRENT • "></div></div>
+    </div>
+    <div class="titlebar">
+      <div>
+        <h1 class="logo">洋流航圖</h1>
+        <p class="sub">台派友善店家・吃喝玩樂航海指南</p>
+      </div>
+      <div class="titlebar-side">
+        <span class="coords mono">25.0375°N<br>121.5644°E</span>
+        <button id="themeBtn" class="btn icon" type="button" aria-label="切換淺色／深色模式">🌗</button>
+      </div>
+    </div>
+    <div class="progress" id="progress"></div>
+  </header>
+
+  <main id="main">
+    <section id="view-explore" class="view" aria-label="探索">
+      <div class="panel filters">
+        <label class="search">
+          <span class="visually-hidden">搜尋</span>
+          <input id="q" type="search" placeholder="🔎 搜尋店名、區域、標籤…" autocomplete="off" enterkeyhint="search">
+        </label>
+        <div class="row">
+          <select id="citySel" aria-label="縣市"></select>
+          <select id="mrtSel" aria-label="捷運線" hidden></select>
+          <select id="sortSel" aria-label="排序">
+            <option value="">依區域排序</option>
+            <option value="boost">依人氣 🌊</option>
+          </select>
+        </div>
+        <div id="mapBox" class="map-box"></div>
+        <div id="districtChips" class="chips" hidden></div>
+        <div id="catChips" class="chips"></div>
+        <div id="tagChips" class="chips"></div>
+        <div class="chips">
+          <button id="favToggle" class="chip" type="button" aria-pressed="false">🧭 只看我的航圖</button>
+          <button id="shareBtn" class="chip" type="button">🔗 分享這份清單</button>
+          <button id="resetBtn" class="chip ghost" type="button">清除篩選</button>
+        </div>
+      </div>
+      <p id="resultInfo" class="result-info mono" aria-live="polite"></p>
+      <div id="list" class="cards"></div>
+      <button id="moreBtn" class="btn wide" type="button" hidden>再多看一些</button>
+    </section>
+
+    <section id="view-random" class="view" aria-label="隨機" hidden></section>
+    <section id="view-wall" class="view" aria-label="飄帶牆" hidden></section>
+    <section id="view-submit" class="view" aria-label="投稿" hidden></section>
+  </main>
+
+  <footer class="foot mono">
+    <span>25.0375°N 121.5644°E</span>
+    <span>洋流不息 · THE GREAT CURRENT</span>
+    <a href="admin.html">管理</a>
+  </footer>
+
+  <nav class="bottom-nav" aria-label="主要功能">
+    <button type="button" data-nav="explore"><span aria-hidden="true">🧭</span>探索</button>
+    <button type="button" data-nav="random"><span aria-hidden="true">🎲</span>隨機</button>
+    <button type="button" data-nav="wall"><span aria-hidden="true">🎏</span>飄帶牆</button>
+    <button type="button" data-nav="submit"><span aria-hidden="true">✍️</span>投稿</button>
+  </nav>
+
+  <dialog id="memoDlg" class="sheet">
+    <form method="dialog" class="form">
+      <h3 id="memoTitle">登陸</h3>
+      <p class="hint">私人備忘錄只存在這台裝置，不會上傳。</p>
+      <textarea id="memoText" rows="4" maxlength="300" placeholder="點了什麼、好不好吃、下次想試…"></textarea>
+      <div class="btn-row">
+        <button class="btn primary" value="save" id="memoSave">⚓️ 登陸！</button>
+        <button class="btn danger" value="unvisit" id="unvisitBtn">取消登陸</button>
+        <button class="btn ghost" value="cancel">關閉</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="reportDlg" class="sheet"></dialog>
+
+  <dialog id="tsDlg" class="sheet small">
+    <h3>真人驗證中…</h3>
+    <p class="hint">為了防止機器人灌水，請稍候片刻。</p>
+    <div class="ts-box"></div>
+    <div class="btn-row"><button class="btn ghost" type="button" data-ts-cancel>取消</button></div>
+  </dialog>
+
+  <dialog id="imgDlg" class="sheet">
+    <h3>圖片</h3>
+    <div class="img-preview"><img alt="產生的圖片預覽"></div>
+    <div class="btn-row">
+      <button class="btn primary" type="button" data-img-share>📤 分享</button>
+      <button class="btn" type="button" data-img-dl>⬇️ 下載</button>
+      <button class="btn ghost" type="button" data-img-close>關閉</button>
+    </div>
+    <p class="hint">iPhone：按「分享」後選「儲存影像」，就能放進限動或貼文。</p>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="assets/app.js"></script>
+</body>
+</html>

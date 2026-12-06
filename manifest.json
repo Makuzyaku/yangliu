@@ -1,0 +1,17 @@
+{
+  "name": "洋流航圖｜台派友善店家",
+  "short_name": "洋流航圖",
+  "description": "台派友善店家・吃喝玩樂航海指南：篩選、隨機靠岸、半日散步、收集洋流飄帶。",
+  "lang": "zh-Hant-TW",
+  "start_url": "./?source=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F7F4EC",
+  "theme_color": "#E84A27",
+  "icons": [
+    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

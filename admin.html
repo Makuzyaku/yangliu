@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-Hant-TW" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>洋流航圖・管理員後台</title>
+  <link rel="icon" href="assets/icons/icon-192.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+  <script>
+    try {
+      var t = localStorage.getItem('yangliu:theme');
+      if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  </script>
+  <style>body { padding-bottom: 40px; }</style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="current-band" aria-hidden="true">
+      <div class="strip"><div class="track" data-marquee="ADMIN • THE GREAT CURRENT • "></div></div>
+    </div>
+    <div class="titlebar">
+      <div>
+        <h1 class="logo">管理員後台</h1>
+        <p class="sub">洋流航圖・審核與資料管理</p>
+      </div>
+      <div class="titlebar-side"><a class="btn small" href="./">← 回前台</a></div>
+    </div>
+  </header>
+  <main id="adminMain">
+    <section class="panel"><p class="hint">載入中…</p></section>
+  </main>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="assets/admin.js"></script>
+</body>
+</html>
