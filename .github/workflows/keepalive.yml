@@ -1,0 +1,64 @@
+# 每天自動做兩件事：
+# 1. 讀一次 Supabase，避免免費版專案因為閒置被暫停
+# 2. 把最新的上架店家寫回 data/shops.json（資料庫連不上時，前台會改用這份快照）
+# 需要在 GitHub → Settings → Secrets and variables → Actions 新增 SUPABASE_URL 與 SUPABASE_KEY
+
+name: 每日喚醒資料庫並更新店家快照
+
+on:
+  schedule:
+    - cron: '17 19 * * *'   # UTC 19:17 = 台灣時間每天 03:17
+  workflow_dispatch:         # 也可以在 Actions 頁面手動執行
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 讀取上架店家
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+        run: |
+          set -euo pipefail
+          echo "[]" > all.json
+          offset=0
+          while true; do
+            curl -sSf "$SUPABASE_URL/rest/v1/shops_public?select=*&order=id&limit=1000&offset=$offset" \
+              -H "apikey: $SUPABASE_KEY" -o page.json
+            n=$(jq length page.json)
+            jq -s '.[0] + .[1]' all.json page.json > tmp.json && mv tmp.json all.json
+            if [ "$n" -lt 1000 ]; then break; fi
+            offset=$((offset + 1000))
+          done
+          total=$(jq length all.json)
+          echo "資料庫目前上架 $total 間"
+          if [ "$total" -lt 1 ]; then echo "沒有讀到資料，這次不更新快照"; exit 0; fi
+
+          jq --slurpfile rows all.json --arg d "$(TZ=Asia/Taipei date +%F)" \
+            '.shops = $rows[0] | .updatedAt = $d' data/shops.json > new.json
+          # 只有店家內容變動才更新（人氣數字的變化不算，避免每天都觸發重新部署）
+          if jq -e --slurpfile b new.json \
+               '(.shops | map(del(.boost_count))) == ($b[0].shops | map(del(.boost_count)))' data/shops.json > /dev/null; then
+            echo "店家沒有變動"
+            rm new.json
+          else
+            mv new.json data/shops.json
+          fi
+          rm -f all.json page.json
+
+      - name: 提交更新
+        run: |
+          if [ -n "$(git status --porcelain data/shops.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/shops.json
+            git commit -m "chore: 每日更新店家快照"
+            git push
+          else
+            echo "沒有需要提交的變更"
+          fi
