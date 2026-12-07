@@ -1,6 +1,7 @@
 // 洋流航圖 · 前台主程式
 // 負責：載入資料、篩選與搜尋、網址參數同步、店家卡片、四個分頁切換、各種按鈕動作。
 
+import { initMarquees } from './marquee.js';
 import { CATEGORIES, CAT, catInfo, TAGS, TAG_EMOJI, DEFAULT_CITY, esc, mapsUrl, nameKey, normCity, toast, downloadBlob, hasCoords, haversineKm, formatDistance } from './util.js';
 import { openTagPanel } from './tags.js';
 import { store } from './store.js';
@@ -642,10 +643,7 @@ function applyTheme(t) {
 // ---------- 啟動 ----------
 
 function fillMarquees() {
-  document.querySelectorAll('[data-marquee]').forEach((el) => {
-    const unit = `<span>${esc(el.dataset.marquee)}</span>`.repeat(8);
-    el.innerHTML = `<div class="track-inner">${unit}</div><div class="track-inner" aria-hidden="true">${unit}</div>`;
-  });
+  initMarquees();
 }
 
 async function init() {

@@ -113,25 +113,31 @@ h3 { font-weight: 900; }
   font-size: .72rem; letter-spacing: .12em; height: 24px; overflow: hidden;
 }
 .band {
-  position: relative; height: 58px; overflow: hidden;
-  background: var(--band-bg); color: var(--band-fg);
+  /* 洋流條：橘紅／純白／橘紅硬邊三色帶，粗黑大字以白帶為主體、上下筆畫壓進橘紅區 */
+  --band-orange: #E84A1B;
+  position: relative; height: 64px; overflow: hidden;
+  background: linear-gradient(to bottom,
+    var(--band-orange) 0 27%, #FFFFFF 27% 73%, var(--band-orange) 73% 100%);
+  color: #111111;
   border-block: 2px solid var(--line);
-  font-weight: 900; font-size: 1.6rem;
+  font-weight: 900; font-size: 2.75rem; line-height: 1; letter-spacing: -.01em;
 }
-.band::before,
-.band::after {
-  content: ""; position: absolute; left: 0; right: 0; height: 3px;
-  background: var(--band-stripe); z-index: 1;
+.band .track-inner span { padding-right: .45em; }
+.strip, .band { contain: paint; }
+/* 跑馬燈：兩組等寬的 .track-inner 各自位移自己的寬度，避免 iOS 超寬合成層卡死 */
+.track { display: flex; width: max-content; height: 100%; align-items: center; }
+.track-inner {
+  display: flex; flex-shrink: 0; width: max-content;
+  transform: translate3d(0, 0, 0); backface-visibility: hidden;
 }
-.band::before { top: 6px; }
-.band::after { bottom: 6px; }
-.track { display: flex; width: max-content; height: 100%; align-items: center; animation: marquee 38s linear infinite; }
-.track.slow { animation-duration: 55s; }
-.strip.rev .track { animation-direction: reverse; }
-.track-inner { display: flex; flex-shrink: 0; }
 .track-inner span { padding-right: .6em; white-space: nowrap; }
-@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-@media (prefers-reduced-motion: reduce) { .track { animation: none; } }
+.marquee-ready .track-inner {
+  animation: marquee-inner var(--marquee-dur, 20s) linear infinite;
+  will-change: transform;
+}
+.strip.rev .marquee-ready .track-inner { animation-direction: reverse; }
+@keyframes marquee-inner { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-100%, 0, 0); } }
+@media (prefers-reduced-motion: reduce) { .marquee-ready .track-inner { animation: none; will-change: auto; } }
 
 .titlebar {
   display: flex; justify-content: space-between; align-items: center;
