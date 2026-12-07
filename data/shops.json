@@ -813,24 +813,6 @@
       "lng": 120.525193
     },
     {
-      "id": "cha-2082",
-      "city": "彰化縣",
-      "district": "田尾鄉",
-      "name": "有田有米工作室",
-      "category": "other",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E6%9C%89%E7%94%B0%E6%9C%89%E7%B1%B3%E5%B7%A5%E4%BD%9C%E5%AE%A4%20%E5%BD%B0%E5%8C%96%E7%B8%A3%E7%94%B0%E5%B0%BE%E9%84%89%E5%85%89%E5%BE%A9%E8%B7%AF256%E8%99%9F",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "生活服務"
-      ],
-      "lat": null,
-      "lng": null
-    },
-    {
       "id": "cha-2119",
       "city": "彰化縣",
       "district": "鹿港鎮",
@@ -20809,14 +20791,14 @@
       "tags": [],
       "mrt": [],
       "note": "",
-      "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E5%8F%A4%E6%97%A9%E5%91%B3%E5%B0%8F%E5%90%83%E5%BA%97%20%E6%96%B0%E5%8C%97%E5%B8%82%E6%9E%97%E5%8F%A3%E5%8D%80%E5%B7%B724%E8%99%9F%E4%B8%AD%E6%AD%A3%E8%B7%AF",
+      "mapUrl": "https://maps.app.goo.gl/NtMk47NZJqpTqFv3A",
       "status": "approved",
       "boost_count": 0,
       "categories": [
         "snack"
       ],
-      "lat": null,
-      "lng": null
+      "lat": 25.0785500178737,
+      "lng": 121.388086944112
     },
     {
       "id": "ntpc-2348",
@@ -31221,14 +31203,14 @@
       "tags": [],
       "mrt": [],
       "note": "",
-      "mapUrl": "https://www.google.com/maps/search/?api=1&query=Woona%20studio%20%E6%89%8B%E5%B7%A5%E9%9C%A7%E7%9C%89%E5%B7%A5%E4%BD%9C%E5%AE%A4%20%E8%87%BA%E5%8D%97%E5%B8%82%E6%B0%B8%E5%BA%B7%E5%8D%80%E4%BA%94%E6%AC%8A%E5%8D%97%E8%B7%AF470%E8%99%9F",
+      "mapUrl": "https://maps.app.goo.gl/4UkrxxLXW8X2zMcy7",
       "status": "approved",
       "boost_count": 0,
       "categories": [
         "生活服務"
       ],
-      "lat": null,
-      "lng": null
+      "lat": 23.0175738445986,
+      "lng": 120.258720996029
     },
     {
       "id": "tnn-2275",
@@ -34705,14 +34687,14 @@
       "tags": [],
       "mrt": [],
       "note": "",
-      "mapUrl": "",
+      "mapUrl": "https://maps.app.goo.gl/wdpGB6xd7ScQbPGfA",
       "status": "approved",
       "boost_count": 0,
       "categories": [
         "meal"
       ],
-      "lat": null,
-      "lng": null
+      "lat": 25.1216608180631,
+      "lng": 121.468330210981
     },
     {
       "id": "tpe-0008",
@@ -35681,14 +35663,14 @@
       "tags": [],
       "mrt": [],
       "note": "",
-      "mapUrl": "",
+      "mapUrl": "https://maps.app.goo.gl/v7NPerKUrnzgUQWg6",
       "status": "approved",
       "boost_count": 0,
       "categories": [
         "snack"
       ],
-      "lat": null,
-      "lng": null
+      "lat": 25.0677151514268,
+      "lng": 121.53257545896
     },
     {
       "id": "tpe-0062",
@@ -36059,14 +36041,14 @@
       "tags": [],
       "mrt": [],
       "note": "",
-      "mapUrl": "",
+      "mapUrl": "https://maps.app.goo.gl/1eTavu9QCgddKiQ17",
       "status": "approved",
       "boost_count": 0,
       "categories": [
         "dessert"
       ],
-      "lat": null,
-      "lng": null
+      "lat": 25.0552740037838,
+      "lng": 121.510771972936
     },
     {
       "id": "tpe-0083",
@@ -36262,14 +36244,14 @@
       "tags": [],
       "mrt": [],
       "note": "",
-      "mapUrl": "",
+      "mapUrl": "https://maps.app.goo.gl/BfKJCm6xpoQydtqw7",
       "status": "approved",
       "boost_count": 0,
       "categories": [
         "meal"
       ],
-      "lat": null,
-      "lng": null
+      "lat": 25.0340908650805,
+      "lng": 121.502822854291
     },
     {
       "id": "tpe-0094",
@@ -56324,15 +56306,15 @@
       "category": "other",
       "tags": [],
       "mrt": [],
-      "note": "",
+      "note": "Google顯示暫時暫停營業, 待驗證",
       "mapUrl": "https://www.google.com/maps/search/?api=1&query=Isneakers%20%E4%B8%80%E4%B8%AD%E6%BD%AE%E6%B5%81%E9%9E%8B%E5%BA%97%20%E8%87%BA%E4%B8%AD%E5%B8%82%E5%8C%97%E5%8D%80%E4%B8%80%E4%B8%AD%E8%A1%97171%E8%99%9F",
       "status": "approved",
       "boost_count": 0,
       "categories": [
         "生活服務"
       ],
-      "lat": null,
-      "lng": null
+      "lat": 24.1517837886917,
+      "lng": 120.686160147873
     },
     {
       "id": "txg-1021",
@@ -60157,8 +60139,8 @@
       "categories": [
         "生活服務"
       ],
-      "lat": null,
-      "lng": null
+      "lat": 24.1575710548238,
+      "lng": 120.663565783541
     },
     {
       "id": "txg-2286",
@@ -66547,24 +66529,6 @@
       ],
       "lat": 23.575246,
       "lng": 120.14809
-    },
-    {
-      "id": "yun-2048",
-      "city": "雲林縣",
-      "district": "虎尾鎮",
-      "name": "神級滷肉飯",
-      "category": "meal",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E7%A5%9E%E7%B4%9A%E6%BB%B7%E8%82%89%E9%A3%AF%20%E9%9B%B2%E6%9E%97%E7%B8%A3%E8%99%8E%E5%B0%BE%E9%8E%AE55-5%E8%99%9F",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "meal"
-      ],
-      "lat": null,
-      "lng": null
     },
     {
       "id": "yun-2093",
