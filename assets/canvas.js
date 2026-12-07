@@ -390,10 +390,15 @@ function certHeader(ctx, T, theme, W) {
       repeatText(ctx, STRIP_TEXT, y + h / 2, W, -20);
     };
     strip(0, 64);
-    ctx.fillStyle = T.accent; ctx.fillRect(0, 64, W, 124);
-    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 74, W, 4); ctx.fillRect(0, 174, W, 4);
-    ctx.fillStyle = '#141414'; ctx.font = font(900, 58); ctx.textAlign = 'left';
-    repeatText(ctx, '洋流 / 台北順起來 / KEEP FLOWING / ', 128, W, -40);
+    // 與網頁中間洋流條一致：橘紅／白／橘紅三色帶，粗黑大字置中壓在白帶上
+    const bandY = 64; const bandH = 124;
+    ctx.fillStyle = '#E84A1B'; ctx.fillRect(0, bandY, W, bandH);
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, bandY + bandH * 0.27, W, bandH * 0.46);
+    ctx.fillStyle = '#111111'; ctx.font = font(900, 84); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    const m = ctx.measureText('洋流');
+    const baseY = bandY + bandH / 2 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
+    repeatText(ctx, '洋流 / 台北順起來 / KEEP FLOWING / ', baseY, W, -40);
+    ctx.textBaseline = 'middle';
     strip(188, 48);
   } else if (theme === 'ticket') {
     ctx.fillStyle = T.strip; ctx.fillRect(0, 0, W, 170);

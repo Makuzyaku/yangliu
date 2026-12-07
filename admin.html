@@ -5,7 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
   <title>洋流航圖・管理員後台</title>
-  <link rel="icon" href="assets/icons/icon-192.png" type="image/png">
+  <link rel="icon" href="favicon.ico" sizes="32x32">
+  <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
@@ -28,7 +30,11 @@
         <h1 class="logo">管理員後台</h1>
         <p class="sub">洋流航圖・審核與資料管理</p>
       </div>
-      <div class="titlebar-side"><a class="btn small" href="./">← 回前台</a></div>
+      <div class="titlebar-side">
+        <button id="rbBgBtn" class="btn small" type="button" aria-pressed="true" title="後台背景的飄帶跑馬燈">🎀 飄帶：開</button>
+        <button id="rbViewBtn" class="btn small" type="button">👀 純欣賞</button>
+        <a class="btn small" href="./">← 回前台</a>
+      </div>
     </div>
   </header>
   <main id="adminMain">

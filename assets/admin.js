@@ -2,6 +2,7 @@
 // 安全性不靠「藏網址」：所有讀寫都由資料庫檢查你的帳號是否在 admins 名單裡。
 
 import { initMarquees } from './marquee.js';
+import { initRibbonBackground } from './ribbon-bg.js';
 import { CATEGORIES, CAT, catInfo, toCategoryValue, PRESET_TAG_SET, MAX_CATS, validCustom, mapKey, linkKey, platformOf, PLATFORM_LABEL, coordsFromMapUrl, bindLatLngInputs, readLatLng, inTaiwan, esc, nameKey, normCity, mapsUrl, toast, downloadBlob, isGoogleMapsUrl, sourceLevel, virusTotalUrl } from './util.js';
 import { sbEnabled, getClient, errText } from './sb.js';
 
@@ -51,6 +52,7 @@ document.addEventListener('click', async (e) => {
 
 function fillMarquees() {
   initMarquees();
+  initRibbonBackground();
 }
 
 async function loadShops() {

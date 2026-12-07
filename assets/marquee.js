@@ -16,8 +16,61 @@ const SPEED = { normal: 46, slow: 30 }; // 每秒移動的 CSS px
 const MAX_LAYER_PX = 3600;              // 單一合成層的實體像素寬度上限（低於 iOS 的 4096，留安全餘裕）
 const MAX_GROUPS = 12;
 
+// ---------- 中間洋流條：依實際字型把字「看起來」置中在白帶上 ----------
+// 不同裝置會用到不同字型（Noto Sans TC、PingFang TC…），字面在行內的高低位置都不一樣，
+// 固定的位移只對某一種字型有效。這裡用 canvas 量出目前字型的實際筆畫上下緣，
+// 分別替中文、英數、分隔符號算出位移量，讓三者的筆畫上下留白都對稱。
+const SEP_RE = /^[\/／・•|｜]$/;
+const CJK_RE = /[\u3400-\u9FFF\uF900-\uFAFF]/;
+function segKind(ch) {
+  if (SEP_RE.test(ch)) return 'sep';
+  if (CJK_RE.test(ch)) return 'cjk';
+  return /\s/.test(ch) ? 'space' : 'lat';
+}
+function fillSegments(span, text) {
+  let cur = null;
+  for (const ch of text) {
+    const k = segKind(ch);
+    if (k === 'space') { span.appendChild(document.createTextNode(ch)); cur = null; continue; }
+    if (!cur || cur.dataset.k !== k) {
+      cur = document.createElement('b');
+      cur.className = `mq-seg mq-${k}`;
+      cur.dataset.k = k;
+      span.appendChild(cur);
+    }
+    cur.textContent += ch;
+  }
+}
+let measureCtx;
+function opticalShifts(sample, text) {
+  const cs = getComputedStyle(sample);
+  const size = parseFloat(cs.fontSize) || 40;
+  const fallback = { cjk: -0.05 * size, lat: 0, sep: 0 };
+  try {
+    measureCtx ||= document.createElement('canvas').getContext('2d');
+    const c = measureCtx;
+    c.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    c.textBaseline = 'alphabetic';
+    const box = c.measureText('洋');
+    if (!('actualBoundingBoxAscent' in box) || !('fontBoundingBoxAscent' in box)) return fallback;
+    // line-height: 1 時，基線距離行頂 = (1em − 字型上緣 − 字型下緣) / 2 + 字型上緣
+    const baseline = (size - box.fontBoundingBoxAscent - box.fontBoundingBoxDescent) / 2 + box.fontBoundingBoxAscent;
+    const shift = (s) => {
+      if (!s) return 0;
+      const m = c.measureText(s);
+      const inkCenter = baseline - (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
+      return size / 2 - inkCenter;
+    };
+    const pick = (k) => Array.from(text).filter((ch) => segKind(ch) === k).join('');
+    return { cjk: shift(pick('cjk')), lat: shift(pick('lat')), sep: shift(pick('sep')) };
+  } catch {
+    return fallback;
+  }
+}
+
 function build(el) {
   const text = el.dataset.marquee || '';
+  const centered = el.hasAttribute('data-marquee-center');
   const box = el.parentElement || el;
   const boxW = Math.ceil(box.getBoundingClientRect().width) || window.innerWidth || 390;
 
@@ -51,10 +104,15 @@ function build(el) {
     if (k) inner.setAttribute('aria-hidden', 'true');
     for (let i = 0; i < reps; i += 1) {
       const s = document.createElement('span');
-      s.textContent = text;
+      if (centered) fillSegments(s, text);
+      else s.textContent = text;
       inner.appendChild(s);
     }
     el.appendChild(inner);
+  }
+  if (centered) {
+    const sh = opticalShifts(el.querySelector('span'), text);
+    for (const k of ['cjk', 'lat', 'sep']) el.style.setProperty(`--mq-${k}`, `${sh[k].toFixed(2)}px`);
   }
   el.style.setProperty('--marquee-dur', `${dur.toFixed(2)}s`);
   el.dataset.marqueeW = String(boxW);
