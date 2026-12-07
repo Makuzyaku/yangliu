@@ -2,7 +2,7 @@
 // 前端無法直接寫入 submissions，只能經過這裡的檢查：
 //   1. 來源網域（ALLOWED_ORIGINS）  2. 蜜罐欄位  3. Google 登入（拒絕匿名身分）  4. 封鎖名單
 //   5. Turnstile 真人驗證  6. 欄位格式（368 行政區、Google Maps 嚴格白名單、佐證連結分級、
-//      1～3 個類型、最多 8 個標籤、自訂類型／標籤的長度與不雅字詞過濾）
+//      1～3 個類型、最多 8 個標籤、自訂類型／標籤的長度與不雅字詞過濾、選填座標）
 //   7. 重複檢查（Google Maps 連結去除追蹤參數後比對、同縣市同區同名）＋ 每日 3 筆
 //      投稿人勾選「這不是同一間店（例如不同分店）」時可以繼續送出，並在後台標示出來。
 //      同一間店的多筆「待審」投稿不再擋下，交給後台自動分組合併審核。
@@ -247,6 +247,14 @@ Deno.serve(async (req) => {
     const category = categories.find((c) => CATEGORIES.includes(c)) ?? "other";
     if (mapUrl.length > 500 || !isGoogleMapsUrl(mapUrl)) return reply({ error: "BAD_MAP_URL", field: "mapUrl" }, 400);
     if (charLen(reason) < 15 || charLen(reason) > 500) return bad("reason");
+    // 選填座標：兩個都要有、必須是數字，且落在台灣及離島的範圍內
+    const toNum = (v: unknown) => (v === null || v === undefined || String(v).trim() === "" ? null : Number(v));
+    const lat = toNum(body.lat);
+    const lng = toNum(body.lng);
+    if ((lat === null) !== (lng === null)) return bad("coords");
+    if (lat !== null && lng !== null) {
+      if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat < 20.5 || lat > 27 || lng < 116.5 || lng > 122.5) return bad("coords");
+    }
     let sourceLvl = "";
     if (sourceUrl) {
       sourceLvl = sourceLevel(sourceUrl);
@@ -290,6 +298,7 @@ Deno.serve(async (req) => {
       user_id: user.id, user_email: user.email ?? null,
       city, district, name, category, categories, tags,
       map_url: mapUrl, reason, source_url: sourceUrl, source_level: sourceLvl, status: "pending",
+      lat, lng,
       dup_ack: force && !!dupShop, dup_shop_id: force && dupShop ? dupShop.id : null,
     });
     if (insErr) {

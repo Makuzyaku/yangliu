@@ -4,6 +4,7 @@
 import {
   CATEGORIES, TAGS, MAX_CATS, MAX_TAGS, DEFAULT_CITY, esc, nameKey, charLen, isGoogleMapsUrl, sourceLevel,
   toast, validCustom, blurOnBlankTap, mapKey, catInfo, TAG_EMOJI,
+  coordsFromMapUrl, bindLatLngInputs, readLatLng,
 } from './util.js';
 import { openTagPanel } from './tags.js';
 import { TW_REGIONS, districtsOf, isValidDistrict } from './taiwan-districts.js';
@@ -11,6 +12,7 @@ import { sbEnabled, getClient, getUser, getTurnstileToken, ensureSession, invoke
 
 const STATUS_TEXT = { pending: '⏳ 審核中', approved: '✅ 已上架', rejected: '↩️ 未通過' };
 const FIELD_TEXT = {
+  coords: '座標',
   name: '店名', city: '縣市', district: '行政區', categories: '類型', tags: '特色標籤',
   mapUrl: 'Google Maps 連結', reason: '推薦原因', sourceUrl: '佐證連結',
 };
@@ -157,6 +159,21 @@ export async function renderSubmit(el, ctx, force = false) {
         <div class="dup-card-slot" id="mapDupSlot"></div>
       </div>
 
+      <fieldset class="field coords">
+        <legend>座標（選填，用於「附近店家」）</legend>
+        <div class="row two">
+          <div class="field">
+            <label class="field-label" for="fLat">緯度（lat）</label>
+            <input id="fLat" name="lat" inputmode="decimal" autocomplete="off" placeholder="25.0339">
+          </div>
+          <div class="field">
+            <label class="field-label" for="fLng">經度（lng）</label>
+            <input id="fLng" name="lng" inputmode="decimal" autocomplete="off" placeholder="121.5644">
+          </div>
+        </div>
+        <small class="hint" id="coordHint">貼上的 Google Maps 網址含有座標時會自動帶入；也可以直接在任一欄貼上「25.0339, 121.5644」。短網址（maps.app.goo.gl）不含座標，可以留空。</small>
+      </fieldset>
+
       <div class="field">
         <label class="field-label" for="fReason">推薦原因 <b class="req">*</b></label>
         <textarea id="fReason" name="reason" required rows="4" maxlength="500" placeholder="為什麼推薦？友善在哪裡？（至少 15 字）"></textarea>
@@ -272,7 +289,24 @@ export async function renderSubmit(el, ctx, force = false) {
   const mapCheck = el.querySelector('#mapCheck');
   const sourceCheck = el.querySelector('#sourceCheck');
   const showCheck = (box, cls, text) => { box.hidden = !text; box.className = `url-check ${cls}`; box.textContent = text; };
+  // 座標：貼上「緯度, 經度」自動拆兩欄；地圖網址含座標時自動帶入（不會覆蓋使用者已手動修改的值）
+  const latIn = form.querySelector('#fLat');
+  const lngIn = form.querySelector('#fLng');
+  const coordHint = form.querySelector('#coordHint');
+  let coordsAuto = true;
+  bindLatLngInputs(latIn, lngIn, () => { coordsAuto = !latIn.value && !lngIn.value; latIn.classList.remove('invalid'); lngIn.classList.remove('invalid'); });
+  const autoCoords = () => {
+    const c = coordsFromMapUrl(form.mapUrl.value);
+    if (c && (coordsAuto || (!latIn.value && !lngIn.value))) {
+      latIn.value = c.lat;
+      lngIn.value = c.lng;
+      coordsAuto = true;
+      coordHint.textContent = '✅ 已從 Google Maps 網址帶入座標，可以再手動微調或清空。';
+    }
+  };
+
   form.mapUrl.oninput = () => {
+    autoCoords();
     checkDup();
     const v = form.mapUrl.value.trim();
     if (!v) showCheck(mapCheck, '', '');
@@ -308,6 +342,7 @@ export async function renderSubmit(el, ctx, force = false) {
       sourceUrl: form.sourceUrl.value.trim(),
       website: form.website.value,
     };
+    const coords = readLatLng(latIn, lngIn, { taiwanOnly: true });
     form.querySelectorAll('.invalid').forEach((x) => x.classList.remove('invalid'));
     const mark = (field, msg) => {
       errs.push(msg);
@@ -322,6 +357,8 @@ export async function renderSubmit(el, ctx, force = false) {
     if (!isGoogleMapsUrl(v.mapUrl)) mark('mapUrl', MAP_URL_RULE);
     if (charLen(v.reason) < 15) mark('reason', `推薦原因至少 15 字（目前 ${charLen(v.reason)} 字）`);
     if (v.sourceUrl && sourceLevel(v.sourceUrl) === 'invalid') mark('sourceUrl', '佐證連結需以 https:// 開頭');
+    if (!coords.ok) { errs.push(coords.msg); latIn.classList.add('invalid'); lngIn.classList.add('invalid'); }
+    else { v.lat = coords.lat; v.lng = coords.lng; }
     if (exactHit && !forced) mark(exactHit.by === 'map' ? 'mapUrl' : 'name', `「${exactHit.shop.name}」已經在網站上了。如果是不同分店，請勾選提示卡上的「這不是同一間店」再送出`);
     if (errs.length) {
       errBox.hidden = false;
@@ -346,6 +383,8 @@ export async function renderSubmit(el, ctx, force = false) {
       setDistrictField();
       el.querySelector('#reasonCount').textContent = '0';
       dupBox.hidden = true;
+      coordsAuto = true;
+      coordHint.textContent = '貼上的 Google Maps 網址含有座標時會自動帶入；也可以直接在任一欄貼上「25.0339, 121.5644」。短網址（maps.app.goo.gl）不含座標，可以留空。';
       mapCheck.hidden = true;
       sourceCheck.hidden = true;
       loadMine(el);

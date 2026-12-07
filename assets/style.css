@@ -595,3 +595,19 @@ dialog.sheet.wide { width: min(920px, calc(100vw - 20px)); }
 .link-form { justify-self: stretch; }
 .publish-link { display: grid; gap: 6px; padding: 8px; border: 2px dashed var(--wave); border-radius: 8px; }
 .publish-link .check { margin: 0; }
+
+/* ---------- 第五批：附近店家 ---------- */
+.near-btn { border-color: var(--accent); }
+.near-bar {
+  display: grid; gap: 8px; margin: 10px 0; padding: 10px 12px;
+  border: 2px solid var(--accent); border-radius: 10px; background: var(--paper);
+}
+.near-head { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; justify-content: space-between; }
+.near-bar .chips { margin: 0; }
+.pill.near-dist { background: var(--accent); color: #141414; font-family: "JetBrains Mono", monospace; }
+.tiny-note { font-size: .74rem; color: var(--muted); margin: 4px 2px 10px; }
+.near-bar .tiny-note { margin: 0; }
+fieldset.coords .row.two { margin: 4px 0; }
+fieldset.coords input { width: 100%; }
+.near-bar .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+.near-bar .btn-row .btn { width: auto; }

@@ -1,7 +1,7 @@
 // 洋流航圖 · 管理員後台
 // 安全性不靠「藏網址」：所有讀寫都由資料庫檢查你的帳號是否在 admins 名單裡。
 
-import { CATEGORIES, CAT, catInfo, toCategoryValue, PRESET_TAG_SET, MAX_CATS, validCustom, mapKey, linkKey, platformOf, PLATFORM_LABEL, esc, nameKey, normCity, mapsUrl, toast, downloadBlob, isGoogleMapsUrl, sourceLevel, virusTotalUrl } from './util.js';
+import { CATEGORIES, CAT, catInfo, toCategoryValue, PRESET_TAG_SET, MAX_CATS, validCustom, mapKey, linkKey, platformOf, PLATFORM_LABEL, coordsFromMapUrl, bindLatLngInputs, readLatLng, inTaiwan, esc, nameKey, normCity, mapsUrl, toast, downloadBlob, isGoogleMapsUrl, sourceLevel, virusTotalUrl } from './util.js';
 import { sbEnabled, getClient, errText } from './sb.js';
 
 const main = document.getElementById('adminMain');
@@ -203,6 +203,47 @@ function groupSubmissions(list, split) {
 
 const uniq = (arr) => [...new Set(arr.filter(Boolean))];
 
+// ---------- 座標欄位 ----------
+// 兩個輸入框各自有 <label for>，點欄位以外的空白處不會誤觸。支援貼上「緯度, 經度」自動拆兩欄。
+function coordFieldsHTML(prefix, lat, lng) {
+  const v = (n) => (n === null || n === undefined ? '' : esc(n));
+  return `<div class="field">
+      <label class="field-label" for="${prefix}-lat">緯度（lat）</label>
+      <input id="${prefix}-lat" name="lat" inputmode="decimal" autocomplete="off" value="${v(lat)}" placeholder="25.0339">
+    </div>
+    <div class="field">
+      <label class="field-label" for="${prefix}-lng">經度（lng）</label>
+      <input id="${prefix}-lng" name="lng" inputmode="decimal" autocomplete="off" value="${v(lng)}" placeholder="121.5644">
+    </div>`;
+}
+
+// 地圖連結改變時自動擷取座標（只在座標欄空白，或先前也是自動帶入時才覆蓋）
+function bindCoordFields(item) {
+  const latIn = item.querySelector('[name="lat"]');
+  const lngIn = item.querySelector('[name="lng"]');
+  const mapIn = item.querySelector('[name="map_url"]');
+  if (!latIn || !lngIn) return;
+  let auto = !latIn.value && !lngIn.value;
+  bindLatLngInputs(latIn, lngIn, () => { auto = !latIn.value && !lngIn.value; });
+  mapIn?.addEventListener('input', () => {
+    const c = coordsFromMapUrl(mapIn.value);
+    if (c && (auto || (!latIn.value && !lngIn.value))) {
+      latIn.value = c.lat;
+      lngIn.value = c.lng;
+      auto = true;
+      toast('已從地圖連結帶入座標');
+    }
+  });
+}
+
+// 讀取座標；不在台灣範圍時再確認一次
+function readCoords(item) {
+  const c = readLatLng(item.querySelector('[name="lat"]'), item.querySelector('[name="lng"]'));
+  if (!c.ok) throw new Error(c.msg);
+  if (c.lat !== null && !inTaiwan(c.lat, c.lng) && !confirm('這組座標不在台灣範圍內，確定要儲存嗎？（請確認緯度、經度沒有填反）')) throw new Error('已取消');
+  return c;
+}
+
 // 佐證連結公開時的預設標題，例如「IG：海風咖啡」
 function defaultLinkTitle(s) {
   const t = `${PLATFORM_LABEL[platformOf(s.source_url)] || '連結'}：${s.name.trim()}`;
@@ -256,6 +297,7 @@ async function renderPending(body) {
           <label>店名<input name="name" value="${esc(names[0])}"></label>
           <label>行政區<input name="district" value="${esc(first.district)}"></label>
           <label>地圖連結<input name="map_url" value="${esc(goodMap)}"></label>
+          ${(() => { const withC = g.find((x) => x.lat !== null && x.lat !== undefined); const c = withC ? { lat: withC.lat, lng: withC.lng } : coordsFromMapUrl(goodMap); return coordFieldsHTML(`g${gi}`, c?.lat, c?.lng); })()}
         </div>
         ${names.length > 1 ? `<p class="small">其他人寫的店名：${names.slice(1).map((x) => `<button type="button" class="chip small" data-fill="name" data-v="${esc(x)}">${esc(x)}</button>`).join(' ')}</p>` : ''}
         ${maps.length > 1 ? `<p class="small">其他人附的地圖連結：${maps.filter((m) => m !== goodMap).map((m) => isGoogleMapsUrl(m) ? `<button type="button" class="chip small" data-fill="map_url" data-v="${esc(m)}">使用這個連結</button> <code class="url-text">${esc(m)}</code>` : unsafeUrlBlock(m, '不是 Google Maps 官方網址')).join(' ')}</p>` : ''}
@@ -309,6 +351,7 @@ async function renderPending(body) {
   body.querySelector('#resetSplit')?.addEventListener('click', () => { saveSplit(new Set()); render(); });
 
   body.querySelectorAll('.admin-item.group').forEach((item) => {
+    bindCoordFields(item);
     const ids = item.dataset.ids.split(',').map(Number);
     const val = (n) => item.querySelector(`[name="${n}"]`).value.trim();
     item.addEventListener('click', (e) => {
@@ -338,6 +381,7 @@ async function renderPending(body) {
         btn.disabled = true;
         try {
           if (a === 'approve') {
+            const coords = readCoords(item);
             const cats = finalCats([...item.querySelectorAll('input[name="cat"]:checked')].map((i) => i.value).concat(splitList(val('cat_extra'))));
             const tags = uniq([...item.querySelectorAll('input[name="tag"]:checked')].map((i) => i.value).concat(splitList(val('tag_extra'))));
             // 勾選要公開的佐證連結（只接受白名單網域、標題 4～40 字）
@@ -355,6 +399,9 @@ async function renderPending(body) {
             if (links.length) args.p_links = uniq(links.map((l) => l.url_key)).map((k) => links.find((l) => l.url_key === k));
             const { data: newId, error } = await client.rpc('approve_submission_group', args);
             if (error) throw error;
+            // 座標以管理員確認後的欄位為準（空白則清除）
+            const { error: e2 } = await client.from('shops').update({ lat: coords.lat, lng: coords.lng }).eq('id', newId);
+            if (e2) throw e2;
             toast(ids.length > 1 ? `已合併上架：${newId}（${ids.length} 筆投稿都標記為通過）` : `已上架：${newId}`, 3400);
             await loadShops();
           } else if (a === 'reject') {
@@ -438,8 +485,11 @@ async function renderReports(body) {
 function renderShops(body) {
   const k = nameKey(shopQuery);
   let list = shops;
+  const noCoord = (s) => s.lat === null || s.lat === undefined;
   if (shopFilter === 'review') list = list.filter((s) => s.review_note);
+  else if (shopFilter === 'nocoord') list = list.filter((s) => s.status === 'approved' && noCoord(s));
   else if (shopFilter !== 'all') list = list.filter((s) => s.status === shopFilter);
+  const noCoordN = shops.filter((s) => s.status === 'approved' && noCoord(s)).length;
   if (k) list = list.filter((s) => nameKey(`${s.name}${s.city}${s.district}${s.id}${(s.tags || []).join('')}`).includes(k));
   const shown = list.slice(0, 40);
 
@@ -452,7 +502,9 @@ function renderShops(body) {
         <option value="approved" ${shopFilter === 'approved' ? 'selected' : ''}>上架中</option>
         <option value="closed" ${shopFilter === 'closed' ? 'selected' : ''}>已歇業</option>
         <option value="hidden" ${shopFilter === 'hidden' ? 'selected' : ''}>已下架</option>
+        <option value="nocoord" ${shopFilter === 'nocoord' ? 'selected' : ''}>📍 缺少座標</option>
       </select>
+      <button type="button" class="chip${shopFilter === 'nocoord' ? ' on' : ''}" id="noCoordBtn">📍 缺少座標（${noCoordN}）</button>
     </div>
     <p class="hint">共 ${list.length} 間${list.length > shown.length ? `，顯示前 ${shown.length} 間（請用搜尋縮小範圍）` : ''}</p>
     ${shown.map((s) => `<div class="admin-item" data-id="${esc(s.id)}">
@@ -468,6 +520,7 @@ function renderShops(body) {
         <label>捷運線（逗號分隔）<input name="mrt" value="${esc((s.mrt || []).join(', '))}"></label>
         <label>前台備註<input name="note" value="${esc(s.note)}"></label>
         <label>地圖連結<input name="map_url" value="${esc(s.map_url)}"></label>
+        ${coordFieldsHTML(`s-${esc(s.id)}`, s.lat, s.lng)}
         <label>狀態<select name="status">
           ${['approved', 'closed', 'hidden'].map((st) => `<option value="${st}" ${st === s.status ? 'selected' : ''}>${{ approved: '上架中', closed: '已歇業', hidden: '已下架' }[st]}</option>`).join('')}
         </select></label>
@@ -479,8 +532,10 @@ function renderShops(body) {
   let t;
   q.oninput = () => { clearTimeout(t); t = setTimeout(() => { shopQuery = q.value; renderShops(body); body.querySelector('#shopQ').focus(); }, 250); };
   body.querySelector('#shopF').onchange = (e) => { shopFilter = e.target.value; renderShops(body); };
+  body.querySelector('#noCoordBtn').onclick = () => { shopFilter = shopFilter === 'nocoord' ? 'all' : 'nocoord'; renderShops(body); };
 
   body.querySelectorAll('.admin-item').forEach((item) => {
+    bindCoordFields(item);
     const val = (n) => item.querySelector(`[name="${n}"]`).value.trim();
     item.querySelector('[data-a="save"]').onclick = async (e) => {
       const btn = e.currentTarget;
@@ -490,6 +545,11 @@ function renderShops(body) {
       };
       if (!patch.name || !patch.city || !patch.district) { toast('店名、縣市、行政區不能空白'); return; }
       try { patch.categories = textToCats(val('categories')); } catch (err) { toast(err.message, 3200); return; }
+      try {
+        const c = readCoords(item);
+        patch.lat = c.lat;
+        patch.lng = c.lng;
+      } catch (err) { toast(err.message, 3200); return; }
       const clear = item.querySelector('[name="clear_review"]');
       if (clear?.checked) patch.review_note = null;
       btn.disabled = true;
@@ -720,7 +780,7 @@ async function renderFeedback(body) {
 // ---------- 批次匯入／快照 ----------
 
 const EXAMPLE = `[
-  { "city": "新北市", "district": "板橋區", "name": "範例咖啡", "categories": ["咖啡廳", "獨立書店"], "tags": ["有貓", "不限時"], "note": "", "mapUrl": "" }
+  { "city": "新北市", "district": "板橋區", "name": "範例咖啡", "categories": ["咖啡廳", "獨立書店"], "tags": ["有貓", "不限時"], "note": "", "mapUrl": "", "lat": 25.0143, "lng": 121.4672 }
 ]`;
 
 function parseItems(text) {
@@ -733,7 +793,7 @@ function parseItems(text) {
 function renderImport(body) {
   body.innerHTML = panel(`
     <h2 class="h2">JSON 批次匯入</h2>
-    <p class="hint">貼上店家陣列（或整份 shops.json）。類型用 categories 陣列（最多 3 個，代碼如 cafe 或中文如 咖啡廳皆可；其他文字會成為自訂類型），舊格式的單一 category 也接受。同縣市同區同名的店家會自動略過。</p>
+    <p class="hint">貼上店家陣列（或整份 shops.json）。類型用 categories 陣列（最多 3 個，代碼如 cafe 或中文如 咖啡廳皆可；其他文字會成為自訂類型），舊格式的單一 category 也接受。lat、lng 為選填（兩個都要有效才會存入，否則存為空值）。同縣市同區同名的店家會自動略過。</p>
     <textarea class="import-box" id="importText" placeholder='${esc(EXAMPLE)}'></textarea>
     <div class="btn-row">
       <button class="btn" id="previewBtn">🔍 預覽</button>
@@ -790,6 +850,7 @@ function renderImport(body) {
       id: s.id, city: s.city, district: s.district, name: s.name, category: s.category, tags: s.tags || [], mrt: s.mrt || [],
       note: s.note || '', mapUrl: s.map_url || '', status: s.status, boost_count: s.boost_count || 0,
       categories: s.categories?.length ? s.categories : [s.category],
+      lat: s.lat ?? null, lng: s.lng ?? null,
     }));
     const snap = { ...base, updatedAt: new Date().toISOString().slice(0, 10), shops: approved };
     downloadBlob(new Blob([JSON.stringify(snap, null, 1)], { type: 'application/json' }), 'shops.json');

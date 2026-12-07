@@ -56,6 +56,7 @@
           <input id="q" type="search" placeholder="🔎 搜尋店名、區域、標籤…" autocomplete="off" enterkeyhint="search">
         </label>
         <div class="row">
+          <button id="nearBtn" class="chip near-btn" type="button" title="定位僅在裝置本機計算距離，不會上傳或記錄你的位置">📍 附近店家</button>
           <select id="citySel" aria-label="縣市"></select>
           <select id="mrtSel" aria-label="捷運線" hidden></select>
           <select id="sortSel" aria-label="排序">
@@ -63,11 +64,13 @@
             <option value="boost">依人氣 🌊</option>
           </select>
         </div>
+        <div id="nearBar" class="near-bar" hidden></div>
         <div id="mapBox" class="map-box"></div>
         <div id="catChips" class="chips"></div>
         <div id="tagChips" class="chips"></div>
         <div class="chips">
           <button id="favToggle" class="chip" type="button" aria-pressed="false">🧭 只看我的航圖</button>
+          <button id="unlToggle" class="chip" type="button" aria-pressed="false">⚓ 只看未登陸</button>
           <button id="pocketShareBtn" class="chip" type="button" hidden>🔗 分享我的口袋名單</button>
           <button id="shareBtn" class="chip" type="button">🔗 分享這份清單</button>
           <button id="resetBtn" class="chip ghost" type="button">清除篩選</button>
@@ -76,6 +79,7 @@
       <p id="resultInfo" class="result-info mono" aria-live="polite"></p>
       <div id="list" class="cards"></div>
       <button id="moreBtn" class="btn wide" type="button" hidden>再多看一些</button>
+      <p id="noCoordNote" class="tiny-note" hidden></p>
     </section>
 
     <section id="view-random" class="view" aria-label="隨機" hidden></section>

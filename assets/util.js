@@ -127,10 +127,93 @@ export function sourceLevel(u) {
   return TRUSTED_SOURCE_DOMAINS.some((d) => h === d || h.endsWith(`.${d}`)) ? 'trusted' : 'unknown';
 }
 
-// 導航連結：只採用通過白名單的 mapUrl，否則改用 Google Maps 搜尋網址
+// 導航連結：優先用通過白名單的 mapUrl；沒有時，有座標就用座標，否則用店名搜尋
 export function mapsUrl(shop) {
   if (shop.mapUrl && isGoogleMapsUrl(shop.mapUrl)) return shop.mapUrl;
+  if (hasCoords(shop)) return `https://www.google.com/maps/search/?api=1&query=${shop.lat},${shop.lng}`;
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${shop.city}${shop.district}${shop.name}`)}`;
+}
+
+// ---------- 座標 ----------
+
+export const hasCoords = (s) => Number.isFinite(s?.lat) && Number.isFinite(s?.lng);
+export const validLatLng = (lat, lng) => Number.isFinite(lat) && Number.isFinite(lng) && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180;
+// 台灣本島與離島的大致範圍（投稿時用來擋掉明顯填錯的座標）
+export const inTaiwan = (lat, lng) => lat >= 20.5 && lat <= 27 && lng >= 116.5 && lng <= 122.5;
+
+const NUM = '(-?\\d{1,3}(?:\\.\\d+)?)';
+const round6 = (n) => Math.round(n * 1e6) / 1e6;
+
+// 從 Google Maps 網址擷取座標：!3d緯度!4d經度（地點本身，最準）→ @緯度,經度（畫面中心）→ query=／q=／ll=緯度,經度
+// 短網址（maps.app.goo.gl）不含座標，無法擷取。
+export function coordsFromMapUrl(u) {
+  let t = String(u || '');
+  try { t = decodeURIComponent(t); } catch { /* 保留原樣 */ }
+  const pats = [
+    new RegExp(`!3d${NUM}!4d${NUM}`),
+    new RegExp(`@${NUM},${NUM}`),
+    new RegExp(`[?&](?:query|q|ll|center|destination)=${NUM}\\s*,\\s*${NUM}`),
+  ];
+  for (const re of pats) {
+    const m = t.match(re);
+    if (m) {
+      const lat = Number(m[1]);
+      const lng = Number(m[2]);
+      if (validLatLng(lat, lng)) return { lat: round6(lat), lng: round6(lng) };
+    }
+  }
+  return null;
+}
+
+// 拆分「25.0339, 121.5644」這種貼上的座標
+export function parseLatLngPair(text) {
+  const m = String(text || '').trim().match(new RegExp(`^\\(?\\s*${NUM}\\s*[,，\\s]\\s*${NUM}\\s*\\)?$`));
+  if (!m) return null;
+  const lat = Number(m[1]);
+  const lng = Number(m[2]);
+  return validLatLng(lat, lng) ? { lat, lng } : null;
+}
+
+// 讓一組「緯度／經度」輸入框支援直接貼上「緯度, 經度」：自動拆到兩欄
+export function bindLatLngInputs(latInput, lngInput, onChange = () => {}) {
+  const handle = (e) => {
+    const pair = parseLatLngPair(e.target.value);
+    if (pair) { latInput.value = pair.lat; lngInput.value = pair.lng; }
+    onChange();
+  };
+  latInput.addEventListener('input', handle);
+  lngInput.addEventListener('input', handle);
+}
+
+// 讀取一組輸入框的座標：{ ok, lat, lng, msg }；兩欄都空白時 lat／lng 為 null
+export function readLatLng(latInput, lngInput, { taiwanOnly = false } = {}) {
+  const a = latInput.value.trim();
+  const b = lngInput.value.trim();
+  if (!a && !b) return { ok: true, lat: null, lng: null };
+  const lat = Number(a);
+  const lng = Number(b);
+  if (!a || !b) return { ok: false, msg: '緯度和經度要一起填，或兩個都留空' };
+  if (!validLatLng(lat, lng)) return { ok: false, msg: '座標格式不正確（緯度 -90～90、經度 -180～180）' };
+  if (taiwanOnly && !inTaiwan(lat, lng)) return { ok: false, msg: '座標不在台灣範圍內，請確認緯度、經度沒有填反' };
+  return { ok: true, lat, lng };
+}
+
+// 兩點直線距離（公里），Haversine 公式
+export function haversineKm(lat1, lng1, lat2, lng2) {
+  const R = 6371.0088;
+  const rad = (d) => (d * Math.PI) / 180;
+  const dLat = rad(lat2 - lat1);
+  const dLng = rad(lng2 - lng1);
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(a)));
+}
+
+// 350 m／1.8 km／12 km
+export function formatDistance(km) {
+  if (!Number.isFinite(km)) return '';
+  if (km < 1) return `${Math.max(10, Math.round((km * 1000) / 10) * 10)} m`;
+  if (km < 10) return `${km.toFixed(1)} km`;
+  return `${Math.round(km)} km`;
 }
 
 // Google Maps 網址比對鍵：去除追蹤參數（g_st、g_ep、entry、utm_* 等）、統一網域與結尾斜線；
