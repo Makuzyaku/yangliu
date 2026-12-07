@@ -2,7 +2,7 @@
 // 產圖前可以：切換 5 種視覺主題、從口號庫挑一句或自訂短句（15 字內）、選擇印上成就勳章，並即時預覽。
 // 預覽完成後，使用者再按一次「分享」才會叫出系統分享選單（iOS 需要這一下點擊）。
 
-import { drawRibbon, computeUnlocks, CANVAS_FONTS, RW, UNLOCK_AT } from './ribbons.js';
+import { drawRibbon, computeUnlocks, CANVAS_FONTS, RW, UNLOCK_AT, ribbonTexts } from './ribbons.js';
 import { layoutFor, districtList, districtStats, litLevel, TILE, STEP, PAD } from './map.js';
 import { catInfo, shortDistrict, downloadBlob, toast, esc } from './util.js';
 
@@ -41,12 +41,14 @@ const today = () => new Date().toLocaleDateString('zh-TW', { timeZone: 'Asia/Tai
 
 async function ensureFonts(texts) {
   if (!document.fonts?.load) return;
-  const sample = texts.join('');
+  const sample = texts.join('') + ribbonTexts();
   try {
     await Promise.all([
       document.fonts.load('900 40px "Noto Sans TC"', sample),
       document.fonts.load('700 40px "Noto Sans TC"', sample),
       document.fonts.load('700 20px "JetBrains Mono"', sample),
+      document.fonts.load('700 20px "Noto Serif TC"', sample),
+      document.fonts.load('900 20px "Noto Serif TC"', sample),
     ]);
   } catch { /* 字型載入失敗就用系統字 */ }
 }

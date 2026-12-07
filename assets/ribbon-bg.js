@@ -7,7 +7,7 @@
 // * 尊重系統的「減少動態效果」設定（共用 style.css 的 prefers-reduced-motion 規則）。
 // * 「🎀 飄帶背景」開關存在 localStorage；「👀 純欣賞」會暫時收起前景面板。
 
-import { RIBBON_STYLES, RW, RH, ribbonImage } from './ribbons.js';
+import { RIBBON_STYLES, RW, RH, ribbonImage, ribbonTexts } from './ribbons.js';
 
 const KEY = 'yangliu:adminRibbonBg';
 const PLACES = ['大安', '鹿港', '美濃', '九份', '安平', '淡水', '羅東', '旗津', '池上', '北投', '鳳林', '東港'];
@@ -132,8 +132,12 @@ function setView(on) {
 let started = false;
 export function initRibbonBackground() {
   const go = () => { if (isOn()) build(); syncButtons(); };
-  // 等網路字型載入後再畫飄帶，圖片上的字才會是正確字型
-  (document.fonts?.ready || Promise.resolve()).then(go, go);
+  // 等網路字型（含名牌用的明體）載入後再畫飄帶，圖片上的字才會是正確字型
+  const text = PLACES.join('') + ribbonTexts();
+  const loads = document.fonts?.load
+    ? Promise.all(['900 16px "Noto Serif TC"', '700 16px "Noto Serif TC"', '900 16px "Noto Sans TC"'].map((f) => document.fonts.load(f, text).catch(() => null)))
+    : Promise.resolve();
+  loads.then(() => document.fonts?.ready).then(go, go);
   if (started) return;
   started = true;
   document.getElementById('rbBgBtn')?.addEventListener('click', () => {

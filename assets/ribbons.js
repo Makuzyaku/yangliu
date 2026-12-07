@@ -15,16 +15,16 @@ const OUTLINE = `M0 0 H${RW} V${RH} L${RW / 2} ${RH - 30} L0 ${RH} Z`;
 // 系列：1 街頭三色帶　2 深海古航海圖　3 流光海浪　4 台味貼紙拼貼　5 報紙印刷
 // 順序刻意交錯，連續解鎖時款式不會太像
 export const RIBBON_STYLES = [
-  { key: 'tri', name: '三色帶・好店靠岸', series: 1 },
+  { key: 'tri', name: '三色帶・大洋流', series: 1 },
   { key: 'chart', name: '深海航海圖・黑潮', series: 2 },
   { key: 'glow', name: '流光海浪・晴空', series: 3 },
-  { key: 'market', name: '貼紙市集・暖橘', series: 4 },
+  { key: 'market', name: '貼紙市集・戒慎恐懼', series: 4 },
   { key: 'press', name: '航海日報・號外', series: 5 },
-  { key: 'triTide', name: '三色帶・順流出航', series: 1 },
-  { key: 'parchment', name: '羊皮紙航海圖', series: 2 },
-  { key: 'dusk', name: '流光海浪・暮色', series: 3 },
-  { key: 'marketGreen', name: '貼紙市集・巷仔綠', series: 4 },
-  { key: 'pressInk', name: '航海日報・夜刊', series: 5 },
+  { key: 'triTide', name: '三色帶・台北順起來', series: 1 },
+  { key: 'parchment', name: '羊皮紙航海圖・民主的航線', series: 2 },
+  { key: 'dusk', name: '流光海浪・民主的星光', series: 3 },
+  { key: 'marketGreen', name: '貼紙市集・洋流慧聚', series: 4 },
+  { key: 'pressInk', name: '航海日報・夜刊特仕', series: 5 },
 ];
 
 // ---------- 原創向量小圖示（24×24 座標） ----------
@@ -80,6 +80,18 @@ const MOTIFS = {
     { d: 'M3.4 14.4 5 11.6l1.8 3zM20.6 14.4 19 11.6l-1.8 3z', f: 1 },
   ],
   sparkle: [{ d: 'M12 2.5 13.9 10.1 21.5 12 13.9 13.9 12 21.5 10.1 13.9 2.5 12 10.1 10.1z', f: 1 }],
+  // 小水獺（原創）：圓臉、小耳朵、鬍鬚
+  otter: [
+    { d: 'M3.6 7.6a2.4 2.4 0 1 0 4.8 0a2.4 2.4 0 1 0-4.8 0zM15.6 7.6a2.4 2.4 0 1 0 4.8 0a2.4 2.4 0 1 0-4.8 0z', f: 1 },
+    { d: 'M3.8 13.6a8.2 7.6 0 1 0 16.4 0a8.2 7.6 0 1 0-16.4 0z', f: 1 },
+    { d: 'M7.9 11.8a1.15 1.15 0 1 0 2.3 0a1.15 1.15 0 1 0-2.3 0zM13.8 11.8a1.15 1.15 0 1 0 2.3 0a1.15 1.15 0 1 0-2.3 0zM10.6 14.4h2.8a1.4 1.1 0 0 1-2.8 0z', bg: 1 },
+    { d: 'M12 15.6v1.4M12 17c-.8.9-2 .9-2.6.2M12 17c.8.9 2 .9 2.6.2M8.6 15.4 4.6 14.6M8.6 16.6l-3.8.8M15.4 15.4l4-.8M15.4 16.6l3.8.8', bs: 0.9 },
+  ],
+  // 小水滴（原創）
+  drop: [
+    { d: 'M12 2.6s-6.6 7.6-6.6 12a6.6 6.6 0 0 0 13.2 0c0-4.4-6.6-12-6.6-12z', f: 1 },
+    { d: 'M8.6 14.6a3.4 3.4 0 0 0 3.2 3.4', bs: 1.4 },
+  ],
 };
 
 // ---------- 小工具 ----------
@@ -90,14 +102,26 @@ const L = (S, o) => S.push({ t: 'line', ...o });
 const T = (S, o) => S.push({ t: 'text', font: 'cjk', ...o });
 const lg = (x1, y1, x2, y2, stops) => ({ lg: [x1, y1, x2, y2], stops });
 
-function vtext(S, text, { x = RW / 2, y = 40, step = 36, size = 30, fill = INK, w = 900, stroke, ssw } = {}) {
-  Array.from(text).forEach((ch, i) => T(S, { x, y: y + i * step, s: ch, size, fill, w, stroke, ssw }));
+// 直排文字；「、，。」依直排習慣移到字格右上
+const V_PUNCT = new Set(['、', '，', '。']);
+function vtext(S, text, { x = RW / 2, y = 40, step = 36, size = 30, fill = INK, w = 900, stroke, ssw, font } = {}) {
+  Array.from(text).forEach((ch, i) => {
+    const p = V_PUNCT.has(ch);
+    T(S, { x: x + (p ? size * 0.42 : 0), y: y + i * step - (p ? size * 0.36 : 0), s: ch, size, fill, w, stroke, ssw, font });
+  });
+}
+// 旋轉 90° 的側邊小標：依框高自動縮字，避免超出
+function sideTag(S, text, x, y, h, color, font = 'mono') {
+  const len = Array.from(text).reduce((n, ch) => n + (/[\u3400-\u9FFF]/.test(ch) ? 1 : 0.62), 0);
+  const size = Math.min(6.4, (h - 4) / len);
+  T(S, { x, y: y + h / 2, s: text, size, fill: color, font, w: 700, rot: 90 });
 }
 function motif(S, name, x, y, size, color, bg) {
   for (const part of MOTIFS[name]) {
     const tf = { x, y, s: size / 24 };
     if (part.f) P(S, { d: part.d, fill: color, tf });
     else if (part.bg) P(S, { d: part.d, fill: bg, tf });
+    else if (part.bs) P(S, { d: part.d, fill: 'none', stroke: bg, sw: part.bs, tf, cap: 'round' });
     else P(S, { d: part.d, fill: 'none', stroke: color, sw: part.s, tf, cap: 'round' });
   }
 }
@@ -118,187 +142,265 @@ function flowBand(yTop, thick, amp, phase) {
   }
   return `M${top.join(' L')} L${bot.reverse().join(' L')} Z`;
 }
-// 名牌：每款有自己的配色，文字大小依字數調整避免裁切
+// 行政區名牌
+// frame：box 方框／band 滿版橫帶／double 細雙線框＋四角點／rules 報紙上下雙線／stamp 印章框／capsule 膠囊
+// 每個字個別擺放（網頁與產圖都不依賴 letter-spacing，兩邊一致）：
+//   2 字地名加寬字距；3 字以上依框內可用寬度自動縮小字級，左右一定留白。
+function placeName(S, name, { cx = RW / 2, cy, inner, base = 19, fill, font = 'cjk', w = 900 }) {
+  const chars = Array.from(name);
+  const n = chars.length;
+  let size = base;
+  let gap = n === 2 ? 0.34 : n === 1 ? 0 : 0.06;
+  let total = n * size + (n - 1) * gap * size;
+  if (total > inner) {
+    size = inner / (n + (n - 1) * gap);
+    total = inner;
+  }
+  const step = size * (1 + gap);
+  chars.forEach((ch, i) => T(S, { x: cx - total / 2 + size / 2 + i * step, y: cy, s: ch, size, fill, font, w }));
+}
+
 function plate(S, district, count, o) {
   const name = shortDistrict(district);
-  const size = name.length >= 3 ? 16 : 19;
-  const { bg, fg, border = INK, y = 198, h = 38, countFill = INK, radius = 0, countBg } = o;
-  R(S, { x: 13, y, w: 64, h, rx: radius, fill: bg, stroke: border, sw: 2 });
-  T(S, { x: RW / 2, y: y + h / 2 + 1, s: name, size, fill: fg, w: 900 });
+  const {
+    bg, fg, border = INK, y = 198, h = 38, countFill = INK, countBg, frame = 'box', radius = 0,
+    font = 'cjk', w = 900, sw = 2, accent,
+  } = o;
+  const cy = y + h / 2 + 1;
+  let inner = 50;
+  let base = 19;
+  if (frame === 'band') {
+    // 滿版橫帶：上下各留一道乾淨的分隔線，兩側邊條在這裡完整中斷
+    R(S, { x: 0, y: y - 4, w: RW, h: h + 8, fill: accent || '#FFFFFF' });
+    R(S, { x: 0, y, w: RW, h, fill: bg });
+    inner = 66; base = 22;
+  } else if (frame === 'double') {
+    R(S, { x: 12, y, w: 66, h, fill: bg, stroke: border, sw: 1.2 });
+    R(S, { x: 14.6, y: y + 2.6, w: 60.8, h: h - 5.2, fill: 'none', stroke: border, sw: 0.5 });
+    for (const [dx, dy] of [[17.4, y + 5.4], [72.6, y + 5.4], [17.4, y + h - 5.4], [72.6, y + h - 5.4]]) C(S, { x: dx, y: dy, r: 1, fill: border });
+    inner = 46; base = 18;
+  } else if (frame === 'rules') {
+    R(S, { x: 8, y, w: 74, h, fill: bg });
+    for (const [yy, t] of [[y, 2.2], [y + 3.4, 0.6], [y + h - 3.4, 0.6], [y + h, 2.2]]) L(S, { x1: 8, y1: yy, x2: 82, y2: yy, stroke: border, sw: t });
+    inner = 58; base = 21;
+  } else if (frame === 'stamp') {
+    R(S, { x: 13, y, w: 64, h, rx: 3, fill: bg, stroke: border, sw: 2 });
+    R(S, { x: 16, y: y + 3, w: 58, h: h - 6, rx: 1.5, fill: 'none', stroke: border, sw: 0.6 });
+    inner = 46; base = 19;
+  } else if (frame === 'capsule') {
+    R(S, { x: 13, y, w: 64, h, rx: h / 2, fill: bg, stroke: border, sw });
+    inner = 44; base = 19;
+  } else {
+    R(S, { x: 13, y, w: 64, h, rx: radius, fill: bg, stroke: border, sw });
+  }
+  placeName(S, name, { cy, inner, base, fill: fg, font, w });
   if (countBg) R(S, { x: 27, y: 249, w: 36, h: 15, rx: 7.5, fill: countBg });
   T(S, { x: RW / 2, y: 257, s: `⚓×${count}`, size: 11, fill: countFill, font: 'mono', w: 700 });
 }
 
-// ---------- 各款設計 ----------
+// 三色帶兩側的小標：名牌橫帶上方與下方各自排列，不會被橫帶切掉一半
+const SIDE_TAG_Y = [4, 40, 76, 112, 148, 246];
+const SIDE_TAG_H = 33;
+
 const DESIGNS = {
-  // 1-A 街頭三色帶：橘紅／白／橘紅直條，兩側重複的座標小黑標，中間極粗黑字
+  // 1-A 街頭三色帶・大洋流：橘紅／白／橘紅直條，兩側黑底反白節奏短詞
   tri(S, district, count) {
     const O = '#E84A1B';
     R(S, { x: 0, y: 0, w: RW, h: RH, fill: '#FFFFFF' });
     R(S, { x: 0, y: 0, w: 22, h: RH, fill: O });
     R(S, { x: 68, y: 0, w: 22, h: RH, fill: O });
-    const tags = ['N23°58′', 'E120°58′'];
-    for (let i = 0; i < 9; i += 1) {
-      const y = 6 + i * 33;
+    const tags = ['TAIPEI SOON', '2026', 'FUTURE SOON'];
+    SIDE_TAG_Y.forEach((y, i) => {
       for (const [x, k] of [[3, i], [71, i + 1]]) {
-        R(S, { x, y, w: 16, h: 30, fill: INK });
-        T(S, { x: x + 8, y: y + 15, s: tags[k % 2], size: 6.2, fill: '#FFFFFF', font: 'mono', w: 700, rot: 90 });
+        R(S, { x, y, w: 16, h: SIDE_TAG_H, fill: INK });
+        sideTag(S, tags[k % 3], x + 8, y, SIDE_TAG_H, '#FFFFFF');
       }
-    }
-    vtext(S, '好店靠岸', { y: 34, step: 40, size: 36 });
-    L(S, { x1: 26, y1: 186, x2: 64, y2: 186, stroke: O, sw: 3 });
-    plate(S, district, count, { bg: INK, fg: '#FFFFFF', border: INK, countBg: '#FFFFFF' });
+    });
+    vtext(S, '大洋流', { y: 38, step: 48, size: 40 });
+    L(S, { x1: 26, y1: 166, x2: 64, y2: 166, stroke: O, sw: 3 });
+    T(S, { x: RW / 2, y: 178, s: 'TAIPEI SOON', size: 5.6, fill: INK, font: 'mono', w: 700 });
+    plate(S, district, count, { frame: 'band', y: 196, h: 40, bg: INK, fg: '#FFFFFF', accent: '#FFFFFF', countBg: '#FFFFFF' });
   },
-  // 1-B 三色帶變奏：深海藍／米白／深海藍，白色細字邊標，藍字壓紅線
+  // 1-B 三色帶・台北順起來：深海藍／米白／深海藍，白色細字邊標
   triTide(S, district, count) {
     const N = '#0D1F3C';
     R(S, { x: 0, y: 0, w: RW, h: RH, fill: '#FBF6EA' });
     R(S, { x: 0, y: 0, w: 22, h: RH, fill: N });
     R(S, { x: 68, y: 0, w: 22, h: RH, fill: N });
-    for (let i = 0; i < 9; i += 1) {
-      const y = 6 + i * 33;
-      T(S, { x: 11, y: y + 15, s: i % 2 ? '黑潮' : 'FLOW', size: i % 2 ? 9 : 7, fill: '#FBF6EA', font: i % 2 ? 'cjk' : 'mono', w: 700, rot: 90 });
-      T(S, { x: 79, y: y + 15, s: i % 2 ? 'FLOW' : '黑潮', size: i % 2 ? 7 : 9, fill: '#FBF6EA', font: i % 2 ? 'mono' : 'cjk', w: 700, rot: 90 });
-      L(S, { x1: 3, y1: y + 31, x2: 19, y2: y + 31, stroke: '#E84A1B', sw: 1.2 });
-      L(S, { x1: 71, y1: y + 31, x2: 87, y2: y + 31, stroke: '#E84A1B', sw: 1.2 });
-    }
+    SIDE_TAG_Y.forEach((y, i) => {
+      sideTag(S, i % 2 ? 'SOON順' : 'FLOW', 11, y, SIDE_TAG_H, '#FBF6EA', i % 2 ? 'cjk' : 'mono');
+      sideTag(S, i % 2 ? 'FLOW' : 'SOON順', 79, y, SIDE_TAG_H, '#FBF6EA', i % 2 ? 'mono' : 'cjk');
+      L(S, { x1: 3, y1: y + SIDE_TAG_H, x2: 19, y2: y + SIDE_TAG_H, stroke: '#E84A1B', sw: 1.2 });
+      L(S, { x1: 71, y1: y + SIDE_TAG_H, x2: 87, y2: y + SIDE_TAG_H, stroke: '#E84A1B', sw: 1.2 });
+    });
     R(S, { x: 22, y: 0, w: 46, h: RH, fill: lg(0, 0, 0, RH, [[0, '#FBF6EA'], [1, '#F1E6CF']]) });
-    for (let i = 0; i < 4; i += 1) R(S, { x: 27, y: 50 + i * 40, w: 36, h: 5, fill: '#E84A1B', op: 0.85 });
-    vtext(S, '順流出航', { y: 34, step: 40, size: 34, fill: N });
-    plate(S, district, count, { bg: '#FBF6EA', fg: N, border: N, radius: 4 });
+    R(S, { x: 30, y: 24, w: 30, h: 4, fill: '#E84A1B' });
+    vtext(S, '台北順起來', { y: 46, step: 31, size: 28, fill: N });
+    R(S, { x: 30, y: 187, w: 30, h: 3, fill: '#E84A1B' });
+    plate(S, district, count, { frame: 'band', y: 196, h: 40, bg: N, fg: '#FBF6EA', accent: '#E84A1B', countFill: N });
   },
-  // 2-A 深海古航海圖：靛藍漸層、流動細浪、金色羅盤、星芒、雙金框、緯度刻度
+  // 2-A 深海古航海圖・黑潮：「洋流、怎麼會怕黑水」直排兩行，副標「勇氣的讚歌」
   chart(S, district, count) {
     const G = '#E5B95C';
     R(S, { x: 0, y: 0, w: RW, h: RH, fill: lg(0, 0, 0, RH, [[0, '#0A1736'], [0.55, '#12306A'], [1, '#0B1A3C']]) });
     for (let i = 0; i < 7; i += 1) P(S, { d: waveLine(8 + i * 12.5, 3 + (i % 3), 70 + i * 6, i * 1.3), fill: 'none', stroke: i % 2 ? '#7EC8E3' : '#3E79B8', sw: 0.8, op: 0.55 });
-    for (const [x, y, r] of [[16, 88, 1.1], [74, 96, 0.9], [22, 150, 0.8], [70, 160, 1.2], [44, 182, 0.8], [62, 128, 0.7], [28, 116, 0.7], [78, 60, 0.8], [12, 30, 0.9]]) C(S, { x, y, r, fill: '#FFF4D6' });
-    sparkle(S, 72, 112, 8, G); sparkle(S, 18, 172, 6, G);
+    for (const [x, y, r] of [[16, 88, 1.1], [80, 96, 0.9], [22, 176, 0.8], [78, 160, 1.2], [12, 30, 0.9], [78, 66, 0.8]]) C(S, { x, y, r, fill: '#FFF4D6' });
+    sparkle(S, 79, 120, 7, G);
     R(S, { x: 4, y: 4, w: RW - 8, h: RH - 8, fill: 'none', stroke: G, sw: 1.4 });
     R(S, { x: 8, y: 8, w: RW - 16, h: RH - 16, fill: 'none', stroke: G, sw: 0.6 });
     for (let y = 16; y < 190; y += 8) L(S, { x1: 8, y1: y, x2: y % 40 === 16 ? 13 : 11, y2: y, stroke: G, sw: 0.6 });
-    [['25°', 24], ['24°', 64], ['23°', 104], ['22°', 144]].forEach(([s, y]) => T(S, { x: 16.5, y, s, size: 4.6, fill: G, font: 'mono', w: 700 }));
-    // 羅盤
-    const cx = 47; const cy = 40;
-    C(S, { x: cx, y: cy, r: 21, fill: 'none', stroke: G, sw: 1.2 });
-    C(S, { x: cx, y: cy, r: 17, fill: 'none', stroke: G, sw: 0.5, dash: [1.2, 1.6] });
-    P(S, { d: `M${cx} ${cy - 19} L${cx + 3.4} ${cy} L${cx} ${cy + 19} L${cx - 3.4} ${cy} Z`, fill: G });
-    P(S, { d: `M${cx - 19} ${cy} L${cx} ${cy - 3.4} L${cx + 19} ${cy} L${cx} ${cy + 3.4} Z`, fill: G, op: 0.75 });
-    P(S, { d: `M${cx - 11} ${cy - 11} L${cx + 1.6} ${cy - 1.6} L${cx + 11} ${cy + 11} L${cx - 1.6} ${cy + 1.6} Z M${cx + 11} ${cy - 11} L${cx + 1.6} ${cy + 1.6} L${cx - 11} ${cy + 11} L${cx - 1.6} ${cy - 1.6} Z`, fill: G, op: 0.45 });
-    C(S, { x: cx, y: cy, r: 2.6, fill: '#0A1736', stroke: G, sw: 1 });
-    T(S, { x: cx, y: cy - 26.5, s: 'N', size: 6.5, fill: G, font: 'mono', w: 700 });
-    vtext(S, '洋流航圖', { x: 47, y: 84, step: 25, size: 20, fill: G });
-    motif(S, 'boat', 70, 176, 14, '#FFF4D6', '#12306A');
-    plate(S, district, count, { bg: '#0A1736', fg: G, border: G, countFill: G });
+    [['25°', 24], ['24°', 64], ['23°', 104], ['22°', 144]].forEach(([t, y]) => T(S, { x: 16.5, y, s: t, size: 4.6, fill: G, font: 'mono', w: 700 }));
+    const cx = 47; const cy = 36;
+    C(S, { x: cx, y: cy, r: 19, fill: 'none', stroke: G, sw: 1.2 });
+    C(S, { x: cx, y: cy, r: 15, fill: 'none', stroke: G, sw: 0.5, dash: [1.2, 1.6] });
+    P(S, { d: `M${cx} ${cy - 17} L${cx + 3.2} ${cy} L${cx} ${cy + 17} L${cx - 3.2} ${cy} Z`, fill: G });
+    P(S, { d: `M${cx - 17} ${cy} L${cx} ${cy - 3.2} L${cx + 17} ${cy} L${cx} ${cy + 3.2} Z`, fill: G, op: 0.75 });
+    C(S, { x: cx, y: cy, r: 2.4, fill: '#0A1736', stroke: G, sw: 1 });
+    T(S, { x: cx, y: cy - 23.5, s: 'N', size: 6, fill: G, font: 'mono', w: 700 });
+    // 直排由右至左：右行「洋流、」、左行「怎麼會怕黑水」
+    vtext(S, '洋流、', { x: 58, y: 72, step: 23, size: 21, fill: G });
+    vtext(S, '怎麼會怕黑水', { x: 34, y: 72, step: 19.5, size: 18, fill: '#FFF4D6' });
+    vtext(S, '勇氣的讚歌', { x: 66, y: 138, step: 9, size: 7.4, fill: G, w: 700 });
+    motif(S, 'boat', 58, 180, 12, '#FFF4D6', '#12306A');
+    plate(S, district, count, { frame: 'double', bg: '#0A1736', fg: G, border: G, countFill: G, font: 'serif', w: 700 });
   },
-  // 2-B 羊皮紙航海圖：米褐紙、褐色等高線、紅色虛線航線、手繪羅盤
+  // 2-B 羊皮紙航海圖・民主的航線：主標直排，細字副標「還在航行中」，紅色虛線航線
   parchment(S, district, count) {
     const B = '#5A3E1B';
     R(S, { x: 0, y: 0, w: RW, h: RH, fill: lg(0, 0, RW, RH, [[0, '#F4E6C6'], [1, '#E6CFA0']]) });
     for (let i = 0; i < 5; i += 1) P(S, { d: waveLine(14 + i * 15, 4, 90, i), fill: 'none', stroke: '#B89A64', sw: 0.6, op: 0.7 });
-    P(S, { d: 'M20 110 C 34 96, 30 84, 44 78 S 70 62, 62 48 S 40 26, 54 14', fill: 'none', stroke: '#B8322A', sw: 1.6, dash: [3.5, 2.6], cap: 'round' });
-    C(S, { x: 20, y: 110, r: 2.6, fill: '#B8322A' });
-    T(S, { x: 60, y: 22, s: '✕', size: 8, fill: '#B8322A', font: 'mono', w: 700 });
-    // 島嶼輪廓（原創抽象形）
-    P(S, { d: 'M58 128 q8 -6 12 2 q6 8 -2 16 q-2 12 -10 8 q-6 -4 -4 -12 q-4 -8 4 -14z', fill: '#C9AE78', stroke: B, sw: 0.8 });
-    C(S, { x: 28, y: 154, r: 12, fill: 'none', stroke: B, sw: 1 });
-    P(S, { d: 'M28 141 l2.6 13 -2.6 13 -2.6 -13z', fill: '#9C3B1E' });
-    L(S, { x1: 15, y1: 154, x2: 41, y2: 154, stroke: B, sw: 0.8 });
+    P(S, { d: 'M44 176 C 58 168, 52 150, 64 140 S 84 118, 72 100 S 54 70, 70 52 S 80 30, 68 20', fill: 'none', stroke: '#B8322A', sw: 1.5, dash: [3.5, 2.6], cap: 'round' });
+    C(S, { x: 44, y: 176, r: 2.4, fill: '#B8322A' });
+    T(S, { x: 68, y: 16, s: '✕', size: 7, fill: '#B8322A', font: 'mono', w: 700 });
+    P(S, { d: 'M62 158 q8 -6 12 2 q6 8 -2 16 q-2 10 -9 7 q-6 -4 -4 -11 q-4 -8 3 -14z', fill: '#C9AE78', stroke: B, sw: 0.8 });
+    C(S, { x: 66, y: 76, r: 9, fill: 'none', stroke: B, sw: 0.9 });
+    P(S, { d: 'M66 66.5l2 9.5-2 9.5-2-9.5z', fill: '#9C3B1E' });
+    L(S, { x1: 56.5, y1: 76, x2: 75.5, y2: 76, stroke: B, sw: 0.7 });
     R(S, { x: 4, y: 4, w: RW - 8, h: RH - 8, fill: 'none', stroke: B, sw: 1 });
-    vtext(S, '順風航行', { x: 30, y: 30, step: 26, size: 21, fill: B });
-    motif(S, 'anchor', 68, 92, 16, B);
-    plate(S, district, count, { bg: '#F4E6C6', fg: B, border: B, countFill: B });
+    vtext(S, '民主的航線', { x: 24, y: 28, step: 26, size: 22, fill: B, font: 'serif' });
+    vtext(S, '還在航行中', { x: 45, y: 40, step: 12, size: 10, fill: '#8A5A2B', w: 700, font: 'serif' });
+    plate(S, district, count, { frame: 'double', bg: '#F4E6C6', fg: B, border: B, countFill: B, font: 'serif', w: 700 });
   },
-  // 3-A 流光海浪・晴空：水藍→珊瑚漸層，半透明多層波浪、虛線航線、星光、圓形尾端徽章
+  // 3-A 流光海浪・晴空：「TAIPEI SOOOON!!」沿飄帶直書，水藍→珊瑚漸層、半透明波浪
   glow(S, district, count) {
     R(S, { x: 0, y: 0, w: RW, h: RH, fill: lg(0, 0, 0, RH, [[0, '#D7F5F2'], [0.6, '#FFF1E6'], [1, '#FFD9C7']]) });
     const bands = [['#5CC6E8', 0.42, -40, 46, 9, 0], ['#7DDCC4', 0.5, 10, 40, 7, 1.3], ['#FF8A80', 0.42, 60, 44, 8, 2.1], ['#FFB25B', 0.5, 110, 38, 9, 0.6], ['#5CC6E8', 0.32, 150, 50, 6, 2.6]];
     for (const [c, op, y, th, a, ph] of bands) P(S, { d: flowBand(y, th, a, ph), fill: c, op });
-    P(S, { d: waveLine(46, 18, 120, 0.8, 4, 190), fill: 'none', stroke: '#FFFFFF', sw: 1.4, dash: [3, 3], cap: 'round' });
-    for (const [x, y, z, c] of [[18, 54, 9, '#FFFFFF'], [72, 96, 7, '#FFF4B8'], [24, 140, 6, '#FFFFFF'], [70, 170, 8, '#FFFFFF'], [50, 120, 5, '#FFF4B8']]) sparkle(S, x, y, z, c);
-    C(S, { x: 45, y: 32, r: 18, fill: '#FFFFFF', stroke: '#FF8A80', sw: 2.4 });
-    C(S, { x: 45, y: 32, r: 14, fill: 'none', stroke: '#5CC6E8', sw: 1, dash: [1.4, 1.8] });
-    T(S, { x: 45, y: 33, s: '洋', size: 17, fill: '#23415A', w: 900 });
-    vtext(S, '浪花漫遊', { y: 74, step: 28, size: 22, fill: '#23415A', stroke: '#FFFFFF', ssw: 3 });
-    plate(S, district, count, { bg: '#FFFFFF', fg: '#23415A', border: '#23415A', radius: 19, countFill: '#23415A' });
+    P(S, { d: waveLine(72, 6, 120, 0.8, 54, 188), fill: 'none', stroke: '#FFFFFF', sw: 1.3, dash: [3, 3], cap: 'round' });
+    for (const [x, y, z, c] of [[16, 60, 8, '#FFFFFF'], [74, 46, 7, '#FFF4B8'], [18, 176, 7, '#FFFFFF'], [74, 186, 6, '#FFFFFF']]) sparkle(S, x, y, z, c);
+    C(S, { x: 45, y: 28, r: 17, fill: '#FFFFFF', stroke: '#FF8A80', sw: 2.2 });
+    C(S, { x: 45, y: 28, r: 13, fill: 'none', stroke: '#5CC6E8', sw: 1, dash: [1.4, 1.8] });
+    T(S, { x: 45, y: 29, s: '洋', size: 16, fill: '#23415A', w: 900 });
+    T(S, { x: 44, y: 118, s: 'TAIPEI SOOOON!!', size: 15.5, fill: '#23415A', w: 900, rot: 90, stroke: '#FFFFFF', ssw: 3.2 });
+    T(S, { x: 70, y: 118, s: 'future soon', size: 6.4, fill: '#E8604F', font: 'mono', w: 700, rot: 90 });
+    plate(S, district, count, { frame: 'capsule', sw: 1.2, bg: '#FFFFFF', fg: '#23415A', border: '#23415A', countFill: '#23415A' });
   },
-  // 3-B 流光海浪・暮色：深藍→日落橘，金粉波浪、星點
+  // 3-B 流光海浪・民主的星光：深藍→日落橘，細字副標「匯聚而不息」
   dusk(S, district, count) {
     R(S, { x: 0, y: 0, w: RW, h: RH, fill: lg(0, 0, 0, RH, [[0, '#1C2B5A'], [0.55, '#7A3D6E'], [1, '#F26B5B']]) });
     const bands = [['#E5B95C', 0.35, 20, 30, 8, 0.4], ['#5CC6E8', 0.28, 64, 44, 6, 1.6], ['#FF8A80', 0.38, 120, 36, 9, 2.4], ['#FFD27A', 0.3, 168, 40, 7, 0.9]];
     for (const [c, op, y, th, a, ph] of bands) P(S, { d: flowBand(y, th, a, ph), fill: c, op });
     for (let i = 0; i < 14; i += 1) C(S, { x: (i * 37) % 84 + 3, y: (i * 53) % 180 + 6, r: (i % 3) * 0.35 + 0.5, fill: '#FFF4D6', op: 0.9 });
-    sparkle(S, 70, 30, 10, '#FFE7A3'); sparkle(S, 20, 112, 7, '#FFE7A3');
-    P(S, { d: waveLine(30, 10, 140, 2.2, 40, 190), fill: 'none', stroke: '#FFE7A3', sw: 1.1, dash: [2.4, 2.8], cap: 'round' });
-    vtext(S, '星光航線', { y: 44, step: 34, size: 27, fill: '#FFF4D6' });
-    C(S, { x: 45, y: 182, r: 9, fill: '#FFF4D6' });
-    C(S, { x: 49, y: 179, r: 8, fill: '#7A3D6E', op: 0.9 });
-    plate(S, district, count, { bg: '#1C2B5A', fg: '#FFE7A3', border: '#FFE7A3', radius: 19, countFill: '#FFF4D6' });
+    sparkle(S, 70, 24, 10, '#FFE7A3'); sparkle(S, 16, 170, 7, '#FFE7A3');
+    vtext(S, '民主的星光', { x: 38, y: 34, step: 28, size: 24, fill: '#FFF4D6' });
+    vtext(S, '匯聚而不息', { x: 68, y: 52, step: 13, size: 10, fill: '#FFE7A3', w: 700 });
+    C(S, { x: 68, y: 128, r: 8, fill: '#FFF4D6' });
+    C(S, { x: 71.5, y: 125.5, r: 7, fill: '#7A3D6E' });
+    plate(S, district, count, { frame: 'capsule', sw: 1.2, bg: '#1C2B5A', fg: '#FFE7A3', border: '#FFE7A3', countFill: '#FFF4D6' });
   },
-  // 4-A 貼紙市集・暖橘：高飽和撞色、重複節奏的原創小徽章、兩側鋸齒滾邊
+  // 4-A 貼紙市集・戒慎恐懼：可愛小徽章配上嚴肅四字的反差萌
   market(S, district, count) {
     R(S, { x: 0, y: 0, w: RW, h: RH, fill: '#F28C28' });
     const zig = (x, dir) => { let d = `M${x} -4`; for (let y = 0; y <= RH; y += 8) d += ` L${x + dir * 4} ${y} L${x} ${y + 4}`; return d; };
     P(S, { d: zig(4, 1), fill: 'none', stroke: '#FBF1DC', sw: 1.6 });
     P(S, { d: zig(86, -1), fill: 'none', stroke: '#FBF1DC', sw: 1.6 });
-    const seq = [['cup', 'circle', '#FBF1DC', '#1F5E3B'], ['cat', 'square', '#1F5E3B', '#FBF1DC'], ['lighthouse', 'circle', '#F7D15B', '#C2381E'], ['dog', 'square', '#FBF1DC', '#1F5E3B'], ['boat', 'circle', '#1F5E3B', '#F7D15B'], ['window', 'square', '#F7D15B', '#C2381E']];
+    const seq = [['cat', 'circle', '#FBF1DC', '#1F5E3B'], ['dog', 'square', '#1F5E3B', '#FBF1DC'], ['cup', 'circle', '#F7D15B', '#C2381E'], ['boat', 'square', '#FBF1DC', '#1F5E3B']];
     seq.forEach(([m, shape, bg, fg], i) => {
-      const y = 20 + i * 30.5; const x = i % 2 ? 52 : 38;
-      if (shape === 'circle') C(S, { x, y, r: 14, fill: bg, stroke: INK, sw: 1.6 });
-      else R(S, { x: x - 13, y: y - 13, w: 26, h: 26, rx: 6, fill: bg, stroke: INK, sw: 1.6 });
-      motif(S, m, x, y, 18, fg, bg);
-      T(S, { x: i % 2 ? 22 : 70, y, s: ['咖', '貓', '燈', '狗', '帆', '窗'][i], size: 11, fill: INK, w: 900 });
+      const y = 28 + i * 43; const left = i % 2 === 0;
+      const bx = left ? 28 : 62;
+      if (shape === 'circle') C(S, { x: bx, y, r: 15, fill: bg, stroke: INK, sw: 1.6 });
+      else R(S, { x: bx - 14, y: y - 14, w: 28, h: 28, rx: 6, fill: bg, stroke: INK, sw: 1.6 });
+      motif(S, m, bx, y, 19, fg, bg);
+      T(S, { x: left ? 63 : 27, y: y + 1, s: '戒慎恐懼'[i], size: 27, fill: INK, w: 900, stroke: '#FBF1DC', ssw: 3.4 });
     });
+    for (const [x, y] of [[66, 54], [24, 96], [66, 140], [24, 182]]) sparkle(S, x, y, 7, '#FBF1DC');
     plate(S, district, count, { bg: '#FBF1DC', fg: INK, border: INK, radius: 6 });
   },
-  // 4-B 貼紙市集・巷仔綠：深綠底、復古黃格紋邊、朱紅印章與小徽章
+  // 4-B 貼紙市集・洋流慧聚：深綠底、復古黃格紋邊、朱紅印章、小水獺與小水滴
   marketGreen(S, district, count) {
     R(S, { x: 0, y: 0, w: RW, h: RH, fill: '#1F5E3B' });
     for (let y = 0; y < RH; y += 10) {
       R(S, { x: 0, y, w: 6, h: 5, fill: '#F7D15B' }); R(S, { x: 0, y: y + 5, w: 6, h: 5, fill: '#FBF1DC' });
       R(S, { x: 84, y, w: 6, h: 5, fill: '#FBF1DC' }); R(S, { x: 84, y: y + 5, w: 6, h: 5, fill: '#F7D15B' });
     }
-    R(S, { x: 20, y: 12, w: 50, h: 50, rx: 4, fill: '#C2381E' });
-    R(S, { x: 23, y: 15, w: 44, h: 44, rx: 2, fill: 'none', stroke: '#FBF1DC', sw: 1.2 });
-    T(S, { x: 45, y: 28, s: '巷仔', size: 15, fill: '#FBF1DC', w: 900 });
-    T(S, { x: 45, y: 47, s: '好店', size: 15, fill: '#FBF1DC', w: 900 });
-    const seq = [['shop', '#F7D15B'], ['wave', '#FBF1DC'], ['anchor', '#F7D15B'], ['cup', '#FBF1DC']];
+    R(S, { x: 17, y: 10, w: 56, h: 62, rx: 4, fill: '#C2381E' });
+    R(S, { x: 20, y: 13, w: 50, h: 56, rx: 2, fill: 'none', stroke: '#FBF1DC', sw: 1.2 });
+    T(S, { x: 45, y: 29, s: '洋流', size: 19, fill: '#FBF1DC', w: 900 });
+    C(S, { x: 45, y: 41, r: 1.6, fill: '#F7D15B' });
+    T(S, { x: 45, y: 54, s: '慧聚', size: 19, fill: '#FBF1DC', w: 900 });
+    const seq = [['otter', '#FBF1DC'], ['drop', '#7EC8E3'], ['otter', '#F7D15B'], ['wave', '#FBF1DC']];
     seq.forEach(([m, c], i) => {
-      const y = 86 + i * 30; const x = 45;
-      C(S, { x, y, r: 13, fill: 'none', stroke: c, sw: 1.4, dash: [2, 1.6] });
-      motif(S, m, x, y, 17, c, '#1F5E3B');
+      const y = 94 + i * 26.5;
+      C(S, { x: 45, y, r: 12, fill: 'none', stroke: c, sw: 1.3, dash: [2, 1.6] });
+      motif(S, m, 45, y, 16, c, '#1F5E3B');
       sparkle(S, i % 2 ? 20 : 70, y, 6, '#F7D15B');
     });
     plate(S, district, count, { bg: '#F7D15B', fg: INK, border: INK, radius: 6, countFill: '#FBF1DC' });
   },
-  // 5-A 航海日報：米黃新聞紙、斜紋與網點、豎排大字＋橫排小字欄、票券撕線、紅色登陸章
+  // 5-A 航海日報・號外：報頭「順報」，主標「我就是民主廣場」，小印章「加倍努力」
   press(S, district, count) {
     R(S, { x: 0, y: 0, w: RW, h: RH, fill: '#F2EBDD' });
     R(S, { x: 0, y: 0, w: RW, h: 22, fill: INK });
-    T(S, { x: 45, y: 11.5, s: 'THE CURRENT DAILY', size: 6.4, fill: '#F2EBDD', font: 'mono', w: 700 });
+    T(S, { x: 19, y: 11.5, s: '順報', size: 12, fill: '#F2EBDD', w: 900, font: 'serif' });
+    T(S, { x: 60, y: 11.5, s: 'THE CURRENT DAILY', size: 4.4, fill: '#F2EBDD', font: 'mono', w: 700 });
     for (let x = -30; x < RW; x += 5) L(S, { x1: x, y1: 22, x2: x + 12, y2: 34, stroke: INK, sw: 1.1 });
     L(S, { x1: 0, y1: 34, x2: RW, y2: 34, stroke: INK, sw: 1.4 });
-    vtext(S, '航海日報', { x: 26, y: 52, step: 34, size: 30 });
-    L(S, { x1: 46, y1: 40, x2: 46, y2: 182, stroke: INK, sw: 0.8 });
-    for (let i = 0; i < 17; i += 1) R(S, { x: 51, y: 42 + i * 6.6, w: i % 5 === 4 ? 16 : 31, h: 2.6, fill: INK, op: 0.75 });
-    for (let r = 0; r < 6; r += 1) for (let c = 0; c < 6; c += 1) C(S, { x: 53 + c * 5.2, y: 160 + r * 4.6, r: 0.55 + (r + c) * 0.17, fill: '#C2381E' });
+    vtext(S, '我就是民主廣場', { x: 25, y: 48, step: 20.5, size: 20, font: 'serif' });
+    L(S, { x1: 46, y1: 40, x2: 46, y2: 184, stroke: INK, sw: 0.8 });
+    for (let i = 0; i < 14; i += 1) R(S, { x: 51, y: 98 + i * 4.6, w: i % 5 === 4 ? 16 : 31, h: 2, fill: INK, op: 0.7 });
+    for (let r = 0; r < 5; r += 1) for (let c = 0; c < 6; c += 1) C(S, { x: 53 + c * 5.2, y: 166 + r * 4.4, r: 0.5 + (r + c) * 0.16, fill: '#C2381E' });
+    C(S, { x: 66, y: 62, r: 15, fill: 'none', stroke: '#C2381E', sw: 1.8, op: 0.9 });
+    C(S, { x: 66, y: 62, r: 12.4, fill: 'none', stroke: '#C2381E', sw: 0.6, op: 0.9 });
+    T(S, { x: 66, y: 57.5, s: '加倍', size: 8, fill: '#C2381E', w: 900, rot: -14, op: 0.9 });
+    T(S, { x: 67.4, y: 67, s: '努力', size: 8, fill: '#C2381E', w: 900, rot: -14, op: 0.9 });
     L(S, { x1: 3, y1: 190, x2: RW - 3, y2: 190, stroke: INK, sw: 1, dash: [3, 2.4] });
-    C(S, { x: 70, y: 74, r: 12, fill: 'none', stroke: '#C2381E', sw: 1.8, op: 0.9 });
-    T(S, { x: 70, y: 74.5, s: '登陸', size: 8.6, fill: '#C2381E', w: 900, rot: -18, op: 0.9 });
     T(S, { x: 70, y: 252, s: `No.${String(count).padStart(3, '0')}`, size: 6, fill: INK, font: 'mono', w: 700 });
-    plate(S, district, count, { bg: '#F2EBDD', fg: INK, border: INK });
+    plate(S, district, count, { frame: 'rules', bg: '#F2EBDD', fg: INK, border: INK, font: 'serif', w: 900 });
   },
-  // 5-B 航海日報・夜刊：墨黑底、米白反白字、橘色網點、跑馬細字欄
+  // 5-B 航海日報・夜刊特仕：黑底＋橘紅／白高反差，兩行直排「最短的捷徑／就是繞遠路」，
+  // 點綴低調的漫畫擬聲字「ゴゴゴ」、銳利星芒與速度線
   pressInk(S, district, count) {
+    const O = '#E84A1B'; const W2 = '#F2EBDD';
     R(S, { x: 0, y: 0, w: RW, h: RH, fill: '#151515' });
-    for (let r = 0; r < 12; r += 1) for (let c = 0; c < 9; c += 1) C(S, { x: 5 + c * 10, y: 6 + r * 10 + (c % 2) * 5, r: Math.max(0.3, 2.2 - r * 0.17), fill: '#E84A1B', op: 0.85 });
-    R(S, { x: 14, y: 28, w: 40, h: 150, fill: '#151515' });
-    vtext(S, '今日靠岸', { x: 34, y: 48, step: 36, size: 31, fill: '#F2EBDD' });
-    R(S, { x: 62, y: 28, w: 16, h: 150, fill: '#F2EBDD' });
-    T(S, { x: 70, y: 103, s: 'SHOP · SEA · SHOP · SEA', size: 6.4, fill: '#151515', font: 'mono', w: 700, rot: 90 });
-    L(S, { x1: 8, y1: 186, x2: RW - 8, y2: 186, stroke: '#F2EBDD', sw: 1 });
-    L(S, { x1: 8, y1: 189, x2: RW - 8, y2: 189, stroke: '#F2EBDD', sw: 0.5 });
-    plate(S, district, count, { bg: '#F2EBDD', fg: '#151515', border: '#F2EBDD', countFill: '#F2EBDD' });
+    for (let r = 0; r < 8; r += 1) for (let c = 0; c < 9; c += 1) C(S, { x: 5 + c * 10, y: 6 + r * 10 + (c % 2) * 5, r: Math.max(0.3, 2.1 - r * 0.24), fill: O, op: 0.85 });
+    // 右上角速度線
+    for (let i = 0; i < 7; i += 1) L(S, { x1: 90, y1: 2 + i * 7, x2: 52 + i * 3, y2: -6 + i * 9, stroke: W2, sw: 0.5, op: 0.55 });
+    // 右側細字直條
+    R(S, { x: 74, y: 26, w: 12, h: 156, fill: W2 });
+    T(S, { x: 80, y: 104, s: 'THE GREAT CURRENT · COURAGE · LESSON 5', size: 4.9, fill: '#151515', font: 'mono', w: 700, rot: 90 });
+    // 主標兩行（由右至左）
+    R(S, { x: 12, y: 26, w: 58, h: 128, fill: '#151515' });
+    L(S, { x1: 41, y1: 32, x2: 41, y2: 148, stroke: O, sw: 1.2 });
+    vtext(S, '最短的捷徑', { x: 56, y: 40, step: 24, size: 22, fill: W2 });
+    vtext(S, '就是繞遠路', { x: 26, y: 52, step: 24, size: 22, fill: O });
+    // 銳利星芒
+    const burst = (x, y, r1, r2, n, color) => {
+      let d = '';
+      for (let k = 0; k < n * 2; k += 1) {
+        const ang = (Math.PI * k) / n - Math.PI / 2;
+        const rr = k % 2 ? r2 : r1;
+        d += `${k ? 'L' : 'M'}${(x + rr * Math.cos(ang)).toFixed(2)} ${(y + rr * Math.sin(ang)).toFixed(2)} `;
+      }
+      P(S, { d: `${d}Z`, fill: color });
+    };
+    burst(64, 164, 9, 2.2, 4, W2);
+    burst(17, 16, 6, 1.5, 4, O);
+    // 擬聲字
+    T(S, { x: 28, y: 170, s: 'ゴゴゴ', size: 13, fill: O, w: 900, rot: -14, stroke: W2, ssw: 1.6 });
+    T(S, { x: 70, y: 140, s: 'ゴ', size: 9, fill: W2, w: 900, rot: 12, op: 0.8 });
+    L(S, { x1: 8, y1: 186, x2: RW - 8, y2: 186, stroke: W2, sw: 1 });
+    L(S, { x1: 8, y1: 189, x2: RW - 8, y2: 189, stroke: W2, sw: 0.5 });
+    plate(S, district, count, { frame: 'stamp', bg: W2, fg: '#151515', border: O, countFill: W2, font: 'serif', w: 900 });
   },
 };
 
@@ -308,6 +410,13 @@ export function ribbonShapes(styleIndex, district, count) {
   const S = [];
   DESIGNS[k](S, district, count);
   return S;
+}
+
+// 飄帶上出現的所有文字（產圖前先載入對應的網路字型子集，避免畫成系統字）
+export function ribbonTexts() {
+  const set = new Set();
+  RIBBON_STYLES.forEach((_, i) => ribbonShapes(i, '洋流', 3).forEach((p) => { if (p.t === 'text') for (const ch of p.s) set.add(ch); }));
+  return [...set].join('');
 }
 
 // ---------- SVG 輸出 ----------
@@ -333,7 +442,7 @@ export function ribbonSVG(styleIndex, district, count, { label = true } = {}) {
     if (p.t === 'rect') return `<rect x="${num(p.x)}" y="${num(p.y)}" width="${num(p.w)}" height="${num(p.h)}"${p.rx ? ` rx="${p.rx}"` : ''} fill="${svgPaint(p.fill, defs, id)}"${stroke}${op}/>`;
     if (p.t === 'line') return `<line x1="${num(p.x1)}" y1="${num(p.y1)}" x2="${num(p.x2)}" y2="${num(p.y2)}"${stroke}${op}/>`;
     if (p.t === 'circle') return `<circle cx="${num(p.x)}" cy="${num(p.y)}" r="${num(p.r)}" fill="${svgPaint(p.fill, defs, id)}"${stroke}${op}/>`;
-    const cls = p.font === 'mono' ? 'rb-mono' : 'rb-cjk';
+    const cls = p.font === 'mono' ? 'rb-mono' : p.font === 'serif' ? 'rb-serif' : 'rb-cjk';
     const rot = p.rot ? ` transform="rotate(${p.rot} ${num(p.x)} ${num(p.y)})"` : '';
     const outline = p.stroke ? ` stroke="${p.stroke}" stroke-width="${p.ssw || 2}" paint-order="stroke" stroke-linejoin="round"` : '';
     return `<text class="${cls}" x="${num(p.x)}" y="${num(p.y)}" font-size="${p.size}" font-weight="${p.w || 900}" fill="${p.fill}" text-anchor="middle" dominant-baseline="central"${outline}${op}${rot}>${esc(p.s)}</text>`;
@@ -345,6 +454,7 @@ export function ribbonSVG(styleIndex, district, count, { label = true } = {}) {
 export const CANVAS_FONTS = {
   cjk: '"Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif',
   mono: '"JetBrains Mono", ui-monospace, Menlo, Consolas, monospace',
+  serif: '"Noto Serif TC", "Noto Serif CJK TC", "Songti TC", "PMingLiU", serif',
 };
 
 // ---------- Canvas 輸出（與 SVG 同一份規格） ----------
@@ -392,7 +502,7 @@ export function drawRibbon(ctx, styleIndex, district, count, x, y, scale) {
       if (fill) { ctx.fillStyle = fill; ctx.fill(); }
       if (p.stroke) ctx.stroke();
     } else {
-      ctx.font = `${p.w || 900} ${p.size}px ${CANVAS_FONTS[p.font === 'mono' ? 'mono' : 'cjk']}`;
+      ctx.font = `${p.w || 900} ${p.size}px ${CANVAS_FONTS[p.font] || CANVAS_FONTS.cjk}`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.translate(p.x, p.y);
