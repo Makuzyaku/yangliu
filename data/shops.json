@@ -431,8 +431,8 @@
       "categories": [
         "meal"
       ],
-      "lat": null,
-      "lng": null
+      "lat": 24.088037,
+      "lng": 120.566615
     },
     {
       "id": "cha-1536",
@@ -1151,8 +1151,8 @@
       "categories": [
         "bistro"
       ],
-      "lat": null,
-      "lng": null
+      "lat": 23.961602,
+      "lng": 120.586666
     },
     {
       "id": "cha-2868",
@@ -1763,8 +1763,8 @@
       "categories": [
         "生活服務"
       ],
-      "lat": null,
-      "lng": null
+      "lat": 23.917865,
+      "lng": 120.519655
     },
     {
       "id": "cha-3191",
@@ -1907,8 +1907,8 @@
       "categories": [
         "dessert"
       ],
-      "lat": null,
-      "lng": null
+      "lat": 23.482974,
+      "lng": 120.448882
     },
     {
       "id": "cyi-0402",
@@ -5487,8 +5487,8 @@
       "categories": [
         "生活服務"
       ],
-      "lat": null,
-      "lng": null
+      "lat": 24.807519,
+      "lng": 120.969528
     },
     {
       "id": "hsz-3746",
@@ -5991,8 +5991,8 @@
       "categories": [
         "meal"
       ],
-      "lat": null,
-      "lng": null
+      "lat": 23.995967,
+      "lng": 121.565412
     },
     {
       "id": "hua-1580",
@@ -8591,8 +8591,8 @@
       "categories": [
         "生活服務"
       ],
-      "lat": null,
-      "lng": null
+      "lat": 24.695942,
+      "lng": 121.728531
     },
     {
       "id": "ila-1637",
@@ -8609,8 +8609,8 @@
       "categories": [
         "生活服務"
       ],
-      "lat": null,
-      "lng": null
+      "lat": 24.694856,
+      "lng": 121.740581
     },
     {
       "id": "ila-1740",
@@ -9419,8 +9419,8 @@
       "categories": [
         "生活服務"
       ],
-      "lat": null,
-      "lng": null
+      "lat": 24.672497,
+      "lng": 121.773521
     },
     {
       "id": "ila-3611",
@@ -9840,19 +9840,20 @@
       "id": "kel-1426",
       "city": "基隆市",
       "district": "安樂區",
-      "name": "204基隆市安樂區安一路100巷6號",
-      "category": "other",
+      "name": "美祈美髮",
+      "category": "beauty",
       "tags": [],
       "mrt": [],
       "note": "",
-      "mapUrl": "https://www.google.com/maps/search/?api=1&query=204%E5%9F%BA%E9%9A%86%E5%B8%82%E5%AE%89%E6%A8%82%E5%8D%80%E5%AE%89%E4%B8%80%E8%B7%AF100%E5%B7%B76%E8%99%9F%20%E5%9F%BA%E9%9A%86%E5%B8%82%E5%AE%89%E6%A8%82%E5%8D%80%E5%AE%89%E4%B8%80%E8%B7%AF100%E5%B7%B76%E8%99%9F",
+      "mapUrl": "https://www.google.com/maps/search/?api=1&query=%E7%BE%8E%E7%A5%88%E7%BE%8E%E9%AB%AE%20204%E5%9F%BA%E9%9A%86%E5%B8%82%E5%AE%89%E6%A8%82%E5%8D%80%E5%AE%89%E4%B8%80%E8%B7%AF100%E5%B7%B76%E8%99%9F",
       "status": "approved",
       "boost_count": 0,
       "categories": [
+        "beauty",
         "生活服務"
       ],
-      "lat": null,
-      "lng": null
+      "lat": 25.132081,
+      "lng": 121.729686
     },
     {
       "id": "kel-1427",
@@ -16356,8 +16357,8 @@
       "categories": [
         "生活服務"
       ],
-      "lat": null,
-      "lng": null
+      "lat": 22.669106,
+      "lng": 120.308854
     },
     {
       "id": "khh-3709",
@@ -16572,8 +16573,8 @@
       "categories": [
         "生活服務"
       ],
-      "lat": null,
-      "lng": null
+      "lat": 24.490456,
+      "lng": 120.679932
     },
     {
       "id": "mia-1595",
@@ -29508,8 +29509,8 @@
       "categories": [
         "lifestyle"
       ],
-      "lat": null,
-      "lng": null
+      "lat": 23.00306,
+      "lng": 120.232854
     },
     {
       "id": "tnn-1660",
@@ -30052,8 +30053,8 @@
       "categories": [
         "生活服務"
       ],
-      "lat": null,
-      "lng": null
+      "lat": 23.160163,
+      "lng": 120.175783
     },
     {
       "id": "tnn-1786",
@@ -31820,8 +31821,8 @@
       "categories": [
         "meal"
       ],
-      "lat": null,
-      "lng": null
+      "lat": 23.00306,
+      "lng": 120.232854
     },
     {
       "id": "tnn-2946",
@@ -33986,8 +33987,8 @@
       "categories": [
         "meal"
       ],
-      "lat": null,
-      "lng": null
+      "lat": 25.040433,
+      "lng": 121.533164
     },
     {
       "id": "tnn-3236",
@@ -40378,8 +40379,8 @@
       "categories": [
         "生活服務"
       ],
-      "lat": null,
-      "lng": null
+      "lat": 25.039045,
+      "lng": 121.570194
     },
     {
       "id": "tpe-0922",
@@ -40522,8 +40523,8 @@
       "categories": [
         "meal"
       ],
-      "lat": null,
-      "lng": null
+      "lat": 25.021034,
+      "lng": 121.529326
     },
     {
       "id": "tpe-0965",
@@ -43024,8 +43025,8 @@
       "categories": [
         "生活服務"
       ],
-      "lat": null,
-      "lng": null
+      "lat": 25.174692,
+      "lng": 121.522608
     },
     {
       "id": "tpe-1691",
@@ -48978,8 +48979,8 @@
       "categories": [
         "生活服務"
       ],
-      "lat": null,
-      "lng": null
+      "lat": 25.174692,
+      "lng": 121.522608
     },
     {
       "id": "tpe-3320",
@@ -56186,8 +56187,8 @@
       "categories": [
         "meal"
       ],
-      "lat": null,
-      "lng": null
+      "lat": 24.32442,
+      "lng": 120.699988
     },
     {
       "id": "txg-0921",
@@ -57158,8 +57159,8 @@
       "categories": [
         "生活服務"
       ],
-      "lat": null,
-      "lng": null
+      "lat": 24.144586,
+      "lng": 120.686284
     },
     {
       "id": "txg-1345",
@@ -57702,8 +57703,8 @@
       "categories": [
         "生活服務"
       ],
-      "lat": null,
-      "lng": null
+      "lat": 24.135333,
+      "lng": 120.648292
     },
     {
       "id": "txg-1578",
@@ -58318,8 +58319,8 @@
       "categories": [
         "生活服務"
       ],
-      "lat": null,
-      "lng": null
+      "lat": 24.301929,
+      "lng": 120.597536
     },
     {
       "id": "txg-1753",
@@ -60426,8 +60427,8 @@
       "categories": [
         "生活服務"
       ],
-      "lat": null,
-      "lng": null
+      "lat": 24.161953,
+      "lng": 120.650335
     },
     {
       "id": "txg-2414",
@@ -60534,8 +60535,8 @@
       "categories": [
         "culture"
       ],
-      "lat": null,
-      "lng": null
+      "lat": 24.133639,
+      "lng": 120.68115
     },
     {
       "id": "txg-2445",
@@ -62160,8 +62161,8 @@
       "categories": [
         "生活服務"
       ],
-      "lat": null,
-      "lng": null
+      "lat": 24.1495,
+      "lng": 120.6811
     },
     {
       "id": "txg-3100",
