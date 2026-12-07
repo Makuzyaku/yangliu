@@ -8,6 +8,8 @@ import { sbEnabled, getClient, boostShop, errText, errCode } from './sb.js';
 import { tileMapSVG, bindTileMap, districtStats, countyStats, layoutFor, COUNTY_LAYOUT, conqueredCount } from './map.js';
 import { computeBadges } from './badges.js';
 import { parseShared, renderShared, openShareDialog } from './pocket.js';
+import { initAccount } from './account.js';
+import { openShopDetail, refreshShopDetail } from './shopinfo.js';
 import { TW_REGIONS, DISTRICTS, CITY_LIST } from './taiwan-districts.js';
 import { openFeedback, bindAdminEgg } from './feedback.js';
 import { renderRandom } from './random.js';
@@ -164,7 +166,7 @@ function renderCard(s) {
       ${s.categories.map((c) => { const ci = catInfo(c); return `<span class="pill cat${ci.custom ? ' custom' : ''}">${ci.emoji} ${esc(ci.label)}</span>`; }).join('')}
       ${visit ? '<span class="stamp">已登陸 ⚓️</span>' : ''}
     </div>
-    <h3 class="card-name">${esc(s.name)}</h3>
+    <h3 class="card-name"><button type="button" class="name-btn" data-act="detail" data-id="${esc(s.id)}">${esc(s.name)}<span class="name-more" aria-hidden="true">›</span></button></h3>
     ${s.tags.length || s.mrt.length ? `<div class="tags">${s.tags.map((t) => `<span class="tag">${TAG_EMOJI[t] || '#'} ${esc(t)}</span>`).join('')}${s.mrt.map((m) => `<span class="tag mrt">🚇 ${esc(m)}</span>`).join('')}</div>` : ''}
     ${s.note ? `<p class="note">${esc(s.note)}</p>` : ''}
     ${visit?.memo ? `<p class="memo">📝 ${esc(visit.memo)}</p>` : ''}
@@ -341,6 +343,7 @@ const ctx = {
   renderCard,
   toast,
   byId: (id) => state.byId.get(id),
+  showView: (v) => showView(v),
   shared: () => state.shared,
   exitShared() {
     state.shared = null;
@@ -469,6 +472,7 @@ document.addEventListener('click', (e) => {
   else if (act === 'boost') onBoost(shop, b);
   else if (act === 'sticker') exportSticker(shop, computeBadges(state.shops, store)).catch(() => toast('產生貼紙失敗'));
   else if (act === 'report') openReport(shop);
+  else if (act === 'detail') openShopDetail(shop, ctx);
   else if (act === 'tags') {
     openTagPanel(shop, (tags) => {
       shop.tags = tags;
@@ -507,6 +511,7 @@ async function init() {
   store.onChange(() => {
     renderProgress();
     if (state.view !== 'submit') renderView();
+    refreshShopDetail((id) => state.byId.get(id), ctx);
   });
 
   // 從 Google 登入回來時，先讓 Supabase 處理網址上的登入代碼
@@ -518,6 +523,12 @@ async function init() {
   document.querySelectorAll('[data-nav]').forEach((b) => b.classList.toggle('on', b.dataset.nav === state.view));
   writeURL();
   await loadData();
+
+  // 頁首登入／帳號入口與雲端同步（登入狀態改變時，投稿頁也要跟著更新）
+  initAccount(ctx, () => {
+    renderProgress();
+    if (state.view === 'submit') renderSubmit($('#view-submit'), ctx);
+  });
 
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     navigator.serviceWorker.register('sw.js').catch(() => {});

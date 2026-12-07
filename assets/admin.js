@@ -1,7 +1,7 @@
 // 洋流航圖 · 管理員後台
 // 安全性不靠「藏網址」：所有讀寫都由資料庫檢查你的帳號是否在 admins 名單裡。
 
-import { CATEGORIES, CAT, catInfo, toCategoryValue, PRESET_TAG_SET, MAX_CATS, validCustom, mapKey, esc, nameKey, normCity, mapsUrl, toast, downloadBlob, isGoogleMapsUrl, sourceLevel, virusTotalUrl } from './util.js';
+import { CATEGORIES, CAT, catInfo, toCategoryValue, PRESET_TAG_SET, MAX_CATS, validCustom, mapKey, linkKey, platformOf, PLATFORM_LABEL, esc, nameKey, normCity, mapsUrl, toast, downloadBlob, isGoogleMapsUrl, sourceLevel, virusTotalUrl } from './util.js';
 import { sbEnabled, getClient, errText } from './sb.js';
 
 const main = document.getElementById('adminMain');
@@ -119,11 +119,12 @@ values ('${esc(user.id)}', '${esc(user.email || '')}');</pre>
 // ---------- 版面 ----------
 
 async function render() {
-  const [{ count: pendingN }, { count: reportN }, { count: feedbackN }, { count: tagN }] = await Promise.all([
+  const [{ count: pendingN }, { count: reportN }, { count: feedbackN }, { count: tagN }, { count: linkN }] = await Promise.all([
     client.from('submissions').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
     client.from('reports').select('id', { count: 'exact', head: true }).eq('status', 'open'),
     client.from('feedback').select('id', { count: 'exact', head: true }).eq('status', 'new'),
     client.from('tag_suggestions').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
+    client.from('shop_links').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
   ]);
   const reviewN = shops.filter((s) => s.review_note).length;
   const tabs = [
@@ -131,6 +132,7 @@ async function render() {
     ['reports', `🚩 回報 (${reportN ?? 0})`],
     ['shops', `🏪 店家管理${reviewN ? ` (${reviewN} 待確認)` : ''}`],
     ['tags', `🏷️ 標籤協作 (${tagN ?? 0})`],
+    ['links', `📰 貼文與新聞 (${linkN ?? 0})`],
     ['feedback', `📮 意見箱 (${feedbackN ?? 0})`],
     ['import', '📦 批次匯入／快照'],
   ];
@@ -144,6 +146,7 @@ async function render() {
   else if (tab === 'shops') renderShops(body);
   else if (tab === 'feedback') await renderFeedback(body);
   else if (tab === 'tags') await renderTagCollab(body);
+  else if (tab === 'links') await renderLinks(body);
   else renderImport(body);
 }
 
@@ -200,6 +203,12 @@ function groupSubmissions(list, split) {
 
 const uniq = (arr) => [...new Set(arr.filter(Boolean))];
 
+// 佐證連結公開時的預設標題，例如「IG：海風咖啡」
+function defaultLinkTitle(s) {
+  const t = `${PLATFORM_LABEL[platformOf(s.source_url)] || '連結'}：${s.name.trim()}`;
+  return Array.from(t).slice(0, 40).join('');
+}
+
 // 類型：勾選＋額外輸入 → 驗證 1～3 個
 function finalCats(values) {
   const cats = uniq(values.map(toCategoryValue)).filter((c) => c !== 'other');
@@ -216,6 +225,7 @@ async function renderPending(body) {
 
   const split = loadSplit();
   const groups = groupSubmissions(data, split);
+  const byIdSub = new Map(data.map((x) => [x.id, x]));
   const byShopId = new Map(shops.map((s) => [s.id, s]));
   const multi = groups.filter((g) => g.length > 1).length;
 
@@ -272,6 +282,10 @@ async function renderPending(body) {
               <dt>地圖</dt><dd>${mapLinkHtml(s.map_url)}</dd>
               <dt>佐證</dt><dd>${sourceLinkHtml(s.source_url)}</dd>
             </dl>
+            ${s.source_url && sourceLevel(s.source_url) === 'trusted' ? `<div class="publish-link">
+              <label class="check"><input type="checkbox" name="pub" value="${s.id}"> 核准時一併將此佐證連結公開顯示於「相關貼文與報導」</label>
+              <input name="pubTitle-${s.id}" maxlength="40" value="${esc(defaultLinkTitle(s))}" aria-label="公開時的標題（4～40 字）" placeholder="公開時的標題（4～40 字）">
+            </div>` : ''}
             ${n > 1 ? `<div class="btn-row tight"><button type="button" class="btn small danger" data-a="ban-one">⛔ 只退回這則並封鎖此人</button></div>` : ''}
           </div>`).join('')}
         </div>
@@ -326,10 +340,20 @@ async function renderPending(body) {
           if (a === 'approve') {
             const cats = finalCats([...item.querySelectorAll('input[name="cat"]:checked')].map((i) => i.value).concat(splitList(val('cat_extra'))));
             const tags = uniq([...item.querySelectorAll('input[name="tag"]:checked')].map((i) => i.value).concat(splitList(val('tag_extra'))));
-            const { data: newId, error } = await client.rpc('approve_submission_group', {
+            // 勾選要公開的佐證連結（只接受白名單網域、標題 4～40 字）
+            const links = [...item.querySelectorAll('input[name="pub"]:checked')].map((cb) => {
+              const sub = byIdSub.get(Number(cb.value));
+              const title = item.querySelector(`[name="pubTitle-${cb.value}"]`).value.trim();
+              const n = Array.from(title).length;
+              if (n < 4 || n > 40) throw new Error(`公開連結的標題需要 4～40 字（#${cb.value}）`);
+              return { url: sub.source_url, url_key: linkKey(sub.source_url), title, platform: platformOf(sub.source_url) };
+            });
+            const args = {
               p_ids: ids, p_name: val('name'), p_district: val('district'), p_categories: cats,
               p_tags: tags, p_note: val('note'), p_map_url: val('map_url'),
-            });
+            };
+            if (links.length) args.p_links = uniq(links.map((l) => l.url_key)).map((k) => links.find((l) => l.url_key === k));
+            const { data: newId, error } = await client.rpc('approve_submission_group', args);
             if (error) throw error;
             toast(ids.length > 1 ? `已合併上架：${newId}（${ids.length} 筆投稿都標記為通過）` : `已上架：${newId}`, 3400);
             await loadShops();
@@ -549,6 +573,85 @@ async function renderTagCollab(body) {
         if (error) throw error;
         toast('已撤銷');
         await loadShops();
+        render();
+      } catch (err) {
+        toast(errText(err), 3200);
+        btn.disabled = false;
+      }
+    };
+  });
+}
+
+// ---------- 貼文與新聞 ----------
+
+async function renderLinks(body) {
+  const [{ data: pending, error: e1 }, { data: live, error: e2 }] = await Promise.all([
+    client.from('shop_links').select('*').eq('status', 'pending').order('created_at').limit(100),
+    client.from('shop_links').select('*').eq('status', 'approved').order('approved_at', { ascending: false }).limit(50),
+  ]);
+  if (e1 || e2) { body.innerHTML = panel(`<p>${esc(errText(e1 || e2))}</p>`); return; }
+  const byId = new Map(shops.map((s) => [s.id, s]));
+  const shopLine = (id) => { const s = byId.get(id); return s ? `${esc(s.name)}<span class="mono muted small">・${esc(s.city)}${esc(s.district)}</span>` : esc(id); };
+  const plat = (p) => `<span class="plat plat-${esc(p)}">${esc(PLATFORM_LABEL[p] || p)}</span>`;
+
+  body.innerHTML = panel(`
+    <h2 class="h2">待審核的相關貼文與報導</h2>
+    <p class="hint">都已通過白名單網域檢查；仍建議先用 VirusTotal 確認，再決定是否公開。標題可以先修改再核准（4～40 字）。</p>
+    ${(pending || []).map((l) => `<div class="admin-item" data-lid="${l.id}">
+      <div class="row between"><b>${shopLine(l.shop_id)}</b><span class="mono small muted">${fmtDate(l.created_at)}</span></div>
+      <div class="row">${plat(l.platform)}<input name="title" value="${esc(l.title)}" maxlength="40" aria-label="標題" style="flex:1 1 180px"></div>
+      <div>${sourceLinkHtml(l.url)}</div>
+      <div class="btn-row tight">
+        <a class="btn small" href="${esc(virusTotalUrl(l.url))}" target="_blank" rel="noopener noreferrer">🛡️ 用 VirusTotal 檢查</a>
+        <button class="btn small primary" data-a="approve">✅ 核准公開</button>
+        <button class="btn small" data-a="reject">↩️ 退回</button>
+      </div>
+    </div>`).join('') || '<p class="empty">目前沒有待審核的連結 🎉</p>'}
+  `) + panel(`
+    <h2 class="h2">已上架連結</h2>
+    <p class="hint">最新 50 則。連結失效或不適合時可以直接刪除。</p>
+    ${(live || []).map((l) => `<div class="admin-item compact" data-live="${l.id}">
+      <div class="row between"><span>${plat(l.platform)} ${esc(l.title)}</span><span class="mono small muted">${fmtDate(l.approved_at || l.created_at)}${l.source === 'submission' ? '・投稿佐證' : ''}</span></div>
+      <p class="small">→ ${shopLine(l.shop_id)}</p>
+      <div class="small">${sourceLinkHtml(l.url)}</div>
+      <div class="btn-row tight"><button class="btn small danger" data-a="delete">🗑️ 刪除</button></div>
+    </div>`).join('') || '<p class="empty">還沒有已上架的連結</p>'}
+  `);
+
+  body.querySelectorAll('[data-lid]').forEach((item) => {
+    const id = Number(item.dataset.lid);
+    item.querySelectorAll('[data-a]').forEach((btn) => {
+      btn.onclick = async () => {
+        btn.disabled = true;
+        try {
+          if (btn.dataset.a === 'approve') {
+            const title = item.querySelector('[name="title"]').value.trim();
+            const n = Array.from(title).length;
+            if (n < 4 || n > 40) throw new Error('標題需要 4～40 字');
+            const { error } = await client.rpc('approve_shop_link', { p_id: id, p_title: title });
+            if (error) throw error;
+            toast('已核准公開');
+          } else {
+            const { error } = await client.rpc('reject_shop_link', { p_id: id });
+            if (error) throw error;
+            toast('已退回');
+          }
+          render();
+        } catch (err) {
+          toast(/[\u4e00-\u9fff]/.test(err.message || '') ? err.message : errText(err), 3200);
+          btn.disabled = false;
+        }
+      };
+    });
+  });
+  body.querySelectorAll('[data-live] [data-a="delete"]').forEach((btn) => {
+    btn.onclick = async () => {
+      if (!confirm('確定要刪除這則連結嗎？刪除後無法復原。')) return;
+      btn.disabled = true;
+      try {
+        const { error } = await client.from('shop_links').delete().eq('id', Number(btn.closest('[data-live]').dataset.live));
+        if (error) throw error;
+        toast('已刪除');
         render();
       } catch (err) {
         toast(errText(err), 3200);

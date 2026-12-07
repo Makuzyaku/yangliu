@@ -160,6 +160,55 @@ export function mapKey(u) {
   return `${host}${path}${params.length ? `?${params.join('&')}` : ''}`;
 }
 
+// 相關貼文／新聞連結：比對鍵（去除追蹤參數、統一網域）與平台判定
+const LINK_TRACKING = /^(utm_[a-z_]+|fbclid|gclid|igsh|igshid|si|ref|ref_src|ref_url|mibextid|rdid|share_url|feature|from|_rdr|__tn__|__cft__.*|g_st|t|s)$/i;
+const HOST_ALIAS = { 'fb.com': 'facebook.com', 'threads.com': 'threads.net' };
+
+function linkHost(x) {
+  const h = x.hostname.toLowerCase().replace(/\.$/, '').replace(/^(www|m|mobile|mbasic|web)\./, '');
+  return HOST_ALIAS[h] || h;
+}
+
+export function linkKey(u) {
+  let x;
+  try {
+    x = new URL(String(u || '').trim());
+  } catch {
+    return '';
+  }
+  if (x.protocol !== 'https:') return '';
+  const host = linkHost(x);
+  const path = x.pathname.replace(/\/+$/, '');
+  if (host === 'youtu.be') return `youtube.com/watch?v=${path.slice(1).split('/')[0]}`;
+  if (host === 'youtube.com' && path.startsWith('/shorts/')) return `youtube.com/watch?v=${path.split('/')[2] || ''}`;
+  const params = [...x.searchParams.entries()]
+    .filter(([k]) => !LINK_TRACKING.test(k))
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([k, v]) => `${k}=${v}`);
+  return `${host}${path}${params.length ? `?${params.join('&')}` : ''}`;
+}
+
+// 依網域判定平台：ig、threads、fb、youtube、ptt、dcard；其他綠燈網域（新聞媒體）為 news
+export function platformOf(u) {
+  let x;
+  try {
+    x = new URL(String(u || '').trim());
+  } catch {
+    return '';
+  }
+  const h = linkHost(x);
+  const is = (d) => h === d || h.endsWith(`.${d}`);
+  if (is('instagram.com')) return 'ig';
+  if (is('threads.net')) return 'threads';
+  if (is('facebook.com') || is('fb.watch')) return 'fb';
+  if (is('youtube.com') || is('youtu.be')) return 'youtube';
+  if (is('ptt.cc')) return 'ptt';
+  if (is('dcard.tw')) return 'dcard';
+  return 'news';
+}
+
+export const PLATFORM_LABEL = { ig: 'IG', threads: 'Threads', fb: 'FB', youtube: 'YouTube', ptt: 'PTT', dcard: 'Dcard', news: '新聞' };
+
 export const virusTotalUrl = (u) => `https://www.virustotal.com/gui/search/${encodeURIComponent(String(u || '').trim())}`;
 
 // 台灣時間的 YYYY-MM-DD

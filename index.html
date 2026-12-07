@@ -41,6 +41,7 @@
       </div>
       <div class="titlebar-side">
         <span class="coords mono">25.0375°N<br>121.5644°E</span>
+        <button id="acctBtn" class="acct-btn" type="button" hidden>登入</button>
         <button id="themeBtn" class="btn icon" type="button" aria-label="切換淺色／深色模式">🌗</button>
       </div>
     </div>
@@ -99,7 +100,7 @@
   <dialog id="memoDlg" class="sheet">
     <form method="dialog" class="form">
       <h3 id="memoTitle">登陸</h3>
-      <p class="hint">私人備忘錄只存在這台裝置，不會上傳。</p>
+      <p class="hint">私人備忘錄只有你看得到：未登入時只存在這台裝置，登入後會備份到你的私人雲端紀錄。</p>
       <textarea id="memoText" rows="4" maxlength="300" placeholder="點了什麼、好不好吃、下次想試…"></textarea>
       <div class="btn-row">
         <button class="btn primary" value="save" id="memoSave">⚓️ 登陸！</button>
@@ -116,6 +117,10 @@
   <dialog id="tagDlg" class="sheet"></dialog>
 
   <dialog id="shareDlg" class="sheet"></dialog>
+
+  <dialog id="acctDlg" class="sheet small"></dialog>
+
+  <dialog id="detailDlg" class="sheet"></dialog>
 
   <dialog id="tsDlg" class="sheet small">
     <h3>真人驗證中…</h3>

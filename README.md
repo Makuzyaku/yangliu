@@ -13,6 +13,26 @@
 
 ---
 
+## 升級到第四批功能（005）：頁首登入與雲端同步、店家相關貼文與新聞
+
+已經部署過 004 的專案，照下面 3 步升級：
+
+1. **資料庫**：SQL Editor 貼上 `supabase/migrations/005_upgrade.sql` 全文執行（可以重複執行）。會新增 `user_data`（個人雲端紀錄）與 `shop_links`（相關貼文與新聞）兩張表；跑完之後重跑 004 也不會出錯。
+2. **新增 shop-links 函式**：Edge Functions → Deploy a new function → 名稱填 **`shop-links`**，貼上 `supabase/functions/shop-links/index.ts`，Deploy 後把 **Verify JWT 關閉**。會沿用現有的 `TURNSTILE_SECRET`、`ALLOWED_ORIGINS`、`FEEDBACK_SALT`。其他函式不需要更新。
+3. **前端**：上傳升級包裡的檔案覆蓋舊檔（升級包不含 `assets/config.js`）。快取版本已升到 `yangliu-v5`。
+
+升級後的變化：
+- **頁首常駐「登入」**：在任何頁面都能登入，登入後會回到原本的頁面。本機已有收藏或登陸紀錄時，按鈕旁會出現小提示點。
+- **登入後的帳號選單**：顯示頭像與同步狀態，可以立即同步、查看「我的投稿紀錄」、登出，或「登出並清除這台裝置的紀錄」（適合共用電腦）。
+- **本機與雲端的聯集合併**：某個帳號第一次在這台裝置登入時，雲端與本機的收藏、登陸紀錄會取聯集，不會互相覆蓋；兩邊都有的登陸紀錄保留較早的時間，備忘錄以有內容的為準。如果本機紀錄屬於另一個帳號，會先詢問是否要合併。
+- **登入後即時同步**：收藏、登陸、取消都會立刻反映在畫面上，背景再寫回雲端。取消的項目會如實同步，不會被合併回來。兩台裝置同時修改時，雲端用版本號判斷，會自動合併兩邊的變更。
+- **店家詳情**：點卡片上的店名，可以開啟詳情，最下方是「相關貼文與報導」（平台小標籤＋標題，另開新分頁，不嵌入任何外掛框；超過 5 則會先收合）。
+- **補充相關貼文／新聞**：只接受白名單網站，需通過 Turnstile 與不雅字詞過濾，同一間店不能重複送同一則連結（會先去除追蹤參數），同一來源每天最多 5 筆，送出後一律待審。
+- **審核投稿時一併公開佐證連結**：佐證連結在白名單內時，可以勾選「核准時一併公開」並填寫標題。
+- **後台「📰 貼文與新聞」分頁**：審核群眾送來的連結（可修改標題、附 VirusTotal 檢查），並管理已上架的連結。
+
+---
+
 ## 升級到第三批功能（004）：投稿防重、合併審核、圖卡主題、勳章、盲盒、口袋名單分享
 
 已經部署過 003 的專案，照下面 3 步升級：
@@ -88,6 +108,9 @@
 │  ├─ badges.js        探索成就勳章
 │  ├─ pocket.js        口袋名單分享連結與好友清單檢視
 │  ├─ store.js         個人紀錄（localStorage）
+│  ├─ sync.js          本機與雲端同步（聯集合併、即時同步、版本衝突處理）
+│  ├─ account.js       頁首登入與帳號選單
+│  ├─ shopinfo.js      店家詳情、相關貼文與報導
 │  ├─ sb.js            Supabase 連線、Turnstile、匿名身分
 │  ├─ map.js           雙層方塊地圖（全台縣市 → 行政區）
 │  ├─ random.js        隨機靠岸、半日散步、相鄰區補位
@@ -103,12 +126,14 @@
 │  ├─ migrations/
 │  │  ├─ 002_upgrade.sql   第一批升級
 │  │  ├─ 003_upgrade.sql   第二批升級
-│  │  └─ 004_upgrade.sql   第三批升級
+│  │  ├─ 004_upgrade.sql   第三批升級
+│  │  └─ 005_upgrade.sql   第四批升級
 │  └─ functions/
 │     ├─ submit/index.ts     投稿驗證（含 368 區與連結白名單）
 │     ├─ report/index.ts     回報驗證
 │     ├─ feedback/index.ts   意見箱驗證
-│     └─ shop-tags/index.ts  群眾補標籤、建議標籤
+│     ├─ shop-tags/index.ts  群眾補標籤、建議標籤
+│     └─ shop-links/index.ts 群眾補充相關貼文與新聞
 └─ .github/workflows/keepalive.yml   每日喚醒＋更新快照
 ```
 
@@ -169,8 +194,8 @@
 
 1. Supabase 左側選 **Edge Functions → Deploy a new function → Via Editor**。
 2. 函式名稱填 **`submit`**（名稱必須完全一樣），把編輯器內容全部刪掉，貼上 `supabase/functions/submit/index.ts`，按 **Deploy**。
-3. 用同樣方式建立 **`report`**、**`feedback`**、**`shop-tags`**，分別貼上對應資料夾裡的 `index.ts`。
-4. 四支函式都要進入 **Details／Settings**，把 **Enforce JWT Verification（Verify JWT）關閉**並儲存。
+3. 用同樣方式建立 **`report`**、**`feedback`**、**`shop-tags`**、**`shop-links`**，分別貼上對應資料夾裡的 `index.ts`。
+4. 五支函式都要進入 **Details／Settings**，把 **Enforce JWT Verification（Verify JWT）關閉**並儲存。
    - 這不會降低安全性：函式內部會自己驗證登入身分。關閉它，是為了避免新版金鑰格式被閘道擋下。
 5. 到 **Edge Functions → Secrets**（或 **Project Settings → Edge Functions**），新增：
    - `TURNSTILE_SECRET` ＝ 第 5 步的 Secret Key（**必填**）
@@ -265,6 +290,8 @@
 
 **標籤協作**：「標籤協作」分頁上方是訪客建議的自訂標籤，可以先改字再核准（會自動寫入該店家）或退回。下方是最近的群眾免審補標籤紀錄，發現亂標，按「一鍵撤銷」就會從店家移除。來源只顯示雜湊值的前幾碼，不會顯示 IP。
 
+**貼文與新聞**：「📰 貼文與新聞」分頁上方是待審連結，網域都已通過白名單，仍建議先按「用 VirusTotal 檢查」再核准。下方是已上架的連結，失效時可以直接刪除。
+
 **合併審核**：「待審投稿」會自動把同一間店的投稿歸成一組。判斷依據是「同縣市＋同行政區＋店名相同」或「Google Maps 連結相同」。如果投稿人勾選了「這不是同一間店」，卡片上會顯示 🏪 提示，請特別留意是不是分店。分組結果只存在這次瀏覽，按「重設分組」可以還原。
 
 **多類型**：審核投稿與店家管理的「類型」欄位用逗號分隔，例如 `咖啡廳, 獨立書店, 黑膠唱片行`。預設類型寫中文名稱就好，其他文字會成為自訂類型，最多 3 個。
@@ -284,7 +311,8 @@
 - **佐證連結綠燈網域**：要同時修改 `assets/util.js` 和 `supabase/functions/submit/index.ts` 裡的 `TRUSTED_SOURCE_DOMAINS`。
 - **圖卡口號**：口號庫在 `assets/canvas.js` 的 `SLOGANS`，每句請維持 15 字內。
 - **成就勳章**：在 `assets/badges.js` 的 `BADGES`，每枚指定一個指標和門檻即可。
-- **不雅字詞清單**：`BLOCK_WORDS`（直接攔截）與 `FLAG_WORDS`（歸為垃圾），在 feedback、submit、shop-tags 三支函式裡各有一份相同的清單，修改時三個都要改。
+- **不雅字詞清單**：`BLOCK_WORDS`（直接攔截）與 `FLAG_WORDS`（歸為垃圾），在 feedback、submit、shop-tags、shop-links 四支函式裡各有一份相同的清單，修改時都要改。
+- **佐證／相關連結白名單**：`TRUSTED_SOURCE_DOMAINS` 在 `assets/util.js`、`submit` 與 `shop-links` 函式各有一份，要一起修改。
 - **新增特色標籤**：在 `assets/util.js` 的 `TAGS` 與 `supabase/functions/submit/index.ts` 的 `TAGS` 都加上，並重新部署 submit 函式。
 - **捷運線篩選**：在管理頁「店家管理」的捷運線欄位填入（例如「淡水信義線」）。只要有任何一間店填了資料，前台就會自動出現捷運篩選。
 - **網址參數**：`?city=台北市&d=大安區&cat=cafe&tag=有貓&q=咖啡&fav=1&sort=boost&view=random`，可以直接分享。
@@ -309,5 +337,6 @@ python3 -m http.server 8000
 - **真人驗證一直失敗**：檢查 Turnstile 的 Hostnames 有沒有包含目前的網址。
 - **Google 登入後回到首頁、沒有登入成功**：檢查 Supabase 的 Redirect URLs 有沒有 `https://你的網域/**`。
 - **投稿顯示「伺服器設定未完成」**：Edge Function 的 Secret 少了 `TURNSTILE_SECRET`。
-- **意見箱顯示「剛剛已經收到你的來信」**：同一個網路或裝置 10 分鐘內只能寄 1 則，這是正常的防洗版機制。
+- **登入後收藏沒有同步**：確認已執行 `005_upgrade.sql`，並在帳號選單按「立即同步」。同步狀態顯示「同步暫時失敗」時，通常是網路不穩，稍後會自動重試。
+- **意見箱顯示「剛剛已經收到你的意見」**：同一個網路或裝置 10 分鐘內只能寄 1 則，這是正常的防洗版機制。
 - **改了程式但手機上看起來沒變**：Service Worker 採「網路優先」，重新整理一次就會更新。若還是沒變，清除網站資料後再試。

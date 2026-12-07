@@ -257,7 +257,7 @@ export function renderWall(el, ctx) {
       <button class="btn" id="importBtn">⬆️ 匯入紀錄</button>
       <input type="file" id="importFile" accept="application/json,.json" hidden>
     </div>
-    <p class="hint">紀錄只存在這台裝置。換手機前記得先匯出備份。</p>
+    <p class="hint">未登入時，紀錄只存在這台裝置；從頁首右上角登入後，會自動備份到雲端並跨裝置同步。</p>
   </section>
   <section class="panel">
     <h2 class="h2">探索成就勳章</h2>

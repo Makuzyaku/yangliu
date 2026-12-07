@@ -99,11 +99,11 @@ export async function renderSubmit(el, ctx, force = false) {
     el.innerHTML = `<section class="panel"><h2 class="h2">回報新航點</h2>
       <p>知道一間很讚的友善店家？告訴我們！</p>${rules}
       <button class="btn primary huge" id="loginBtn">用 Google 登入後投稿</button>
-      <p class="hint">我們只會用你的帳號來防止灌水，不會公開你的姓名或 Email。</p></section>`;
+      <p class="hint">也可以從頁首右上角的「登入」隨時登入。登入後，本機的收藏與登陸紀錄也會一併備份到雲端。我們不會公開你的姓名或 Email。</p></section>`;
     el.querySelector('#loginBtn').onclick = async () => {
       try {
         const c = await getClient();
-        const redirectTo = `${location.origin}${location.pathname}?view=submit`;
+        const redirectTo = `${location.origin}${location.pathname}?view=submit`; // 登入後回到投稿頁
         const { error } = await c.auth.signInWithOAuth({ provider: 'google', options: { redirectTo } });
         if (error) throw error;
       } catch (e) {

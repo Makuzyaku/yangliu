@@ -541,3 +541,57 @@ dialog.sheet.wide { width: min(920px, calc(100vw - 20px)); }
 /* ---------- 好友分享的口袋名單 ---------- */
 .shared-head { border-width: 3px; border-color: var(--accent); }
 .share-preview { margin: 0; padding-left: 18px; font-size: .9rem; }
+
+/* ---------- 第四批：頁首帳號入口 ---------- */
+.acct-btn {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  min-height: 36px; min-width: 44px; padding: 4px 12px;
+  font: inherit; font-size: .84rem; font-weight: 700; color: var(--ink); background: var(--card);
+  border: 2px solid var(--line); border-radius: 999px; box-shadow: 2px 2px 0 var(--shadow); cursor: pointer;
+}
+.acct-btn.signed { padding: 2px; min-width: 40px; border-radius: 50%; }
+.acct-dot { position: absolute; top: -3px; right: -3px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); border: 2px solid var(--card); }
+.avatar-wrap { position: relative; display: inline-block; border-radius: 50%; overflow: hidden; flex-shrink: 0; }
+.avatar { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.avatar.initial { display: grid; place-items: center; background: var(--wave); color: #0D1F3C; font-weight: 900; font-size: .9rem; }
+.sync-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; background: var(--muted); border: 1.5px solid var(--card); }
+.acct-btn .sync-dot { position: absolute; right: -2px; bottom: -2px; }
+.sync-synced .sync-dot { background: var(--ok); }
+.sync-syncing .sync-dot { background: var(--gold); animation: pulse 1s ease-in-out infinite; }
+.sync-offline .sync-dot, .sync-error .sync-dot { background: var(--danger); }
+@keyframes pulse { 50% { opacity: .3; } }
+@media (prefers-reduced-motion: reduce) { .sync-syncing .sync-dot { animation: none; } }
+.acct-head { display: flex; gap: 12px; align-items: center; }
+.sync-line { margin: 0; font-weight: 700; display: block; }
+.menu-list { display: grid; gap: 8px; }
+.menu-list .btn { justify-content: flex-start; }
+@media (max-width: 440px) { .titlebar .coords { display: none; } }
+
+/* ---------- 店家詳情與相關連結 ---------- */
+.name-btn {
+  font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; text-align: left; cursor: pointer;
+  text-decoration: underline; text-decoration-thickness: 2px; text-decoration-color: transparent; text-underline-offset: 4px;
+}
+.name-btn:hover, .name-btn:focus-visible { text-decoration-color: var(--accent); }
+.name-more { margin-left: 4px; color: var(--muted); font-weight: 700; }
+.detail { display: grid; gap: 10px; }
+.detail-name { font-size: 1.6rem; font-weight: 900; word-break: break-word; }
+.detail-links { border-top: 2px dashed color-mix(in srgb, var(--line) 40%, transparent); padding-top: 12px; display: grid; gap: 8px; justify-items: start; }
+.detail-links h3 { font-size: 1rem; }
+.link-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; justify-self: stretch; }
+.link-list li { display: flex; gap: 8px; align-items: baseline; }
+.link-list a { font-weight: 700; text-underline-offset: 3px; word-break: break-word; }
+.plat {
+  flex-shrink: 0; font-family: "JetBrains Mono", monospace; font-size: .7rem; font-weight: 700;
+  padding: 1px 6px; border: 1.5px solid var(--line); border-radius: 4px; background: var(--paper);
+}
+.plat-ig { background: #F6D5E8; color: #6B1D4A; }
+.plat-threads { background: #E5E5E5; color: #141414; }
+.plat-fb { background: #D7E4FA; color: #173B7A; }
+.plat-youtube { background: #FAD7D3; color: #7A1A12; }
+.plat-ptt { background: #DCEFD9; color: #1F5A23; }
+.plat-dcard { background: #D6EEF7; color: #0D4A63; }
+.plat-news { background: #FFF0C9; color: #6A4A00; }
+.link-form { justify-self: stretch; }
+.publish-link { display: grid; gap: 6px; padding: 8px; border: 2px dashed var(--wave); border-radius: 8px; }
+.publish-link .check { margin: 0; }
