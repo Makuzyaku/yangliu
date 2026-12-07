@@ -1,2156 +1,4340 @@
 {
-  "version": 3,
-  "updatedAt": "2026-12-07",
-  "regions": {
-    "台北市": [
-      "北投區",
-      "士林區",
-      "內湖區",
-      "南港區",
-      "松山區",
-      "信義區",
-      "中山區",
-      "大同區",
-      "中正區",
-      "萬華區",
-      "大安區",
-      "文山區"
-    ]
-  },
-  "categories": [
-    {
-      "id": "meal",
-      "label": "正餐"
-    },
-    {
-      "id": "snack",
-      "label": "小吃"
-    },
-    {
-      "id": "cafe",
-      "label": "咖啡廳"
-    },
-    {
-      "id": "dessert",
-      "label": "甜點飲品"
-    },
-    {
-      "id": "bakery",
-      "label": "烘焙麵包"
-    },
-    {
-      "id": "bistro",
-      "label": "餐酒館"
-    },
-    {
-      "id": "latenight",
-      "label": "深夜食堂"
-    },
-    {
-      "id": "bookstore",
-      "label": "獨立書店"
-    },
-    {
-      "id": "culture",
-      "label": "文創小店"
-    },
-    {
-      "id": "lifestyle",
-      "label": "選物店"
-    },
-    {
-      "id": "oldhouse",
-      "label": "老屋空間"
-    },
-    {
-      "id": "arts",
-      "label": "藝文展演"
-    },
-    {
-      "id": "beauty",
-      "label": "美髮養生"
-    }
-  ],
-  "shops": [
-    {
-      "id": "ntpc-0130",
-      "city": "新北市",
-      "district": "淡水區",
-      "name": "Starto スタート",
-      "category": "cafe",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "https://maps.app.goo.gl/SUf1mfN2PbWYL5L26",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "cafe"
-      ]
-    },
-    {
-      "id": "tpe-0001",
-      "city": "台北市",
-      "district": "北投區",
-      "name": "Mo's Kitchen",
-      "category": "meal",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "meal"
-      ]
-    },
-    {
-      "id": "tpe-0002",
-      "city": "台北市",
-      "district": "北投區",
-      "name": "二花早餐店",
-      "category": "meal",
-      "tags": [
-        "早餐"
-      ],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "meal"
-      ]
-    },
-    {
-      "id": "tpe-0003",
-      "city": "台北市",
-      "district": "北投區",
-      "name": "北投甜甜圈",
-      "category": "dessert",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "dessert"
-      ]
-    },
-    {
-      "id": "tpe-0004",
-      "city": "台北市",
-      "district": "北投區",
-      "name": "轉角小市場",
-      "category": "lifestyle",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "lifestyle"
-      ]
-    },
-    {
-      "id": "tpe-0005",
-      "city": "台北市",
-      "district": "北投區",
-      "name": "張媽媽素食",
-      "category": "meal",
-      "tags": [
-        "素食友善"
-      ],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "meal"
-      ]
-    },
-    {
-      "id": "tpe-0006",
-      "city": "台北市",
-      "district": "北投區",
-      "name": "泉源咖啡",
-      "category": "cafe",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "cafe"
-      ]
-    },
-    {
-      "id": "tpe-0007",
-      "city": "台北市",
-      "district": "北投區",
-      "name": "金李朴韓式料理",
-      "category": "meal",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "meal"
-      ]
-    },
-    {
-      "id": "tpe-0008",
-      "city": "台北市",
-      "district": "北投區",
-      "name": "阿村雞商",
-      "category": "snack",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "snack"
-      ]
-    },
-    {
-      "id": "tpe-0009",
-      "city": "台北市",
-      "district": "北投區",
-      "name": "上清料理",
-      "category": "meal",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "meal"
-      ]
-    },
-    {
-      "id": "tpe-0010",
-      "city": "台北市",
-      "district": "北投區",
-      "name": "蒙滷食堂",
-      "category": "meal",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "meal"
-      ]
-    },
-    {
-      "id": "tpe-0011",
-      "city": "台北市",
-      "district": "士林區",
-      "name": "Doors 門片咖啡",
-      "category": "cafe",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "cafe"
-      ]
-    },
-    {
-      "id": "tpe-0012",
-      "city": "台北市",
-      "district": "士林區",
-      "name": "醬子義大利麵",
-      "category": "meal",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "meal"
-      ]
-    },
-    {
-      "id": "tpe-0013",
-      "city": "台北市",
-      "district": "士林區",
-      "name": "Parasite Coffee",
-      "category": "cafe",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "cafe"
-      ]
-    },
-    {
-      "id": "tpe-0014",
-      "city": "台北市",
-      "district": "士林區",
-      "name": "MoreCafe",
-      "category": "cafe",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "cafe"
-      ]
-    },
-    {
-      "id": "tpe-0015",
-      "city": "台北市",
-      "district": "士林區",
-      "name": "Cafe 43",
-      "category": "cafe",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "cafe"
-      ]
-    },
-    {
-      "id": "tpe-0016",
-      "city": "台北市",
-      "district": "士林區",
-      "name": "懷念有機豆花",
-      "category": "dessert",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "dessert"
-      ]
-    },
-    {
-      "id": "tpe-0017",
-      "city": "台北市",
-      "district": "士林區",
-      "name": "老街切仔麵",
-      "category": "snack",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "snack"
-      ]
-    },
-    {
-      "id": "tpe-0018",
-      "city": "台北市",
-      "district": "內湖區",
-      "name": "鴨香飽",
-      "category": "meal",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "meal"
-      ]
-    },
-    {
-      "id": "tpe-0019",
-      "city": "台北市",
-      "district": "內湖區",
-      "name": "青三代雞肉",
-      "category": "meal",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "meal"
-      ]
-    },
-    {
-      "id": "tpe-0020",
-      "city": "台北市",
-      "district": "內湖區",
-      "name": "八九十手作",
-      "category": "dessert",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "dessert"
-      ]
-    },
-    {
-      "id": "tpe-0021",
-      "city": "台北市",
-      "district": "內湖區",
-      "name": "家辣",
-      "category": "meal",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "https://maps.app.goo.gl/HTQHsjNBN9qs8pHo9",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "meal"
-      ]
-    },
-    {
-      "id": "tpe-0022",
-      "city": "台北市",
-      "district": "內湖區",
-      "name": "懶的鳥小姐",
-      "category": "dessert",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "dessert"
-      ]
-    },
-    {
-      "id": "tpe-0023",
-      "city": "台北市",
-      "district": "內湖區",
-      "name": "阿財香菇肉羹",
-      "category": "snack",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "snack"
-      ]
-    },
-    {
-      "id": "tpe-0024",
-      "city": "台北市",
-      "district": "內湖區",
-      "name": "素配灶咖",
-      "category": "meal",
-      "tags": [
-        "素食友善"
-      ],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "meal"
-      ]
-    },
-    {
-      "id": "tpe-0025",
-      "city": "台北市",
-      "district": "內湖區",
-      "name": "阿龐師手撥法養生館",
-      "category": "beauty",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "beauty"
-      ]
-    },
-    {
-      "id": "tpe-0026",
-      "city": "台北市",
-      "district": "內湖區",
-      "name": "布夏拉提咖啡",
-      "category": "cafe",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "cafe"
-      ]
-    },
-    {
-      "id": "tpe-0027",
-      "city": "台北市",
-      "district": "內湖區",
-      "name": "Tierra Casa西餐廳",
-      "category": "meal",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "meal"
-      ]
-    },
-    {
-      "id": "tpe-0028",
-      "city": "台北市",
-      "district": "內湖區",
-      "name": "Shu Cafe",
-      "category": "cafe",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "cafe"
-      ]
-    },
-    {
-      "id": "tpe-0029",
-      "city": "台北市",
-      "district": "內湖區",
-      "name": "兩點車輪餅",
-      "category": "snack",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "snack"
-      ]
-    },
-    {
-      "id": "tpe-0030",
-      "city": "台北市",
-      "district": "內湖區",
-      "name": "Timama Kitchen",
-      "category": "meal",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "meal"
-      ]
-    },
-    {
-      "id": "tpe-0031",
-      "city": "台北市",
-      "district": "內湖區",
-      "name": "自家屋咖啡焙煎所",
-      "category": "cafe",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "cafe"
-      ]
-    },
-    {
-      "id": "tpe-0032",
-      "city": "台北市",
-      "district": "內湖區",
-      "name": "Chill Cafe",
-      "category": "cafe",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "cafe"
-      ]
-    },
-    {
-      "id": "tpe-0033",
-      "city": "台北市",
-      "district": "內湖區",
-      "name": "安德威洋酒",
-      "category": "lifestyle",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "lifestyle"
-      ]
-    },
-    {
-      "id": "tpe-0034",
-      "city": "台北市",
-      "district": "內湖區",
-      "name": "陽光廚房",
-      "category": "meal",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "meal"
-      ]
-    },
-    {
-      "id": "tpe-0035",
-      "city": "台北市",
-      "district": "內湖區",
-      "name": "王記甘草芭樂",
-      "category": "snack",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "snack"
-      ]
-    },
-    {
-      "id": "tpe-0036",
-      "city": "台北市",
-      "district": "南港區",
-      "name": "木西製甜所",
-      "category": "dessert",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "dessert"
-      ]
-    },
-    {
-      "id": "tpe-0037",
-      "city": "台北市",
-      "district": "南港區",
-      "name": "書與咖啡 & 喵甜圈",
-      "category": "cafe",
-      "tags": [
-        "有貓"
-      ],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "cafe"
-      ]
-    },
-    {
-      "id": "tpe-0038",
-      "city": "台北市",
-      "district": "南港區",
-      "name": "陋巷咖啡",
-      "category": "cafe",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "cafe"
-      ]
-    },
-    {
-      "id": "tpe-0039",
-      "city": "台北市",
-      "district": "南港區",
-      "name": "薈福村茶",
-      "category": "dessert",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "dessert"
-      ]
-    },
-    {
-      "id": "tpe-0040",
-      "city": "台北市",
-      "district": "南港區",
-      "name": "RayNina Florist",
-      "category": "lifestyle",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "lifestyle"
-      ]
-    },
-    {
-      "id": "tpe-0041",
-      "city": "台北市",
-      "district": "松山區",
-      "name": "CUP咖啡",
-      "category": "cafe",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "cafe"
-      ]
-    },
-    {
-      "id": "tpe-0042",
-      "city": "台北市",
-      "district": "松山區",
-      "name": "賽沃克咖啡",
-      "category": "cafe",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "cafe"
-      ]
-    },
-    {
-      "id": "tpe-0043",
-      "city": "台北市",
-      "district": "松山區",
-      "name": "茶焰手搖飲",
-      "category": "dessert",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "dessert"
-      ]
-    },
-    {
-      "id": "tpe-0044",
-      "city": "台北市",
-      "district": "松山區",
-      "name": "巧巧帶著走",
-      "category": "snack",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "snack"
-      ]
-    },
-    {
-      "id": "tpe-0045",
-      "city": "台北市",
-      "district": "松山區",
-      "name": "美好文具店",
-      "category": "culture",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "culture"
-      ]
-    },
-    {
-      "id": "tpe-0046",
-      "city": "台北市",
-      "district": "松山區",
-      "name": "阿草赤肉羹",
-      "category": "snack",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "snack"
-      ]
-    },
-    {
-      "id": "tpe-0047",
-      "city": "台北市",
-      "district": "松山區",
-      "name": "洪金寶臭豆腐",
-      "category": "snack",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "snack"
-      ]
-    },
-    {
-      "id": "tpe-0048",
-      "city": "台北市",
-      "district": "松山區",
-      "name": "阿成鵝肉",
-      "category": "meal",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "meal"
-      ]
-    },
-    {
-      "id": "tpe-0049",
-      "city": "台北市",
-      "district": "信義區",
-      "name": "Peg配個咖啡",
-      "category": "cafe",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "cafe"
-      ]
-    },
-    {
-      "id": "tpe-0050",
-      "city": "台北市",
-      "district": "信義區",
-      "name": "徐家傳統豆花",
-      "category": "dessert",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "dessert"
-      ]
-    },
-    {
-      "id": "tpe-0051",
-      "city": "台北市",
-      "district": "信義區",
-      "name": "本然生活",
-      "category": "lifestyle",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "lifestyle"
-      ]
-    },
-    {
-      "id": "tpe-0052",
-      "city": "台北市",
-      "district": "信義區",
-      "name": "駱師傅手工冰淇淋",
-      "category": "dessert",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "dessert"
-      ]
-    },
-    {
-      "id": "tpe-0053",
-      "city": "台北市",
-      "district": "信義區",
-      "name": "OH Snow網美旗艦店",
-      "category": "dessert",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "dessert"
-      ]
-    },
-    {
-      "id": "tpe-0054",
-      "city": "台北市",
-      "district": "信義區",
-      "name": "Wooloomooloo",
-      "category": "cafe",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "cafe"
-      ]
-    },
-    {
-      "id": "tpe-0055",
-      "city": "台北市",
-      "district": "信義區",
-      "name": "嬉皮麵包",
-      "category": "dessert",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "dessert"
-      ]
-    },
-    {
-      "id": "tpe-0056",
-      "city": "台北市",
-      "district": "中山區",
-      "name": "又一村水餃",
-      "category": "meal",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "meal"
-      ]
-    },
-    {
-      "id": "tpe-0057",
-      "city": "台北市",
-      "district": "中山區",
-      "name": "好人好事",
-      "category": "cafe",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "cafe"
-      ]
-    },
-    {
-      "id": "tpe-0058",
-      "city": "台北市",
-      "district": "中山區",
-      "name": "好土Home To",
-      "category": "cafe",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "cafe"
-      ]
-    },
-    {
-      "id": "tpe-0059",
-      "city": "台北市",
-      "district": "中山區",
-      "name": "麗芳老樓",
-      "category": "meal",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "meal"
-      ]
-    },
-    {
-      "id": "tpe-0060",
-      "city": "台北市",
-      "district": "中山區",
-      "name": "ハハ珈琲店",
-      "category": "cafe",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "cafe"
-      ]
-    },
-    {
-      "id": "tpe-0061",
-      "city": "台北市",
-      "district": "中山區",
-      "name": "德惠珍味雞",
-      "category": "snack",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "snack"
-      ]
-    },
-    {
-      "id": "tpe-0062",
-      "city": "台北市",
-      "district": "中山區",
-      "name": "Good Chill Hair",
-      "category": "beauty",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "beauty"
-      ]
-    },
-    {
-      "id": "tpe-0063",
-      "city": "台北市",
-      "district": "中山區",
-      "name": "旅徒咖啡",
-      "category": "cafe",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "cafe"
-      ]
-    },
-    {
-      "id": "tpe-0064",
-      "city": "台北市",
-      "district": "中山區",
-      "name": "二會咖啡",
-      "category": "cafe",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "cafe"
-      ]
-    },
-    {
-      "id": "tpe-0065",
-      "city": "台北市",
-      "district": "中山區",
-      "name": "佳佳牛排",
-      "category": "meal",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "meal"
-      ]
-    },
-    {
-      "id": "tpe-0066",
-      "city": "台北市",
-      "district": "中山區",
-      "name": "吉時美髮",
-      "category": "beauty",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "beauty"
-      ]
-    },
-    {
-      "id": "tpe-0067",
-      "city": "台北市",
-      "district": "大同區",
-      "name": "慢工快活咖啡",
-      "category": "cafe",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "cafe"
-      ]
-    },
-    {
-      "id": "tpe-0068",
-      "city": "台北市",
-      "district": "大同區",
-      "name": "瞳咖啡",
-      "category": "cafe",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "cafe"
-      ]
-    },
-    {
-      "id": "tpe-0069",
-      "city": "台北市",
-      "district": "大同區",
-      "name": "爐鍋咖啡",
-      "category": "cafe",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "cafe"
-      ]
-    },
-    {
-      "id": "tpe-0070",
-      "city": "台北市",
-      "district": "大同區",
-      "name": "ichijiku咖啡無花果",
-      "category": "cafe",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "cafe"
-      ]
-    },
-    {
-      "id": "tpe-0071",
-      "city": "台北市",
-      "district": "大同區",
-      "name": "黑露咖啡館",
-      "category": "cafe",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "cafe"
-      ]
-    },
-    {
-      "id": "tpe-0072",
-      "city": "台北市",
-      "district": "大同區",
-      "name": "萬福號",
-      "category": "snack",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "snack"
-      ]
-    },
-    {
-      "id": "tpe-0073",
-      "city": "台北市",
-      "district": "大同區",
-      "name": "赤埕養生湯品",
-      "category": "meal",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "meal"
-      ]
-    },
-    {
-      "id": "tpe-0074",
-      "city": "台北市",
-      "district": "大同區",
-      "name": "菸花",
-      "category": "cafe",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "cafe"
-      ]
-    },
-    {
-      "id": "tpe-0075",
-      "city": "台北市",
-      "district": "大同區",
-      "name": "笑貓咖哩",
-      "category": "meal",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "meal"
-      ]
-    },
-    {
-      "id": "tpe-0076",
-      "city": "台北市",
-      "district": "大同區",
-      "name": "吃咖",
-      "category": "meal",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "meal"
-      ]
-    },
-    {
-      "id": "tpe-0077",
-      "city": "台北市",
-      "district": "大同區",
-      "name": "九月茶餐廳",
-      "category": "meal",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "meal"
-      ]
-    },
-    {
-      "id": "tpe-0078",
-      "city": "台北市",
-      "district": "大同區",
-      "name": "司康中毒",
-      "category": "dessert",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "dessert"
-      ]
-    },
-    {
-      "id": "tpe-0079",
-      "city": "台北市",
-      "district": "大同區",
-      "name": "珈飛咖啡小賣所",
-      "category": "cafe",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "cafe"
-      ]
-    },
-    {
-      "id": "tpe-0080",
-      "city": "台北市",
-      "district": "大同區",
-      "name": "阿川蚵仔麵線",
-      "category": "snack",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "snack"
-      ]
-    },
-    {
-      "id": "tpe-0081",
-      "city": "台北市",
-      "district": "大同區",
-      "name": "瑞益手藝公司",
-      "category": "culture",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "culture"
-      ]
-    },
-    {
-      "id": "tpe-0082",
-      "city": "台北市",
-      "district": "大同區",
-      "name": "PuffuMomo餅乾泡芙",
-      "category": "dessert",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "dessert"
-      ]
-    },
-    {
-      "id": "tpe-0083",
-      "city": "台北市",
-      "district": "大同區",
-      "name": "物豐餐飲專業",
-      "category": "lifestyle",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "lifestyle"
-      ]
-    },
-    {
-      "id": "tpe-0084",
-      "city": "台北市",
-      "district": "大同區",
-      "name": "極度剪髮",
-      "category": "beauty",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "beauty"
-      ]
-    },
-    {
-      "id": "tpe-0085",
-      "city": "台北市",
-      "district": "中正區",
-      "name": "A.B.D coffee & life",
-      "category": "cafe",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "cafe"
-      ]
-    },
-    {
-      "id": "tpe-0086",
-      "city": "台北市",
-      "district": "中正區",
-      "name": "蘭鄉排骨飯",
-      "category": "meal",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "meal"
-      ]
-    },
-    {
-      "id": "tpe-0087",
-      "city": "台北市",
-      "district": "中正區",
-      "name": "左轉有書",
-      "category": "bookstore",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "bookstore",
-        "culture"
-      ]
-    },
-    {
-      "id": "tpe-0088",
-      "city": "台北市",
-      "district": "中正區",
-      "name": "這島深夜咖啡甜點",
-      "category": "cafe",
-      "tags": [
-        "深夜營業"
-      ],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "cafe"
-      ]
-    },
-    {
-      "id": "tpe-0089",
-      "city": "台北市",
-      "district": "中正區",
-      "name": "喫茶銀河",
-      "category": "cafe",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "cafe"
-      ]
-    },
-    {
-      "id": "tpe-0090",
-      "city": "台北市",
-      "district": "中正區",
-      "name": "尖蚪咖啡",
-      "category": "cafe",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "cafe"
-      ]
-    },
-    {
-      "id": "tpe-0091",
-      "city": "台北市",
-      "district": "中正區",
-      "name": "有隻貓咖啡",
-      "category": "cafe",
-      "tags": [
-        "有貓"
-      ],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "cafe"
-      ]
-    },
-    {
-      "id": "tpe-0092",
-      "city": "台北市",
-      "district": "中正區",
-      "name": "奧創髮型印象店",
-      "category": "beauty",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "beauty"
-      ]
-    },
-    {
-      "id": "tpe-0093",
-      "city": "台北市",
-      "district": "萬華區",
-      "name": "厝邊",
-      "category": "meal",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "meal"
-      ]
-    },
-    {
-      "id": "tpe-0094",
-      "city": "台北市",
-      "district": "萬華區",
-      "name": "骨力牛食堂",
-      "category": "meal",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "meal"
-      ]
-    },
-    {
-      "id": "tpe-0095",
-      "city": "台北市",
-      "district": "萬華區",
-      "name": "家香味食堂",
-      "category": "meal",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "meal"
-      ]
-    },
-    {
-      "id": "tpe-0096",
-      "city": "台北市",
-      "district": "萬華區",
-      "name": "涼粉伯",
-      "category": "dessert",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "dessert"
-      ]
-    },
-    {
-      "id": "tpe-0097",
-      "city": "台北市",
-      "district": "萬華區",
-      "name": "梅笑糧行",
-      "category": "lifestyle",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "lifestyle"
-      ]
-    },
-    {
-      "id": "tpe-0098",
-      "city": "台北市",
-      "district": "萬華區",
-      "name": "春桃手作甜點",
-      "category": "dessert",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "dessert"
-      ]
-    },
-    {
-      "id": "tpe-0099",
-      "city": "台北市",
-      "district": "萬華區",
-      "name": "章魚雞蛋糕",
-      "category": "snack",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "snack"
-      ]
-    },
-    {
-      "id": "tpe-0100",
-      "city": "台北市",
-      "district": "萬華區",
-      "name": "Gauzà Cafe安安咖啡",
-      "category": "cafe",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "cafe"
-      ]
-    },
-    {
-      "id": "tpe-0101",
-      "city": "台北市",
-      "district": "大安區",
-      "name": "Hytta Kaffe",
-      "category": "cafe",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "cafe"
-      ]
-    },
-    {
-      "id": "tpe-0102",
-      "city": "台北市",
-      "district": "大安區",
-      "name": "日常生活A Day Cafe",
-      "category": "cafe",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "cafe"
-      ]
-    },
-    {
-      "id": "tpe-0103",
-      "city": "台北市",
-      "district": "大安區",
-      "name": "Belly Daily",
-      "category": "cafe",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "cafe"
-      ]
-    },
-    {
-      "id": "tpe-0104",
-      "city": "台北市",
-      "district": "大安區",
-      "name": "OA studio & cafe",
-      "category": "cafe",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "cafe"
-      ]
-    },
-    {
-      "id": "tpe-0105",
-      "city": "台北市",
-      "district": "大安區",
-      "name": "雙貓戲絲堂",
-      "category": "lifestyle",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "lifestyle"
-      ]
-    },
-    {
-      "id": "tpe-0106",
-      "city": "台北市",
-      "district": "大安區",
-      "name": "豬跳舞小餐館",
-      "category": "meal",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "meal"
-      ]
-    },
-    {
-      "id": "tpe-0107",
-      "city": "台北市",
-      "district": "大安區",
-      "name": "True Way 司康研究所",
-      "category": "dessert",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "dessert"
-      ]
-    },
-    {
-      "id": "tpe-0108",
-      "city": "台北市",
-      "district": "大安區",
-      "name": "烘豆河狸咖啡",
-      "category": "cafe",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "cafe"
-      ]
-    },
-    {
-      "id": "tpe-0109",
-      "city": "台北市",
-      "district": "大安區",
-      "name": "Ice Gyaru霜淇淋專門店",
-      "category": "dessert",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "dessert"
-      ]
-    },
-    {
-      "id": "tpe-0110",
-      "city": "台北市",
-      "district": "大安區",
-      "name": "Boven雜誌圖書館",
-      "category": "bookstore",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "bookstore",
-        "culture"
-      ]
-    },
-    {
-      "id": "tpe-0111",
-      "city": "台北市",
-      "district": "大安區",
-      "name": "小米酒咖啡",
-      "category": "cafe",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "cafe"
-      ]
-    },
-    {
-      "id": "tpe-0112",
-      "city": "台北市",
-      "district": "大安區",
-      "name": "貳月咖啡",
-      "category": "cafe",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "cafe"
-      ]
-    },
-    {
-      "id": "tpe-0113",
-      "city": "台北市",
-      "district": "大安區",
-      "name": "國王の大肉排",
-      "category": "meal",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "meal"
-      ]
-    },
-    {
-      "id": "tpe-0114",
-      "city": "台北市",
-      "district": "大安區",
-      "name": "文昌街豆莢甜點",
-      "category": "dessert",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "dessert"
-      ]
-    },
-    {
-      "id": "tpe-0115",
-      "city": "台北市",
-      "district": "大安區",
-      "name": "熊鶴麻糬",
-      "category": "dessert",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "dessert"
-      ]
-    },
-    {
-      "id": "tpe-0116",
-      "city": "台北市",
-      "district": "大安區",
-      "name": "柒食貳食堂",
-      "category": "meal",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "meal"
-      ]
-    },
-    {
-      "id": "tpe-0117",
-      "city": "台北市",
-      "district": "大安區",
-      "name": "泰順食堂",
-      "category": "meal",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "meal"
-      ]
-    },
-    {
-      "id": "tpe-0118",
-      "city": "台北市",
-      "district": "大安區",
-      "name": "古早茶坊",
-      "category": "dessert",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "dessert"
-      ]
-    },
-    {
-      "id": "tpe-0119",
-      "city": "台北市",
-      "district": "文山區",
-      "name": "木日山咖啡",
-      "category": "cafe",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "cafe"
-      ]
-    },
-    {
-      "id": "tpe-0120",
-      "city": "台北市",
-      "district": "文山區",
-      "name": "生活在他方",
-      "category": "bookstore",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "bookstore",
-        "culture"
-      ]
-    },
-    {
-      "id": "tpe-0121",
-      "city": "台北市",
-      "district": "文山區",
-      "name": "如意甜品",
-      "category": "dessert",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "dessert"
-      ]
-    },
-    {
-      "id": "tpe-0122",
-      "city": "台北市",
-      "district": "文山區",
-      "name": "Book Bar",
-      "category": "bookstore",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "bookstore",
-        "culture"
-      ]
-    },
-    {
-      "id": "tpe-0123",
-      "city": "台北市",
-      "district": "文山區",
-      "name": "21號萬隆漫畫",
-      "category": "culture",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "culture"
-      ]
-    },
-    {
-      "id": "tpe-0124",
-      "city": "台北市",
-      "district": "文山區",
-      "name": "河童家かっぱや",
-      "category": "meal",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "meal"
-      ]
-    },
-    {
-      "id": "tpe-0125",
-      "city": "台北市",
-      "district": "文山區",
-      "name": "鴻記蔥油餅",
-      "category": "snack",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "snack"
-      ]
-    },
-    {
-      "id": "tpe-0126",
-      "city": "台北市",
-      "district": "文山區",
-      "name": "柔兒手工水餃",
-      "category": "meal",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "meal"
-      ]
-    },
-    {
-      "id": "tpe-0127",
-      "city": "台北市",
-      "district": "文山區",
-      "name": "帝騰鞋店",
-      "category": "lifestyle",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "lifestyle"
-      ]
-    },
-    {
-      "id": "tpe-0128",
-      "city": "台北市",
-      "district": "文山區",
-      "name": "阿枝米粉湯",
-      "category": "snack",
-      "tags": [],
-      "mrt": [],
-      "note": "",
-      "mapUrl": "",
-      "status": "approved",
-      "boost_count": 0,
-      "categories": [
-        "snack"
-      ]
-    }
+ "version": 3,
+ "updatedAt": "2026-12-07",
+ "regions": {
+  "台北市": [
+   "北投區",
+   "士林區",
+   "內湖區",
+   "南港區",
+   "松山區",
+   "信義區",
+   "中山區",
+   "大同區",
+   "中正區",
+   "萬華區",
+   "大安區",
+   "文山區"
   ]
+ },
+ "categories": [
+  {
+   "id": "meal",
+   "label": "正餐"
+  },
+  {
+   "id": "snack",
+   "label": "小吃"
+  },
+  {
+   "id": "cafe",
+   "label": "咖啡廳"
+  },
+  {
+   "id": "dessert",
+   "label": "甜點飲品"
+  },
+  {
+   "id": "bakery",
+   "label": "烘焙麵包"
+  },
+  {
+   "id": "bistro",
+   "label": "餐酒館"
+  },
+  {
+   "id": "latenight",
+   "label": "深夜食堂"
+  },
+  {
+   "id": "bookstore",
+   "label": "獨立書店"
+  },
+  {
+   "id": "culture",
+   "label": "文創小店"
+  },
+  {
+   "id": "lifestyle",
+   "label": "選物店"
+  },
+  {
+   "id": "oldhouse",
+   "label": "老屋空間"
+  },
+  {
+   "id": "arts",
+   "label": "藝文展演"
+  },
+  {
+   "id": "beauty",
+   "label": "美髮養生"
+  }
+ ],
+ "shops": [
+  {
+   "id": "khh-0131",
+   "city": "高雄市",
+   "district": "新興區",
+   "name": "MAD Salon 美的 美甲沙龍",
+   "category": "beauty",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=973486638248156830",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "beauty"
+   ]
+  },
+  {
+   "id": "ntpc-0130",
+   "city": "新北市",
+   "district": "淡水區",
+   "name": "Starto スタート",
+   "category": "cafe",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://maps.app.goo.gl/SUf1mfN2PbWYL5L26",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
+  },
+  {
+   "id": "ntpc-0134",
+   "city": "新北市",
+   "district": "汐止區",
+   "name": "晨迷早午·便當·熟成咖哩",
+   "category": "meal",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=6977341123820537799",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
+  },
+  {
+   "id": "ntpc-0135",
+   "city": "新北市",
+   "district": "汐止區",
+   "name": "Ho & lin's store",
+   "category": "lifestyle",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=6822517875627640948",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "lifestyle"
+   ]
+  },
+  {
+   "id": "ntpc-0141",
+   "city": "新北市",
+   "district": "新店區",
+   "name": "參號倉庫咖啡 No.3 Cafe'",
+   "category": "cafe",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=715118224891190261",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
+  },
+  {
+   "id": "ntpc-0163",
+   "city": "新北市",
+   "district": "板橋區",
+   "name": "杏日製茶",
+   "category": "dessert",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=4573253249246752022",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "dessert"
+   ]
+  },
+  {
+   "id": "ntpc-0181",
+   "city": "新北市",
+   "district": "三重區",
+   "name": "瑋蜜我想喝咖啡自烘店",
+   "category": "cafe",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=5524761731222721946",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
+  },
+  {
+   "id": "ntpc-0197",
+   "city": "新北市",
+   "district": "新莊區",
+   "name": "哈姆喫茶 hamu kissa -不定時公休請看IG-咖啡。甜點。輕食",
+   "category": "cafe",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=585781886037300364",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe",
+    "dessert"
+   ]
+  },
+  {
+   "id": "ntpc-0228",
+   "city": "新北市",
+   "district": "汐止區",
+   "name": "老麵蔥抓餅",
+   "category": "snack",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=3727948516302219826",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "snack"
+   ]
+  },
+  {
+   "id": "ntpc-0251",
+   "city": "新北市",
+   "district": "汐止區",
+   "name": "蜉蝣喫茶（噴香水請不要摸貓）",
+   "category": "cafe",
+   "tags": [
+    "有貓"
+   ],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=5057128579258238686",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
+  },
+  {
+   "id": "ntpc-0253",
+   "city": "新北市",
+   "district": "汐止區",
+   "name": "吾家咖啡·布丁專門店",
+   "category": "cafe",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=10464675873244959172",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe",
+    "dessert"
+   ]
+  },
+  {
+   "id": "tnn-0210",
+   "city": "台南市",
+   "district": "中西區",
+   "name": "花田果物",
+   "category": "dessert",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=6820390954697997332",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "dessert"
+   ]
+  },
+  {
+   "id": "tpe-0001",
+   "city": "台北市",
+   "district": "北投區",
+   "name": "Mo's Kitchen",
+   "category": "meal",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
+  },
+  {
+   "id": "tpe-0002",
+   "city": "台北市",
+   "district": "北投區",
+   "name": "二花早餐店",
+   "category": "meal",
+   "tags": [
+    "早餐"
+   ],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
+  },
+  {
+   "id": "tpe-0003",
+   "city": "台北市",
+   "district": "北投區",
+   "name": "北投甜甜圈",
+   "category": "dessert",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "dessert"
+   ]
+  },
+  {
+   "id": "tpe-0004",
+   "city": "台北市",
+   "district": "北投區",
+   "name": "轉角小市場",
+   "category": "lifestyle",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "lifestyle"
+   ]
+  },
+  {
+   "id": "tpe-0005",
+   "city": "台北市",
+   "district": "北投區",
+   "name": "張媽媽素食",
+   "category": "meal",
+   "tags": [
+    "素食友善"
+   ],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
+  },
+  {
+   "id": "tpe-0006",
+   "city": "台北市",
+   "district": "北投區",
+   "name": "泉源咖啡",
+   "category": "cafe",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
+  },
+  {
+   "id": "tpe-0007",
+   "city": "台北市",
+   "district": "北投區",
+   "name": "金李朴韓式料理",
+   "category": "meal",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
+  },
+  {
+   "id": "tpe-0008",
+   "city": "台北市",
+   "district": "北投區",
+   "name": "阿村雞商",
+   "category": "snack",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "snack"
+   ]
+  },
+  {
+   "id": "tpe-0009",
+   "city": "台北市",
+   "district": "北投區",
+   "name": "上清料理",
+   "category": "meal",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
+  },
+  {
+   "id": "tpe-0010",
+   "city": "台北市",
+   "district": "北投區",
+   "name": "蒙滷食堂",
+   "category": "meal",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
+  },
+  {
+   "id": "tpe-0011",
+   "city": "台北市",
+   "district": "士林區",
+   "name": "Doors 門片咖啡",
+   "category": "cafe",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 1,
+   "categories": [
+    "cafe"
+   ]
+  },
+  {
+   "id": "tpe-0012",
+   "city": "台北市",
+   "district": "士林區",
+   "name": "醬子義大利麵",
+   "category": "meal",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
+  },
+  {
+   "id": "tpe-0013",
+   "city": "台北市",
+   "district": "士林區",
+   "name": "Parasite Coffee",
+   "category": "cafe",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
+  },
+  {
+   "id": "tpe-0014",
+   "city": "台北市",
+   "district": "士林區",
+   "name": "MoreCafe",
+   "category": "cafe",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
+  },
+  {
+   "id": "tpe-0015",
+   "city": "台北市",
+   "district": "士林區",
+   "name": "Cafe 43",
+   "category": "cafe",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
+  },
+  {
+   "id": "tpe-0016",
+   "city": "台北市",
+   "district": "士林區",
+   "name": "懷念有機豆花",
+   "category": "dessert",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "dessert"
+   ]
+  },
+  {
+   "id": "tpe-0017",
+   "city": "台北市",
+   "district": "士林區",
+   "name": "老街切仔麵",
+   "category": "snack",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "snack"
+   ]
+  },
+  {
+   "id": "tpe-0018",
+   "city": "台北市",
+   "district": "內湖區",
+   "name": "鴨香飽",
+   "category": "meal",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
+  },
+  {
+   "id": "tpe-0019",
+   "city": "台北市",
+   "district": "內湖區",
+   "name": "青三代雞肉",
+   "category": "meal",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
+  },
+  {
+   "id": "tpe-0020",
+   "city": "台北市",
+   "district": "內湖區",
+   "name": "八九十手作",
+   "category": "dessert",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "dessert"
+   ]
+  },
+  {
+   "id": "tpe-0021",
+   "city": "台北市",
+   "district": "內湖區",
+   "name": "家辣",
+   "category": "meal",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://maps.app.goo.gl/HTQHsjNBN9qs8pHo9",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
+  },
+  {
+   "id": "tpe-0022",
+   "city": "台北市",
+   "district": "內湖區",
+   "name": "懶的鳥小姐",
+   "category": "dessert",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "dessert"
+   ]
+  },
+  {
+   "id": "tpe-0023",
+   "city": "台北市",
+   "district": "內湖區",
+   "name": "阿財香菇肉羹",
+   "category": "snack",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "snack"
+   ]
+  },
+  {
+   "id": "tpe-0024",
+   "city": "台北市",
+   "district": "內湖區",
+   "name": "素配灶咖",
+   "category": "meal",
+   "tags": [
+    "素食友善"
+   ],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
+  },
+  {
+   "id": "tpe-0025",
+   "city": "台北市",
+   "district": "內湖區",
+   "name": "阿龐師手撥法養生館",
+   "category": "beauty",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "beauty"
+   ]
+  },
+  {
+   "id": "tpe-0026",
+   "city": "台北市",
+   "district": "內湖區",
+   "name": "布夏拉提咖啡",
+   "category": "cafe",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
+  },
+  {
+   "id": "tpe-0027",
+   "city": "台北市",
+   "district": "內湖區",
+   "name": "Tierra Casa西餐廳",
+   "category": "meal",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
+  },
+  {
+   "id": "tpe-0028",
+   "city": "台北市",
+   "district": "內湖區",
+   "name": "Shu Cafe",
+   "category": "cafe",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
+  },
+  {
+   "id": "tpe-0029",
+   "city": "台北市",
+   "district": "內湖區",
+   "name": "兩點車輪餅",
+   "category": "snack",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "snack"
+   ]
+  },
+  {
+   "id": "tpe-0030",
+   "city": "台北市",
+   "district": "內湖區",
+   "name": "Timama Kitchen",
+   "category": "meal",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
+  },
+  {
+   "id": "tpe-0031",
+   "city": "台北市",
+   "district": "內湖區",
+   "name": "自家屋咖啡焙煎所",
+   "category": "cafe",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
+  },
+  {
+   "id": "tpe-0032",
+   "city": "台北市",
+   "district": "內湖區",
+   "name": "Chill Cafe",
+   "category": "cafe",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
+  },
+  {
+   "id": "tpe-0033",
+   "city": "台北市",
+   "district": "內湖區",
+   "name": "安德威洋酒",
+   "category": "lifestyle",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "lifestyle"
+   ]
+  },
+  {
+   "id": "tpe-0034",
+   "city": "台北市",
+   "district": "內湖區",
+   "name": "陽光廚房",
+   "category": "meal",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
+  },
+  {
+   "id": "tpe-0035",
+   "city": "台北市",
+   "district": "內湖區",
+   "name": "王記甘草芭樂",
+   "category": "snack",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "snack"
+   ]
+  },
+  {
+   "id": "tpe-0036",
+   "city": "台北市",
+   "district": "南港區",
+   "name": "木西製甜所",
+   "category": "dessert",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "dessert"
+   ]
+  },
+  {
+   "id": "tpe-0037",
+   "city": "台北市",
+   "district": "南港區",
+   "name": "書與咖啡 & 喵甜圈",
+   "category": "cafe",
+   "tags": [
+    "有貓"
+   ],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
+  },
+  {
+   "id": "tpe-0038",
+   "city": "台北市",
+   "district": "南港區",
+   "name": "陋巷咖啡",
+   "category": "cafe",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
+  },
+  {
+   "id": "tpe-0039",
+   "city": "台北市",
+   "district": "南港區",
+   "name": "薈福村茶",
+   "category": "dessert",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "dessert"
+   ]
+  },
+  {
+   "id": "tpe-0040",
+   "city": "台北市",
+   "district": "南港區",
+   "name": "RayNina Florist",
+   "category": "lifestyle",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "lifestyle"
+   ]
+  },
+  {
+   "id": "tpe-0041",
+   "city": "台北市",
+   "district": "松山區",
+   "name": "CUP咖啡",
+   "category": "cafe",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
+  },
+  {
+   "id": "tpe-0042",
+   "city": "台北市",
+   "district": "松山區",
+   "name": "賽沃克咖啡",
+   "category": "cafe",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
+  },
+  {
+   "id": "tpe-0043",
+   "city": "台北市",
+   "district": "松山區",
+   "name": "茶焰手搖飲",
+   "category": "dessert",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "dessert"
+   ]
+  },
+  {
+   "id": "tpe-0044",
+   "city": "台北市",
+   "district": "松山區",
+   "name": "巧巧帶著走",
+   "category": "snack",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "snack"
+   ]
+  },
+  {
+   "id": "tpe-0045",
+   "city": "台北市",
+   "district": "松山區",
+   "name": "美好文具店",
+   "category": "culture",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "culture"
+   ]
+  },
+  {
+   "id": "tpe-0046",
+   "city": "台北市",
+   "district": "松山區",
+   "name": "阿草赤肉羹",
+   "category": "snack",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "snack"
+   ]
+  },
+  {
+   "id": "tpe-0047",
+   "city": "台北市",
+   "district": "松山區",
+   "name": "洪金寶臭豆腐",
+   "category": "snack",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "snack"
+   ]
+  },
+  {
+   "id": "tpe-0048",
+   "city": "台北市",
+   "district": "松山區",
+   "name": "阿成鵝肉",
+   "category": "meal",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
+  },
+  {
+   "id": "tpe-0049",
+   "city": "台北市",
+   "district": "信義區",
+   "name": "Peg配個咖啡",
+   "category": "cafe",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
+  },
+  {
+   "id": "tpe-0050",
+   "city": "台北市",
+   "district": "信義區",
+   "name": "徐家傳統豆花",
+   "category": "dessert",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "dessert"
+   ]
+  },
+  {
+   "id": "tpe-0051",
+   "city": "台北市",
+   "district": "信義區",
+   "name": "本然生活",
+   "category": "lifestyle",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "lifestyle"
+   ]
+  },
+  {
+   "id": "tpe-0052",
+   "city": "台北市",
+   "district": "信義區",
+   "name": "駱師傅手工冰淇淋",
+   "category": "dessert",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "dessert"
+   ]
+  },
+  {
+   "id": "tpe-0053",
+   "city": "台北市",
+   "district": "信義區",
+   "name": "OH Snow網美旗艦店",
+   "category": "dessert",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "dessert"
+   ]
+  },
+  {
+   "id": "tpe-0054",
+   "city": "台北市",
+   "district": "信義區",
+   "name": "Wooloomooloo",
+   "category": "cafe",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
+  },
+  {
+   "id": "tpe-0055",
+   "city": "台北市",
+   "district": "信義區",
+   "name": "嬉皮麵包",
+   "category": "dessert",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "dessert"
+   ]
+  },
+  {
+   "id": "tpe-0056",
+   "city": "台北市",
+   "district": "中山區",
+   "name": "又一村水餃",
+   "category": "meal",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
+  },
+  {
+   "id": "tpe-0057",
+   "city": "台北市",
+   "district": "中山區",
+   "name": "好人好事",
+   "category": "cafe",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
+  },
+  {
+   "id": "tpe-0058",
+   "city": "台北市",
+   "district": "中山區",
+   "name": "好土Home To",
+   "category": "cafe",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
+  },
+  {
+   "id": "tpe-0059",
+   "city": "台北市",
+   "district": "中山區",
+   "name": "麗芳老樓",
+   "category": "meal",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
+  },
+  {
+   "id": "tpe-0060",
+   "city": "台北市",
+   "district": "中山區",
+   "name": "ハハ珈琲店",
+   "category": "cafe",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
+  },
+  {
+   "id": "tpe-0061",
+   "city": "台北市",
+   "district": "中山區",
+   "name": "德惠珍味雞",
+   "category": "snack",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "snack"
+   ]
+  },
+  {
+   "id": "tpe-0062",
+   "city": "台北市",
+   "district": "中山區",
+   "name": "Good Chill Hair",
+   "category": "beauty",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "beauty"
+   ]
+  },
+  {
+   "id": "tpe-0063",
+   "city": "台北市",
+   "district": "中山區",
+   "name": "旅徒咖啡",
+   "category": "cafe",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
+  },
+  {
+   "id": "tpe-0064",
+   "city": "台北市",
+   "district": "中山區",
+   "name": "二會咖啡",
+   "category": "cafe",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
+  },
+  {
+   "id": "tpe-0065",
+   "city": "台北市",
+   "district": "中山區",
+   "name": "佳佳牛排",
+   "category": "meal",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
+  },
+  {
+   "id": "tpe-0066",
+   "city": "台北市",
+   "district": "中山區",
+   "name": "吉時美髮",
+   "category": "beauty",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "beauty"
+   ]
+  },
+  {
+   "id": "tpe-0067",
+   "city": "台北市",
+   "district": "大同區",
+   "name": "慢工快活咖啡",
+   "category": "cafe",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
+  },
+  {
+   "id": "tpe-0068",
+   "city": "台北市",
+   "district": "大同區",
+   "name": "瞳咖啡",
+   "category": "cafe",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
+  },
+  {
+   "id": "tpe-0069",
+   "city": "台北市",
+   "district": "大同區",
+   "name": "爐鍋咖啡",
+   "category": "cafe",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
+  },
+  {
+   "id": "tpe-0070",
+   "city": "台北市",
+   "district": "大同區",
+   "name": "ichijiku咖啡無花果",
+   "category": "cafe",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
+  },
+  {
+   "id": "tpe-0071",
+   "city": "台北市",
+   "district": "大同區",
+   "name": "黑露咖啡館",
+   "category": "cafe",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
+  },
+  {
+   "id": "tpe-0072",
+   "city": "台北市",
+   "district": "大同區",
+   "name": "萬福號",
+   "category": "snack",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "snack"
+   ]
+  },
+  {
+   "id": "tpe-0073",
+   "city": "台北市",
+   "district": "大同區",
+   "name": "赤埕養生湯品",
+   "category": "meal",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
+  },
+  {
+   "id": "tpe-0074",
+   "city": "台北市",
+   "district": "大同區",
+   "name": "菸花",
+   "category": "cafe",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
+  },
+  {
+   "id": "tpe-0075",
+   "city": "台北市",
+   "district": "大同區",
+   "name": "笑貓咖哩",
+   "category": "meal",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
+  },
+  {
+   "id": "tpe-0076",
+   "city": "台北市",
+   "district": "大同區",
+   "name": "吃咖",
+   "category": "meal",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
+  },
+  {
+   "id": "tpe-0077",
+   "city": "台北市",
+   "district": "大同區",
+   "name": "九月茶餐廳",
+   "category": "meal",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
+  },
+  {
+   "id": "tpe-0078",
+   "city": "台北市",
+   "district": "大同區",
+   "name": "司康中毒",
+   "category": "dessert",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "dessert"
+   ]
+  },
+  {
+   "id": "tpe-0079",
+   "city": "台北市",
+   "district": "大同區",
+   "name": "珈飛咖啡小賣所",
+   "category": "cafe",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
+  },
+  {
+   "id": "tpe-0080",
+   "city": "台北市",
+   "district": "大同區",
+   "name": "阿川蚵仔麵線",
+   "category": "snack",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "snack"
+   ]
+  },
+  {
+   "id": "tpe-0081",
+   "city": "台北市",
+   "district": "大同區",
+   "name": "瑞益手藝公司",
+   "category": "culture",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "culture"
+   ]
+  },
+  {
+   "id": "tpe-0082",
+   "city": "台北市",
+   "district": "大同區",
+   "name": "PuffuMomo餅乾泡芙",
+   "category": "dessert",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "dessert"
+   ]
+  },
+  {
+   "id": "tpe-0083",
+   "city": "台北市",
+   "district": "大同區",
+   "name": "物豐餐飲專業",
+   "category": "lifestyle",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "lifestyle"
+   ]
+  },
+  {
+   "id": "tpe-0084",
+   "city": "台北市",
+   "district": "大同區",
+   "name": "極度剪髮",
+   "category": "beauty",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "beauty"
+   ]
+  },
+  {
+   "id": "tpe-0085",
+   "city": "台北市",
+   "district": "中正區",
+   "name": "A.B.D coffee & life",
+   "category": "cafe",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
+  },
+  {
+   "id": "tpe-0086",
+   "city": "台北市",
+   "district": "中正區",
+   "name": "蘭鄉排骨飯",
+   "category": "meal",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
+  },
+  {
+   "id": "tpe-0087",
+   "city": "台北市",
+   "district": "中正區",
+   "name": "左轉有書",
+   "category": "bookstore",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "bookstore",
+    "culture"
+   ]
+  },
+  {
+   "id": "tpe-0088",
+   "city": "台北市",
+   "district": "中正區",
+   "name": "這島深夜咖啡甜點",
+   "category": "cafe",
+   "tags": [
+    "深夜營業"
+   ],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
+  },
+  {
+   "id": "tpe-0089",
+   "city": "台北市",
+   "district": "中正區",
+   "name": "喫茶銀河",
+   "category": "cafe",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
+  },
+  {
+   "id": "tpe-0090",
+   "city": "台北市",
+   "district": "中正區",
+   "name": "尖蚪咖啡",
+   "category": "cafe",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
+  },
+  {
+   "id": "tpe-0091",
+   "city": "台北市",
+   "district": "中正區",
+   "name": "有隻貓咖啡",
+   "category": "cafe",
+   "tags": [
+    "有貓"
+   ],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
+  },
+  {
+   "id": "tpe-0092",
+   "city": "台北市",
+   "district": "中正區",
+   "name": "奧創髮型印象店",
+   "category": "beauty",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "beauty"
+   ]
+  },
+  {
+   "id": "tpe-0093",
+   "city": "台北市",
+   "district": "萬華區",
+   "name": "厝邊",
+   "category": "meal",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
+  },
+  {
+   "id": "tpe-0094",
+   "city": "台北市",
+   "district": "萬華區",
+   "name": "骨力牛食堂",
+   "category": "meal",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
+  },
+  {
+   "id": "tpe-0095",
+   "city": "台北市",
+   "district": "萬華區",
+   "name": "家香味食堂",
+   "category": "meal",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
+  },
+  {
+   "id": "tpe-0096",
+   "city": "台北市",
+   "district": "萬華區",
+   "name": "涼粉伯",
+   "category": "dessert",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "dessert"
+   ]
+  },
+  {
+   "id": "tpe-0097",
+   "city": "台北市",
+   "district": "萬華區",
+   "name": "梅笑糧行",
+   "category": "lifestyle",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "lifestyle"
+   ]
+  },
+  {
+   "id": "tpe-0098",
+   "city": "台北市",
+   "district": "萬華區",
+   "name": "春桃手作甜點",
+   "category": "dessert",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "dessert"
+   ]
+  },
+  {
+   "id": "tpe-0099",
+   "city": "台北市",
+   "district": "萬華區",
+   "name": "章魚雞蛋糕",
+   "category": "snack",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "snack"
+   ]
+  },
+  {
+   "id": "tpe-0100",
+   "city": "台北市",
+   "district": "萬華區",
+   "name": "Gauzà Cafe安安咖啡",
+   "category": "cafe",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
+  },
+  {
+   "id": "tpe-0101",
+   "city": "台北市",
+   "district": "大安區",
+   "name": "Hytta Kaffe",
+   "category": "cafe",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
+  },
+  {
+   "id": "tpe-0102",
+   "city": "台北市",
+   "district": "大安區",
+   "name": "日常生活A Day Cafe",
+   "category": "cafe",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
+  },
+  {
+   "id": "tpe-0103",
+   "city": "台北市",
+   "district": "大安區",
+   "name": "Belly Daily",
+   "category": "cafe",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
+  },
+  {
+   "id": "tpe-0104",
+   "city": "台北市",
+   "district": "大安區",
+   "name": "OA studio & cafe",
+   "category": "cafe",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
+  },
+  {
+   "id": "tpe-0105",
+   "city": "台北市",
+   "district": "大安區",
+   "name": "雙貓戲絲堂",
+   "category": "lifestyle",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "lifestyle"
+   ]
+  },
+  {
+   "id": "tpe-0106",
+   "city": "台北市",
+   "district": "大安區",
+   "name": "豬跳舞小餐館",
+   "category": "meal",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
+  },
+  {
+   "id": "tpe-0107",
+   "city": "台北市",
+   "district": "大安區",
+   "name": "True Way 司康研究所",
+   "category": "dessert",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "dessert"
+   ]
+  },
+  {
+   "id": "tpe-0108",
+   "city": "台北市",
+   "district": "大安區",
+   "name": "烘豆河狸咖啡",
+   "category": "cafe",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
+  },
+  {
+   "id": "tpe-0109",
+   "city": "台北市",
+   "district": "大安區",
+   "name": "Ice Gyaru霜淇淋專門店",
+   "category": "dessert",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "dessert"
+   ]
+  },
+  {
+   "id": "tpe-0110",
+   "city": "台北市",
+   "district": "大安區",
+   "name": "Boven雜誌圖書館",
+   "category": "bookstore",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "bookstore",
+    "culture"
+   ]
+  },
+  {
+   "id": "tpe-0111",
+   "city": "台北市",
+   "district": "大安區",
+   "name": "小米酒咖啡",
+   "category": "cafe",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
+  },
+  {
+   "id": "tpe-0112",
+   "city": "台北市",
+   "district": "大安區",
+   "name": "貳月咖啡",
+   "category": "cafe",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
+  },
+  {
+   "id": "tpe-0113",
+   "city": "台北市",
+   "district": "大安區",
+   "name": "國王の大肉排",
+   "category": "meal",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
+  },
+  {
+   "id": "tpe-0114",
+   "city": "台北市",
+   "district": "大安區",
+   "name": "文昌街豆莢甜點",
+   "category": "dessert",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "dessert"
+   ]
+  },
+  {
+   "id": "tpe-0115",
+   "city": "台北市",
+   "district": "大安區",
+   "name": "熊鶴麻糬",
+   "category": "dessert",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "dessert"
+   ]
+  },
+  {
+   "id": "tpe-0116",
+   "city": "台北市",
+   "district": "大安區",
+   "name": "柒食貳食堂",
+   "category": "meal",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
+  },
+  {
+   "id": "tpe-0117",
+   "city": "台北市",
+   "district": "大安區",
+   "name": "泰順食堂",
+   "category": "meal",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
+  },
+  {
+   "id": "tpe-0118",
+   "city": "台北市",
+   "district": "大安區",
+   "name": "古早茶坊",
+   "category": "dessert",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "dessert"
+   ]
+  },
+  {
+   "id": "tpe-0119",
+   "city": "台北市",
+   "district": "文山區",
+   "name": "木日山咖啡",
+   "category": "cafe",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
+  },
+  {
+   "id": "tpe-0120",
+   "city": "台北市",
+   "district": "文山區",
+   "name": "生活在他方",
+   "category": "bookstore",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "bookstore",
+    "culture"
+   ]
+  },
+  {
+   "id": "tpe-0121",
+   "city": "台北市",
+   "district": "文山區",
+   "name": "如意甜品",
+   "category": "dessert",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "dessert"
+   ]
+  },
+  {
+   "id": "tpe-0122",
+   "city": "台北市",
+   "district": "文山區",
+   "name": "Book Bar",
+   "category": "bookstore",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "bookstore",
+    "culture"
+   ]
+  },
+  {
+   "id": "tpe-0123",
+   "city": "台北市",
+   "district": "文山區",
+   "name": "21號萬隆漫畫",
+   "category": "culture",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "culture"
+   ]
+  },
+  {
+   "id": "tpe-0124",
+   "city": "台北市",
+   "district": "文山區",
+   "name": "河童家かっぱや",
+   "category": "meal",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
+  },
+  {
+   "id": "tpe-0125",
+   "city": "台北市",
+   "district": "文山區",
+   "name": "鴻記蔥油餅",
+   "category": "snack",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "snack"
+   ]
+  },
+  {
+   "id": "tpe-0126",
+   "city": "台北市",
+   "district": "文山區",
+   "name": "柔兒手工水餃",
+   "category": "meal",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
+  },
+  {
+   "id": "tpe-0127",
+   "city": "台北市",
+   "district": "文山區",
+   "name": "帝騰鞋店",
+   "category": "lifestyle",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "lifestyle"
+   ]
+  },
+  {
+   "id": "tpe-0128",
+   "city": "台北市",
+   "district": "文山區",
+   "name": "阿枝米粉湯",
+   "category": "snack",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "snack"
+   ]
+  },
+  {
+   "id": "tpe-0132",
+   "city": "台北市",
+   "district": "中正區",
+   "name": "萬泰地礦wantai(台北車站地下街)",
+   "category": "lifestyle",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=1011621416311857264",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "lifestyle"
+   ]
+  },
+  {
+   "id": "tpe-0136",
+   "city": "台北市",
+   "district": "大安區",
+   "name": "涼麵自由吧",
+   "category": "snack",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=9468771272524808281",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "snack"
+   ]
+  },
+  {
+   "id": "tpe-0137",
+   "city": "台北市",
+   "district": "信義區",
+   "name": "綠洲信義 The Oasis Tavern Xinyi",
+   "category": "bistro",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=10523347007825431662",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "bistro"
+   ]
+  },
+  {
+   "id": "tpe-0138",
+   "city": "台北市",
+   "district": "文山區",
+   "name": "Lovely coffee",
+   "category": "cafe",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=18029686184703055781",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
+  },
+  {
+   "id": "tpe-0139",
+   "city": "台北市",
+   "district": "文山區",
+   "name": "池塘 POND （請先來電詢問）",
+   "category": "lifestyle",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=7551096654182476702",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "lifestyle"
+   ]
+  },
+  {
+   "id": "tpe-0140",
+   "city": "台北市",
+   "district": "文山區",
+   "name": "早安豆漿",
+   "category": "snack",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=16162154443585645363",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "snack"
+   ]
+  },
+  {
+   "id": "tpe-0142",
+   "city": "台北市",
+   "district": "大安區",
+   "name": "故鄉檳榔",
+   "category": "snack",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=14090950657922215829",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "snack"
+   ]
+  },
+  {
+   "id": "tpe-0143",
+   "city": "台北市",
+   "district": "大安區",
+   "name": "桃五咖啡（無訂位、候位）",
+   "category": "cafe",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=10219715917017949938",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
+  },
+  {
+   "id": "tpe-0144",
+   "city": "台北市",
+   "district": "大安區",
+   "name": "穆葉茶房MuYèh Tea Room(ReservationOnly)",
+   "category": "dessert",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=13714413269227767193",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "dessert"
+   ]
+  },
+  {
+   "id": "tpe-0145",
+   "city": "台北市",
+   "district": "大安區",
+   "name": "SODA by coffeeflair",
+   "category": "cafe",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=9977372015925471954",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
+  },
+  {
+   "id": "tpe-0146",
+   "city": "台北市",
+   "district": "大安區",
+   "name": "虎噗食多健康餐盒",
+   "category": "meal",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=8009172707991999317",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
+  },
+  {
+   "id": "tpe-0147",
+   "city": "台北市",
+   "district": "大安區",
+   "name": "頂樓加蓋 Rooftop⁺",
+   "category": "bistro",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=6585342700060586459",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "bistro"
+   ]
+  },
+  {
+   "id": "tpe-0148",
+   "city": "台北市",
+   "district": "大安區",
+   "name": "Legal Girl法律女孩花藝事務所",
+   "category": "lifestyle",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=14958930499924009980",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "lifestyle"
+   ]
+  },
+  {
+   "id": "tpe-0149",
+   "city": "台北市",
+   "district": "大安區",
+   "name": "坵粼咖啡",
+   "category": "cafe",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=14811338829457205060",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
+  },
+  {
+   "id": "tpe-0150",
+   "city": "台北市",
+   "district": "大安區",
+   "name": "半伴旅遊",
+   "category": "other",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=10091428762312403727",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "生活服務"
+   ]
+  },
+  {
+   "id": "tpe-0151",
+   "city": "台北市",
+   "district": "大安區",
+   "name": "名山牙醫診所",
+   "category": "other",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=13507225320378687707",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "生活服務"
+   ]
+  },
+  {
+   "id": "tpe-0152",
+   "city": "台北市",
+   "district": "大安區",
+   "name": "小島慢遊咖啡廳",
+   "category": "cafe",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=1459989780101565026",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
+  },
+  {
+   "id": "tpe-0153",
+   "city": "台北市",
+   "district": "大安區",
+   "name": "激進工作室",
+   "category": "culture",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=1299529893098195300",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "culture"
+   ]
+  },
+  {
+   "id": "tpe-0154",
+   "city": "台北市",
+   "district": "大安區",
+   "name": "NEKKO BAR 貓吧",
+   "category": "bistro",
+   "tags": [
+    "有貓"
+   ],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=18004622863130344639",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "bistro"
+   ]
+  },
+  {
+   "id": "tpe-0155",
+   "city": "台北市",
+   "district": "大安區",
+   "name": "Mikeshi Wedding米娔詩手工訂製婚紗",
+   "category": "other",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=17406484148582825953",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "生活服務"
+   ]
+  },
+  {
+   "id": "tpe-0156",
+   "city": "台北市",
+   "district": "大安區",
+   "name": "Basement Cafe 樓下咖啡",
+   "category": "cafe",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=1736413769736788516",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
+  },
+  {
+   "id": "tpe-0157",
+   "city": "台北市",
+   "district": "大安區",
+   "name": "鋼筆工作室（Fountain pen studio/万年筆店）",
+   "category": "lifestyle",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=18271585454816500680",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "lifestyle",
+    "culture"
+   ]
+  },
+  {
+   "id": "tpe-0158",
+   "city": "台北市",
+   "district": "內湖區",
+   "name": "台北花市（臺北花卉批發市場）",
+   "category": "lifestyle",
+   "tags": [],
+   "mrt": [],
+   "note": "A館 攤位1611 林福先生",
+   "mapUrl": "https://www.google.com/maps?cid=1794547916156077302",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "lifestyle"
+   ]
+  },
+  {
+   "id": "tpe-0159",
+   "city": "台北市",
+   "district": "大安區",
+   "name": "堤香義大利麵",
+   "category": "meal",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=7701738725490689166",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
+  },
+  {
+   "id": "tpe-0160",
+   "city": "台北市",
+   "district": "大安區",
+   "name": "饞食坊",
+   "category": "meal",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=10708465371919165973",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "meal",
+    "latenight"
+   ]
+  },
+  {
+   "id": "tpe-0161",
+   "city": "台北市",
+   "district": "大安區",
+   "name": "Fink Espresso Bar",
+   "category": "cafe",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=4887048898551251096",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
+  },
+  {
+   "id": "tpe-0162",
+   "city": "台北市",
+   "district": "大安區",
+   "name": "印加媽媽秘魯餐館",
+   "category": "meal",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=15465834099570978647",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
+  },
+  {
+   "id": "tpe-0164",
+   "city": "台北市",
+   "district": "中正區",
+   "name": "福吉hoki手作甜甜圈",
+   "category": "dessert",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=13438289175652766756",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "dessert",
+    "bakery"
+   ]
+  },
+  {
+   "id": "tpe-0165",
+   "city": "台北市",
+   "district": "中山區",
+   "name": "福海鮮屋",
+   "category": "meal",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=8913476551124473363",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
+  },
+  {
+   "id": "tpe-0166",
+   "city": "台北市",
+   "district": "士林區",
+   "name": "INFINITY .Yes Lounge",
+   "category": "bistro",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=10779401341801583655",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "bistro"
+   ]
+  },
+  {
+   "id": "tpe-0167",
+   "city": "台北市",
+   "district": "大安區",
+   "name": "浪花花藝 Wave Flower",
+   "category": "lifestyle",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=9589149780720787048",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "lifestyle"
+   ]
+  },
+  {
+   "id": "tpe-0168",
+   "city": "台北市",
+   "district": "中山區",
+   "name": "MERAKi Florist 沐爾拉奇花藝（預約制）",
+   "category": "lifestyle",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=2246117913101617155",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "lifestyle"
+   ]
+  },
+  {
+   "id": "tpe-0169",
+   "city": "台北市",
+   "district": "大安區",
+   "name": "明進文房具",
+   "category": "culture",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=6392358060052389414",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "culture",
+    "lifestyle"
+   ]
+  },
+  {
+   "id": "tpe-0170",
+   "city": "台北市",
+   "district": "大安區",
+   "name": "The Shed",
+   "category": "cafe",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=5559279461782705747",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
+  },
+  {
+   "id": "tpe-0171",
+   "city": "台北市",
+   "district": "大安區",
+   "name": "片山西點 Mountain Piece",
+   "category": "dessert",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=5760210240884359662",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "dessert",
+    "bakery"
+   ]
+  },
+  {
+   "id": "tpe-0172",
+   "city": "台北市",
+   "district": "文山區",
+   "name": "老曾涼麵 木新店",
+   "category": "snack",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=13911810673689923040",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "snack"
+   ]
+  },
+  {
+   "id": "tpe-0173",
+   "city": "台北市",
+   "district": "松山區",
+   "name": "祖傳嘉義肉羹",
+   "category": "snack",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=12355643574304175526",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "snack"
+   ]
+  },
+  {
+   "id": "tpe-0174",
+   "city": "台北市",
+   "district": "南港區",
+   "name": "Timchi’s週末肉桂捲",
+   "category": "dessert",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=3892332216968179724",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "dessert",
+    "bakery"
+   ]
+  },
+  {
+   "id": "tpe-0175",
+   "city": "台北市",
+   "district": "大安區",
+   "name": "禮洋 LEON FLORIST",
+   "category": "lifestyle",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=8079839643928563898",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "lifestyle"
+   ]
+  },
+  {
+   "id": "tpe-0176",
+   "city": "台北市",
+   "district": "內湖區",
+   "name": "食字路口 | 西瓜汁 黑糖珍珠奶茶",
+   "category": "dessert",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=11759329734064105541",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "dessert"
+   ]
+  },
+  {
+   "id": "tpe-0177",
+   "city": "台北市",
+   "district": "大安區",
+   "name": "蘭花亭涼麵 （瑞安店）",
+   "category": "snack",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=7601503406366358553",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "snack"
+   ]
+  },
+  {
+   "id": "tpe-0178",
+   "city": "台北市",
+   "district": "大同區",
+   "name": "實在好貴麵包製作所 Kuei Le Pain キパン",
+   "category": "bakery",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=17489897290462336863",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "bakery"
+   ]
+  },
+  {
+   "id": "tpe-0179",
+   "city": "台北市",
+   "district": "士林區",
+   "name": "十月茶餐廳",
+   "category": "meal",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=12763921260635162882",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
+  },
+  {
+   "id": "tpe-0180",
+   "city": "台北市",
+   "district": "大同區",
+   "name": "Oni oni hair",
+   "category": "beauty",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=16387136893235355186",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "beauty"
+   ]
+  },
+  {
+   "id": "tpe-0182",
+   "city": "台北市",
+   "district": "萬華區",
+   "name": "家辣麻辣鴨血、牛肉麵",
+   "category": "meal",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=3810613169068290041",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "meal",
+    "snack"
+   ]
+  },
+  {
+   "id": "tpe-0183",
+   "city": "台北市",
+   "district": "大同區",
+   "name": "澤軒-台北延三店",
+   "category": "meal",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=15247141975736700700",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
+  },
+  {
+   "id": "tpe-0184",
+   "city": "台北市",
+   "district": "大同區",
+   "name": "雜 草町 Grassland",
+   "category": "dessert",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=16341468363210610573",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "dessert"
+   ]
+  },
+  {
+   "id": "tpe-0185",
+   "city": "台北市",
+   "district": "大同區",
+   "name": "明峯貢丸店",
+   "category": "snack",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=691447539080467879",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "snack"
+   ]
+  },
+  {
+   "id": "tpe-0186",
+   "city": "台北市",
+   "district": "大同區",
+   "name": "Under160 by _holic / 尻蕊有限公司",
+   "category": "lifestyle",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=16204242955651947676",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "lifestyle"
+   ]
+  },
+  {
+   "id": "tpe-0187",
+   "city": "台北市",
+   "district": "大安區",
+   "name": "水準書局",
+   "category": "bookstore",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=10064889391888061290",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "bookstore"
+   ]
+  },
+  {
+   "id": "tpe-0188",
+   "city": "台北市",
+   "district": "士林區",
+   "name": "好吃祿滷味",
+   "category": "snack",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=14386949926260003075",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "snack"
+   ]
+  },
+  {
+   "id": "tpe-0189",
+   "city": "台北市",
+   "district": "中山區",
+   "name": "June Cafe 六月咖啡",
+   "category": "cafe",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=16191307093884148747",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
+  },
+  {
+   "id": "tpe-0190",
+   "city": "台北市",
+   "district": "中山區",
+   "name": "蛋奶樹蔬食專賣",
+   "category": "meal",
+   "tags": [
+    "素食友善"
+   ],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=10383116768296559814",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
+  },
+  {
+   "id": "tpe-0191",
+   "city": "台北市",
+   "district": "北投區",
+   "name": "Mina 創意廚房.咖啡",
+   "category": "cafe",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=12605185593282778871",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe",
+    "meal"
+   ]
+  },
+  {
+   "id": "tpe-0192",
+   "city": "台北市",
+   "district": "內湖區",
+   "name": "修鞋王 東湖店",
+   "category": "other",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=14102657586143070191",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "生活服務"
+   ]
+  },
+  {
+   "id": "tpe-0193",
+   "city": "台北市",
+   "district": "大同區",
+   "name": "NOSEWAY迷香人-台北京站百貨專櫃",
+   "category": "lifestyle",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=12232526616608162640",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "lifestyle"
+   ]
+  },
+  {
+   "id": "tpe-0194",
+   "city": "台北市",
+   "district": "大同區",
+   "name": "謎團製造所 | 疑案辦探員基地",
+   "category": "arts",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=14592666654991508807",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "arts",
+    "culture"
+   ]
+  },
+  {
+   "id": "tpe-0195",
+   "city": "台北市",
+   "district": "大同區",
+   "name": "3貓小舖-貓咪主題文創商品專賣(中山店)",
+   "category": "culture",
+   "tags": [
+    "有貓"
+   ],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=5736573919633922404",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "culture",
+    "lifestyle"
+   ]
+  },
+  {
+   "id": "tpe-0196",
+   "city": "台北市",
+   "district": "松山區",
+   "name": "緁沛歐日精品店",
+   "category": "lifestyle",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=9038589858042450734",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "lifestyle"
+   ]
+  },
+  {
+   "id": "tpe-0198",
+   "city": "台北市",
+   "district": "萬華區",
+   "name": "木咖 Horoka",
+   "category": "cafe",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=10455374458948957574",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
+  },
+  {
+   "id": "tpe-0199",
+   "city": "台北市",
+   "district": "大同區",
+   "name": "紅玥緬因貓藝廊 Red Moon",
+   "category": "arts",
+   "tags": [
+    "有貓"
+   ],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=4755585404721043639",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "arts"
+   ]
+  },
+  {
+   "id": "tpe-0200",
+   "city": "台北市",
+   "district": "大同區",
+   "name": "嵐瀾咖啡LanLan Coffee (營業時間記得看一下 IG或Threads）",
+   "category": "cafe",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=4233063371110722526",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
+  },
+  {
+   "id": "tpe-0201",
+   "city": "台北市",
+   "district": "大安區",
+   "name": "影心影像工作室",
+   "category": "arts",
+   "tags": [],
+   "mrt": [],
+   "note": "證件照、形象照、全家福、寵物照、老照片修復與沖印，休息日請見FB粉專公告",
+   "mapUrl": "https://www.google.com/maps?cid=17580773369860729009",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "arts",
+    "生活服務"
+   ]
+  },
+  {
+   "id": "tpe-0202",
+   "city": "台北市",
+   "district": "中正區",
+   "name": "啵特地瓜球",
+   "category": "snack",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=13405317593867385571",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "snack"
+   ]
+  },
+  {
+   "id": "tpe-0203",
+   "city": "台北市",
+   "district": "文山區",
+   "name": "德利香雞排",
+   "category": "snack",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=17139784895984453353",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "snack"
+   ]
+  },
+  {
+   "id": "tpe-0204",
+   "city": "台北市",
+   "district": "松山區",
+   "name": "老爹牛肉麵",
+   "category": "meal",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=3887473401787603958",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
+  },
+  {
+   "id": "tpe-0205",
+   "city": "台北市",
+   "district": "大同區",
+   "name": "What’s Life Coffee Roasters（最多四位入內及保持低聲細語勿大聲交談）",
+   "category": "cafe",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=13601394515507261092",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
+  },
+  {
+   "id": "tpe-0206",
+   "city": "台北市",
+   "district": "大安區",
+   "name": "Bonica Pâtisserie & Café",
+   "category": "cafe",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=5542166406954657443",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe",
+    "dessert"
+   ]
+  },
+  {
+   "id": "tpe-0207",
+   "city": "台北市",
+   "district": "中正區",
+   "name": "overthink 餐飲小吃部",
+   "category": "snack",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=1585473288865492442",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "snack",
+    "meal"
+   ]
+  },
+  {
+   "id": "tpe-0208",
+   "city": "台北市",
+   "district": "中山區",
+   "name": "鳳 串燒酒居",
+   "category": "bistro",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=13152731514456779222",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "bistro",
+    "latenight"
+   ]
+  },
+  {
+   "id": "tpe-0209",
+   "city": "台北市",
+   "district": "松山區",
+   "name": "小怪選物 THE WEIRD STUDIO",
+   "category": "lifestyle",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=13545586216125995520",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "lifestyle"
+   ]
+  },
+  {
+   "id": "tpe-0211",
+   "city": "台北市",
+   "district": "文山區",
+   "name": "蘋果咖啡",
+   "category": "cafe",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=1839823124208657663",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
+  },
+  {
+   "id": "tpe-0212",
+   "city": "台北市",
+   "district": "文山區",
+   "name": "金福咖啡 JinfuCoffee",
+   "category": "cafe",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=16358195935583626211",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
+  },
+  {
+   "id": "tpe-0213",
+   "city": "台北市",
+   "district": "文山區",
+   "name": "佇處工作室 atelier_might_place",
+   "category": "culture",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=7925156469636223095",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "culture"
+   ]
+  },
+  {
+   "id": "tpe-0214",
+   "city": "台北市",
+   "district": "文山區",
+   "name": "予人咖啡文山YurenCafe",
+   "category": "cafe",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=17553915882257219177",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
+  },
+  {
+   "id": "tpe-0215",
+   "city": "台北市",
+   "district": "士林區",
+   "name": "呼哇呼哇寵物美容工作室｜皮毛護理｜精緻美容",
+   "category": "other",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=11299273486837060377",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "生活服務"
+   ]
+  },
+  {
+   "id": "tpe-0216",
+   "city": "台北市",
+   "district": "南港區",
+   "name": "Settle Coffee",
+   "category": "cafe",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=4864311045046515178",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
+  },
+  {
+   "id": "tpe-0217",
+   "city": "台北市",
+   "district": "中山區",
+   "name": "屯屯 tūn-tūn Books & Booze",
+   "category": "bookstore",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=11701576427203488622",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "bookstore",
+    "bistro"
+   ]
+  },
+  {
+   "id": "tpe-0218",
+   "city": "台北市",
+   "district": "中山區",
+   "name": "小皮蛋食堂/早午餐/烏龍麵炒泡麵專賣店",
+   "category": "meal",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=9837248983825245877",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
+  },
+  {
+   "id": "tpe-0219",
+   "city": "台北市",
+   "district": "大同區",
+   "name": "樂暢親子共學空間Le Second Floor Kids Studio",
+   "category": "arts",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=6795996535632113418",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "arts"
+   ]
+  },
+  {
+   "id": "tpe-0220",
+   "city": "台北市",
+   "district": "大同區",
+   "name": "丸佳甜品",
+   "category": "dessert",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=4196949372010189092",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "dessert"
+   ]
+  },
+  {
+   "id": "tpe-0221",
+   "city": "台北市",
+   "district": "大同區",
+   "name": "嘎哩咖啡 ｜ GaliGabi (公休時間請看IG及粉專限動）",
+   "category": "cafe",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=359661392875517525",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
+  },
+  {
+   "id": "tpe-0222",
+   "city": "台北市",
+   "district": "文山區",
+   "name": "冰斗喫甜(全預訂制、無內用)",
+   "category": "dessert",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=5815168681609523971",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "dessert"
+   ]
+  },
+  {
+   "id": "tpe-0223",
+   "city": "台北市",
+   "district": "信義區",
+   "name": "營火 Campfire Cafe",
+   "category": "cafe",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=17553985965487787748",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
+  },
+  {
+   "id": "tpe-0224",
+   "city": "台北市",
+   "district": "士林區",
+   "name": "方元命相舘 天母旗艦舘",
+   "category": "other",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=16636717064950418382",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "生活服務"
+   ]
+  },
+  {
+   "id": "tpe-0225",
+   "city": "台北市",
+   "district": "士林區",
+   "name": "BUBU 金屋藏車食堂",
+   "category": "meal",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=15523234748555815760",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
+  },
+  {
+   "id": "tpe-0226",
+   "city": "台北市",
+   "district": "信義區",
+   "name": "Saturn Landing Turkish Coffee(永康店搬遷至市府店）",
+   "category": "cafe",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=10986710367591290561",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
+  },
+  {
+   "id": "tpe-0227",
+   "city": "台北市",
+   "district": "松山區",
+   "name": "一錩印刷事業有限公司",
+   "category": "other",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=10824095921075139455",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "生活服務"
+   ]
+  },
+  {
+   "id": "tpe-0229",
+   "city": "台北市",
+   "district": "松山區",
+   "name": "阿宗素麵線",
+   "category": "snack",
+   "tags": [
+    "素食友善"
+   ],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=14350818297091408455",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "snack"
+   ]
+  },
+  {
+   "id": "tpe-0230",
+   "city": "台北市",
+   "district": "中正區",
+   "name": "沐璿草本護髮",
+   "category": "beauty",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=13800828356938611789",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "beauty"
+   ]
+  },
+  {
+   "id": "tpe-0231",
+   "city": "台北市",
+   "district": "大同區",
+   "name": "從咖啡 Chung coffee(外帶專門店)",
+   "category": "cafe",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=18049039066858323578",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
+  },
+  {
+   "id": "tpe-0232",
+   "city": "台北市",
+   "district": "大安區",
+   "name": "喫上飲/炸雞排/剉冰/麻辣鴨血/手搖",
+   "category": "snack",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=1457525587890256510",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "snack",
+    "dessert"
+   ]
+  },
+  {
+   "id": "tpe-0233",
+   "city": "台北市",
+   "district": "大同區",
+   "name": "喵仔間 Niau-á king",
+   "category": "lifestyle",
+   "tags": [
+    "有貓"
+   ],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=10482457254298053146",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "lifestyle"
+   ]
+  },
+  {
+   "id": "tpe-0234",
+   "city": "台北市",
+   "district": "松山區",
+   "name": "Komuro coffee",
+   "category": "cafe",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=7375627273210644625",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
+  },
+  {
+   "id": "tpe-0235",
+   "city": "台北市",
+   "district": "松山區",
+   "name": "墨西哥女婿燒餅店",
+   "category": "snack",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=3686835264886012083",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "snack"
+   ]
+  },
+  {
+   "id": "tpe-0236",
+   "city": "台北市",
+   "district": "松山區",
+   "name": "蕭家牛雜湯",
+   "category": "snack",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=11419261212413879167",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "snack"
+   ]
+  },
+  {
+   "id": "tpe-0237",
+   "city": "台北市",
+   "district": "松山區",
+   "name": "勝興手工水餃（富錦店）",
+   "category": "meal",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=17964177835905490781",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
+  },
+  {
+   "id": "tpe-0238",
+   "city": "台北市",
+   "district": "大安區",
+   "name": "三san",
+   "category": "cafe",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=8419234339875365309",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
+  },
+  {
+   "id": "tpe-0239",
+   "city": "台北市",
+   "district": "大安區",
+   "name": "墨墨義大利麵 mur-mur pasta",
+   "category": "meal",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=12249753394157291517",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
+  },
+  {
+   "id": "tpe-0240",
+   "city": "台北市",
+   "district": "大同區",
+   "name": "漠視文化影像工作室｜MOSE / IMAGE studio",
+   "category": "arts",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=14403933130827783960",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "arts"
+   ]
+  },
+  {
+   "id": "tpe-0241",
+   "city": "台北市",
+   "district": "中山區",
+   "name": "HiSugar 嗨糖 日式可麗餅 クレープ Crepe",
+   "category": "dessert",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=8229899417484256726",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "dessert"
+   ]
+  },
+  {
+   "id": "tpe-0242",
+   "city": "台北市",
+   "district": "士林區",
+   "name": "宏田紙品有限公司",
+   "category": "other",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=4175637339508327625",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "生活服務"
+   ]
+  },
+  {
+   "id": "tpe-0243",
+   "city": "台北市",
+   "district": "中山區",
+   "name": "貓宅間貓咖啡",
+   "category": "cafe",
+   "tags": [
+    "有貓"
+   ],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=12529662013612052328",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
+  },
+  {
+   "id": "tpe-0244",
+   "city": "台北市",
+   "district": "大安區",
+   "name": "人x人2.0",
+   "category": "bakery",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=3923800456043699772",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "bakery",
+    "cafe"
+   ]
+  },
+  {
+   "id": "tpe-0245",
+   "city": "台北市",
+   "district": "北投區",
+   "name": "艾蔓達髮藝甜點店",
+   "category": "beauty",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=14125335417291940732",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "beauty",
+    "dessert"
+   ]
+  },
+  {
+   "id": "tpe-0246",
+   "city": "台北市",
+   "district": "北投區",
+   "name": "古月芝麻蔥油餅",
+   "category": "snack",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=10841733884715427470",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "snack"
+   ]
+  },
+  {
+   "id": "tpe-0247",
+   "city": "台北市",
+   "district": "北投區",
+   "name": "221食堂",
+   "category": "meal",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=1991761185600084150",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "meal"
+   ]
+  },
+  {
+   "id": "tpe-0248",
+   "city": "台北市",
+   "district": "內湖區",
+   "name": "糕枕無憂Pluffle Patisserie",
+   "category": "dessert",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=6386293843442285923",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "dessert"
+   ]
+  },
+  {
+   "id": "tpe-0249",
+   "city": "台北市",
+   "district": "內湖區",
+   "name": "阿富豆花 東湖本店",
+   "category": "dessert",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=11826874888296625236",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "dessert"
+   ]
+  },
+  {
+   "id": "tpe-0250",
+   "city": "台北市",
+   "district": "松山區",
+   "name": "杉森福甜商行",
+   "category": "dessert",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=3127149024411869312",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "dessert"
+   ]
+  },
+  {
+   "id": "tpe-0252",
+   "city": "台北市",
+   "district": "信義區",
+   "name": "櫻桃屋甜蜜手作",
+   "category": "dessert",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=15874468569282266199",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "dessert"
+   ]
+  },
+  {
+   "id": "tpe-0254",
+   "city": "台北市",
+   "district": "松山區",
+   "name": "Woolloomooloo Fujin",
+   "category": "cafe",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=6737647960895628660",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe",
+    "meal"
+   ]
+  },
+  {
+   "id": "tpe-0255",
+   "city": "台北市",
+   "district": "大安區",
+   "name": "未央咖啡店",
+   "category": "cafe",
+   "tags": [
+    "深夜營業"
+   ],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=17390977962015844857",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
+  },
+  {
+   "id": "tpe-0256",
+   "city": "台北市",
+   "district": "中正區",
+   "name": "鬧咖啡 NOW coffee（無預約服務）",
+   "category": "cafe",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=16315199039740115822",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
+  },
+  {
+   "id": "tpe-0257",
+   "city": "台北市",
+   "district": "大安區",
+   "name": "La Vie Friande 香・甜生活 大安區",
+   "category": "dessert",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=18069543484719678768",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "dessert"
+   ]
+  },
+  {
+   "id": "tpe-0258",
+   "city": "台北市",
+   "district": "中正區",
+   "name": "早秋咖啡 Cafe Macho",
+   "category": "cafe",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=16148179717813685624",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
+  },
+  {
+   "id": "tpe-0259",
+   "city": "台北市",
+   "district": "中山區",
+   "name": "m310 coffeeroom &",
+   "category": "cafe",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=8549293988945751975",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
+  },
+  {
+   "id": "tpe-0260",
+   "city": "台北市",
+   "district": "萬華區",
+   "name": "早初 ZAO CHU Entry Time",
+   "category": "meal",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=1891657175728036231",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "meal",
+    "cafe"
+   ]
+  },
+  {
+   "id": "tpe-0261",
+   "city": "台北市",
+   "district": "北投區",
+   "name": "爐鍋咖啡 Luguo Cafe",
+   "category": "cafe",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=919063991439121266",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
+  },
+  {
+   "id": "tpe-0262",
+   "city": "台北市",
+   "district": "信義區",
+   "name": "鳥咖啡",
+   "category": "cafe",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=16793520985047936626",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
+  },
+  {
+   "id": "tpe-0263",
+   "city": "台北市",
+   "district": "大同區",
+   "name": "角公園咖啡 Triangle Garden Cafe",
+   "category": "cafe",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=12224224723137164461",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
+  },
+  {
+   "id": "tpe-0264",
+   "city": "台北市",
+   "district": "大同區",
+   "name": "生態綠咖啡 OKO cafe",
+   "category": "cafe",
+   "tags": [],
+   "mrt": [],
+   "note": "公平貿易咖啡 & 台灣巧克力",
+   "mapUrl": "https://www.google.com/maps?cid=7037984867820157520",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "cafe"
+   ]
+  },
+  {
+   "id": "tyn-0133",
+   "city": "桃園市",
+   "district": "桃園區",
+   "name": "穩心陪伴工作室（營業日請洽ig公告或官方line）",
+   "category": "other",
+   "tags": [],
+   "mrt": [],
+   "note": "",
+   "mapUrl": "https://www.google.com/maps?cid=6136789163201451908",
+   "status": "approved",
+   "boost_count": 0,
+   "categories": [
+    "生活服務"
+   ]
+  }
+ ]
 }
