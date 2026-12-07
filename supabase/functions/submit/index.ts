@@ -15,7 +15,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 // 預設類型與標籤（與 assets/util.js、資料庫 preset_category_ids()／preset_tags() 一致）
 const CATEGORIES = ["meal", "snack", "cafe", "dessert", "bakery", "bistro", "latenight",
   "bookstore", "culture", "lifestyle", "oldhouse", "arts", "beauty"];
-const TAGS = ["有貓", "寵物友善", "不限時", "有插座", "一人友善", "深夜營業", "素食友善",
+const TAGS = ["有貓", "有狗", "寵物友善", "不限時", "有插座", "一人友善", "深夜營業", "素食友善",
   "早餐", "復古裝潢", "銅板價", "氣氛安靜", "老闆親切", "親子友善"];
 const MAX_CATS = 3;
 const MAX_TAGS = 8;
@@ -244,6 +244,8 @@ Deno.serve(async (req) => {
     if (tags.some((t) => !TAGS.includes(t) && !validCustom(t, 2, 12))) return bad("tags");
     const customText = [...categories.filter((c) => !CATEGORIES.includes(c)), ...tags.filter((t) => !TAGS.includes(t))].join(" ");
     if (customText && checkWords(customText).level !== "ok") return reply({ error: "PROFANITY" }, 422);
+    // 店名與推薦原因：命中嚴重違禁詞直接攔截（輕微的仍交給人工審核）
+    if (checkWords(name).level === "block" || checkWords(reason).level === "block") return reply({ error: "PROFANITY" }, 422);
     const category = categories.find((c) => CATEGORIES.includes(c)) ?? "other";
     if (mapUrl.length > 500 || !isGoogleMapsUrl(mapUrl)) return reply({ error: "BAD_MAP_URL", field: "mapUrl" }, 400);
     if (charLen(reason) < 15 || charLen(reason) > 500) return bad("reason");
@@ -261,16 +263,23 @@ Deno.serve(async (req) => {
       if (sourceUrl.length > 500 || sourceLvl === "invalid") return reply({ error: "BAD_SOURCE_URL", field: "sourceUrl" }, 400);
     }
 
+    // 每日上限：先檢查，已達上限就不必再跑後面的重複比對查詢（寫入時資料庫觸發器仍會再擋一次）
+    const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
+    const { count, error: cntErr } = await admin.from("submissions").select("id", { count: "exact", head: true })
+      .eq("user_id", user.id).gte("created_at", since);
+    if (cntErr) throw cntErr;
+    if ((count ?? 0) >= DAILY_LIMIT) return reply({ error: "DAILY_LIMIT" }, 429);
+
     // 7. 重複檢查（已上架店家）
     const force = body.forceDifferent === true;
     let dupShop: { id: string; name: string; city: string; district: string } | null = null;
 
-    // 7a. Google Maps 連結相同
+    // 7a. Google Maps 連結相同（只比對同縣市的上架店家，不必掃描全台）
     const key = mapKey(mapUrl);
     if (key) {
       for (let from = 0; ; from += 1000) {
         const { data: rows, error } = await admin.from("shops").select("id, name, city, district, map_url")
-          .eq("status", "approved").neq("map_url", "").order("id").range(from, from + 999);
+          .eq("status", "approved").eq("city", city).neq("map_url", "").order("id").range(from, from + 999);
         if (error) throw error;
         const hit = (rows ?? []).find((r: { map_url: string }) => mapKey(r.map_url) === key);
         if (hit) { dupShop = { id: hit.id, name: hit.name, city: hit.city, district: hit.district }; break; }
@@ -287,12 +296,6 @@ Deno.serve(async (req) => {
       dupShop ||= { id: nameHit.ref, name: nameHit.name, city, district };
       if (!force) return reply({ error: "DUPLICATE", shop: dupShop }, 409);
     }
-
-    // 每日上限
-    const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
-    const { count } = await admin.from("submissions").select("id", { count: "exact", head: true })
-      .eq("user_id", user.id).gte("created_at", since);
-    if ((count ?? 0) >= DAILY_LIMIT) return reply({ error: "DAILY_LIMIT" }, 429);
 
     const { error: insErr } = await admin.from("submissions").insert({
       user_id: user.id, user_email: user.email ?? null,

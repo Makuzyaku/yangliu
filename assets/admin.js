@@ -104,9 +104,6 @@ async function start() {
   if (!isAdmin) {
     main.innerHTML = panel(`<h2 class="h2">這個帳號不是管理員</h2>
       <p>目前登入：<b>${esc(user.email || '')}</b></p>
-      <p>如果這是你的管理員帳號，請到 Supabase → SQL Editor 執行下面這行，再重新整理本頁：</p>
-      <pre class="result">insert into public.admins (user_id, email)
-values ('${esc(user.id)}', '${esc(user.email || '')}');</pre>
       <button class="btn" id="logoutBtn">登出</button>`);
     main.querySelector('#logoutBtn').onclick = async () => { await client.auth.signOut(); location.reload(); };
     return;
@@ -482,32 +479,67 @@ async function renderReports(body) {
 
 // ---------- 店家管理 ----------
 
+const SHOP_PAGE = 40;
+
+// 搜尋列只在進入分頁時建立一次；之後搜尋、切換篩選只重繪 #shopList，不會重建 #shopQ（避免打斷輸入法組字）
 function renderShops(body) {
-  const k = nameKey(shopQuery);
-  let list = shops;
-  const noCoord = (s) => s.lat === null || s.lat === undefined;
-  if (shopFilter === 'review') list = list.filter((s) => s.review_note);
-  else if (shopFilter === 'nocoord') list = list.filter((s) => s.status === 'approved' && noCoord(s));
-  else if (shopFilter !== 'all') list = list.filter((s) => s.status === shopFilter);
-  const noCoordN = shops.filter((s) => s.status === 'approved' && noCoord(s)).length;
-  if (k) list = list.filter((s) => nameKey(`${s.name}${s.city}${s.district}${s.id}${(s.tags || []).join('')}`).includes(k));
-  const shown = list.slice(0, 40);
+  // 智慧預設：沒有待確認的店家時，不要停在「待確認」而顯示 0 間
+  if (shopFilter === 'review' && !shops.some((s) => s.review_note)) shopFilter = 'approved';
 
   body.innerHTML = panel(`
     <div class="row">
-      <input id="shopQ" type="search" placeholder="搜尋店名、區、id…" value="${esc(shopQuery)}" style="flex:2 1 200px">
-      <select id="shopF">
-        <option value="review" ${shopFilter === 'review' ? 'selected' : ''}>⚠️ 待確認</option>
-        <option value="all" ${shopFilter === 'all' ? 'selected' : ''}>全部</option>
-        <option value="approved" ${shopFilter === 'approved' ? 'selected' : ''}>上架中</option>
-        <option value="closed" ${shopFilter === 'closed' ? 'selected' : ''}>已歇業</option>
-        <option value="hidden" ${shopFilter === 'hidden' ? 'selected' : ''}>已下架</option>
-        <option value="nocoord" ${shopFilter === 'nocoord' ? 'selected' : ''}>📍 缺少座標</option>
+      <input id="shopQ" type="search" placeholder="搜尋店名、區、id…" autocomplete="off" value="${esc(shopQuery)}" style="flex:2 1 200px">
+      <select id="shopF" aria-label="篩選">
+        <option value="review">⚠️ 待確認</option>
+        <option value="all">全部</option>
+        <option value="approved">上架中</option>
+        <option value="closed">已歇業</option>
+        <option value="hidden">已下架</option>
+        <option value="nocoord">📍 缺少座標</option>
       </select>
-      <button type="button" class="chip${shopFilter === 'nocoord' ? ' on' : ''}" id="noCoordBtn">📍 缺少座標（${noCoordN}）</button>
+      <button type="button" class="chip" id="noCoordBtn">📍 缺少座標</button>
     </div>
-    <p class="hint">共 ${list.length} 間${list.length > shown.length ? `，顯示前 ${shown.length} 間（請用搜尋縮小範圍）` : ''}</p>
-    ${shown.map((s) => `<div class="admin-item" data-id="${esc(s.id)}">
+    <p class="hint" id="shopCount"></p>
+    <div id="shopList"></div>`);
+
+  const q = body.querySelector('#shopQ');
+  let t;
+  let composing = false;
+  const search = () => {
+    clearTimeout(t);
+    t = setTimeout(() => {
+      if (composing) return;
+      shopQuery = q.value;
+      renderShopList(body);
+    }, 250);
+  };
+  q.addEventListener('compositionstart', () => { composing = true; clearTimeout(t); });
+  q.addEventListener('compositionend', () => { composing = false; search(); });
+  q.addEventListener('input', (e) => { if (composing || e.isComposing) return; search(); });
+  body.querySelector('#shopF').onchange = (e) => { shopFilter = e.target.value; renderShopList(body); };
+  body.querySelector('#noCoordBtn').onclick = () => { shopFilter = shopFilter === 'nocoord' ? 'all' : 'nocoord'; renderShopList(body); };
+  renderShopList(body);
+}
+
+function renderShopList(body) {
+  const k = nameKey(shopQuery);
+  const noCoord = (s) => s.lat === null || s.lat === undefined;
+  let list = shops;
+  if (shopFilter === 'review') list = list.filter((s) => s.review_note);
+  else if (shopFilter === 'nocoord') list = list.filter((s) => s.status === 'approved' && noCoord(s));
+  else if (shopFilter !== 'all') list = list.filter((s) => s.status === shopFilter);
+  if (k) list = list.filter((s) => nameKey(`${s.name}${s.city}${s.district}${s.id}${(s.tags || []).join('')}`).includes(k));
+  const shown = list.slice(0, SHOP_PAGE);
+  const noCoordN = shops.filter((s) => s.status === 'approved' && noCoord(s)).length;
+
+  body.querySelector('#shopF').value = shopFilter;
+  const ncBtn = body.querySelector('#noCoordBtn');
+  ncBtn.textContent = `📍 缺少座標（${noCoordN}）`;
+  ncBtn.classList.toggle('on', shopFilter === 'nocoord');
+  body.querySelector('#shopCount').textContent = `共 ${list.length} 間${list.length > shown.length ? `，顯示前 ${shown.length} 間（請用搜尋縮小範圍）` : ''}`;
+
+  const box = body.querySelector('#shopList');
+  box.innerHTML = shown.map((s) => `<div class="admin-item" data-id="${esc(s.id)}">
       <div class="row between"><b>${esc(s.name)}</b><span class="mono small muted">${esc(s.id)}・🌊${s.boost_count}</span></div>
       ${s.review_note ? `<p class="dup-box warn">⚠️ ${esc(s.review_note)}
         <label class="check"><input type="checkbox" name="clear_review"> 已確認，清除這則提醒</label></p>` : ''}
@@ -526,15 +558,9 @@ function renderShops(body) {
         </select></label>
       </div>
       <div class="btn-row"><button class="btn primary small" data-a="save">💾 儲存</button></div>
-    </div>`).join('') || '<p class="empty">沒有符合的店家</p>'}`);
+    </div>`).join('') || '<p class="empty">沒有符合的店家</p>';
 
-  const q = body.querySelector('#shopQ');
-  let t;
-  q.oninput = () => { clearTimeout(t); t = setTimeout(() => { shopQuery = q.value; renderShops(body); body.querySelector('#shopQ').focus(); }, 250); };
-  body.querySelector('#shopF').onchange = (e) => { shopFilter = e.target.value; renderShops(body); };
-  body.querySelector('#noCoordBtn').onclick = () => { shopFilter = shopFilter === 'nocoord' ? 'all' : 'nocoord'; renderShops(body); };
-
-  body.querySelectorAll('.admin-item').forEach((item) => {
+  box.querySelectorAll('.admin-item').forEach((item) => {
     bindCoordFields(item);
     const val = (n) => item.querySelector(`[name="${n}"]`).value.trim();
     item.querySelector('[data-a="save"]').onclick = async (e) => {
@@ -554,11 +580,13 @@ function renderShops(body) {
       if (clear?.checked) patch.review_note = null;
       btn.disabled = true;
       try {
-        const { error } = await client.from('shops').update(patch).eq('id', item.dataset.id);
+        // 只更新這一筆，並取回資料庫處理後的結果（例如觸發器同步的 category），不再重撈全站店家
+        const { data, error } = await client.from('shops').update(patch).eq('id', item.dataset.id).select().maybeSingle();
         if (error) throw new Error(error.code === '23505' ? 'DUPLICATE' : error.message);
+        const target = shops.find((x) => x.id === item.dataset.id);
+        if (target) Object.assign(target, patch, data && !Array.isArray(data) ? data : {});
         toast('已儲存');
-        await loadShops();
-        renderShops(body);
+        renderShopList(body);
       } catch (err) {
         toast(errText(err), 3200);
         btn.disabled = false;
@@ -853,7 +881,8 @@ function renderImport(body) {
       lat: s.lat ?? null, lng: s.lng ?? null,
     }));
     const snap = { ...base, updatedAt: new Date().toISOString().slice(0, 10), shops: approved };
-    downloadBlob(new Blob([JSON.stringify(snap, null, 1)], { type: 'application/json' }), 'shops.json');
+    // 單行壓縮輸出，減少檔案體積
+    downloadBlob(new Blob([JSON.stringify(snap)], { type: 'application/json' }), 'shops.json');
   };
 }
 

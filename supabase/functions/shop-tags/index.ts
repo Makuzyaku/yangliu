@@ -11,7 +11,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 
 // 預設標籤白名單（與 assets/util.js 的 TAGS、資料庫 preset_tags() 一致）
 const PRESET_TAGS = [
-  "有貓", "寵物友善", "不限時", "有插座", "一人友善", "深夜營業", "素食友善",
+  "有貓", "有狗", "寵物友善", "不限時", "有插座", "一人友善", "深夜營業", "素食友善",
   "早餐", "復古裝潢", "銅板價", "氣氛安靜", "老闆親切", "親子友善",
 ];
 const MAX_ADD_PER_REQUEST = 5;

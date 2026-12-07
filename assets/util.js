@@ -45,7 +45,8 @@ export function toCategoryValue(text) {
 // 預設特色標籤
 export const TAGS = [
   { id: '有貓', emoji: '🐱' },
-  { id: '寵物友善', emoji: '🐶' },
+  { id: '有狗', emoji: '🐶' },
+  { id: '寵物友善', emoji: '🐾' },
   { id: '不限時', emoji: '⏳' },
   { id: '有插座', emoji: '🔌' },
   { id: '一人友善', emoji: '🧍' },

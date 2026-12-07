@@ -21,6 +21,7 @@ const $ = (s, el = document) => el.querySelector(s);
 const VIEWS = ['explore', 'random', 'wall', 'submit', 'shared'];
 const PAGE = 40;
 
+let qComposing = false; // 搜尋框是否正在輸入法組字中
 const state = {
   shops: [],
   byId: new Map(),
@@ -276,7 +277,9 @@ function buildExploreControls() {
   $('#pocketShareBtn').hidden = !state.f.fav;
   $('#favToggle').setAttribute('aria-pressed', state.f.fav);
   $('#sortSel').value = state.f.sort;
-  if ($('#q').value !== state.f.q) $('#q').value = state.f.q;
+  // 使用者正在輸入（尤其是注音、倉頡組字中）時不覆寫搜尋框，避免打斷輸入法
+  const q = $('#q');
+  if (!qComposing && document.activeElement !== q && q.value !== state.f.q) q.value = state.f.q;
 }
 
 const LEGEND = `<div class="map-legend mono small"><span class="lg lv0"></span>0 間 <span class="lg lv1"></span>1–2 間 <span class="lg lv2"></span>3 間以上<span class="lg-note">（已登陸）</span></div>`;
@@ -414,15 +417,21 @@ function setFilter(patch, { resetLimit = true } = {}) {
 
 function bindExplore() {
   let t;
-  $('#q').addEventListener('input', (e) => {
+  const q = $('#q');
+  const runSearch = () => {
     clearTimeout(t);
     t = setTimeout(() => {
-      state.f.q = e.target.value.trim();
+      if (qComposing) return;
+      state.f.q = q.value.trim();
       state.limit = PAGE;
       writeURL();
       renderList();
     }, 150);
-  });
+  };
+  // 注音、倉頡等輸入法組字期間不搜尋，組字完成後才搜尋
+  q.addEventListener('compositionstart', () => { qComposing = true; clearTimeout(t); });
+  q.addEventListener('compositionend', () => { qComposing = false; runSearch(); });
+  q.addEventListener('input', (e) => { if (qComposing || e.isComposing) return; runSearch(); });
   $('#citySel').onchange = (e) => setFilter({ city: e.target.value, district: '' });
   $('#mrtSel').onchange = (e) => setFilter({ mrt: e.target.value });
   $('#sortSel').onchange = (e) => setFilter({ sort: e.target.value });
