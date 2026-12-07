@@ -54,9 +54,12 @@ jobs:
           echo "資料庫目前上架 $total 間"
           if [ "$total" -lt 1 ]; then echo "沒有讀到資料，這次不更新快照"; exit 0; fi
 
-          jq --slurpfile rows all.json --arg d "$(TZ=Asia/Taipei date +%F)" \
+          # 輸出單行壓縮 JSON（-c），減少檔案體積、加快手機首次載入
+          jq -c --slurpfile rows all.json --arg d "$(TZ=Asia/Taipei date +%F)" \
             '.shops = $rows[0] | .updatedAt = $d' data/shops.json > new.json
-          if jq -e --slurpfile b new.json \
+          # 舊檔還是多行縮排格式時，即使店家沒變也改寫一次成壓縮格式
+          lines=$(wc -l < data/shops.json)
+          if [ "$lines" -le 1 ] && jq -e --slurpfile b new.json \
                '(.shops | map(del(.boost_count))) == ($b[0].shops | map(del(.boost_count)))' data/shops.json > /dev/null; then
             echo "店家沒有變動"
             rm new.json
