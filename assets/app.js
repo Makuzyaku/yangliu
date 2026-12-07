@@ -15,6 +15,7 @@ import { TW_REGIONS, DISTRICTS, CITY_LIST } from './taiwan-districts.js';
 import { openFeedback, bindAdminEgg } from './feedback.js';
 import { renderRandom } from './random.js';
 import { renderWall } from './ribbons.js';
+import { initFontScale } from './fontscale.js';
 import { renderSubmit, openReport } from './submit.js';
 import { exportCertificate, exportSticker, bindImageDialog } from './canvas.js';
 
@@ -655,6 +656,7 @@ async function init() {
   $('#feedbackBtn').onclick = () => openFeedback();
   bindAdminEgg($('#coordsEgg'));
   $('#themeBtn').onclick = () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+  initFontScale($('#fsBtn'));
   store.onChange(() => {
     renderProgress();
     if (state.view !== 'submit') renderView();

@@ -3,6 +3,7 @@
 
 import { initMarquees } from './marquee.js';
 import { initRibbonBackground } from './ribbon-bg.js';
+import { initFontScale } from './fontscale.js';
 import { CATEGORIES, CAT, catInfo, toCategoryValue, PRESET_TAG_SET, MAX_CATS, validCustom, mapKey, linkKey, platformOf, PLATFORM_LABEL, coordsFromMapUrl, bindLatLngInputs, readLatLng, inTaiwan, esc, nameKey, normCity, mapsUrl, toast, downloadBlob, isGoogleMapsUrl, sourceLevel, virusTotalUrl } from './util.js';
 import { sbEnabled, getClient, errText } from './sb.js';
 
@@ -53,6 +54,7 @@ document.addEventListener('click', async (e) => {
 function fillMarquees() {
   initMarquees();
   initRibbonBackground();
+  initFontScale(document.getElementById('fsBtn'));
 }
 
 async function loadShops() {

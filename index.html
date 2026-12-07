@@ -3,6 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <script>
+    /* 在載入 CSS 前先套用深淺色與字體大小，重新整理時不閃爍 */
+    try {
+      var t = localStorage.getItem('yangliu:theme');
+      var fs = localStorage.getItem('yangliu_font_scale');
+      if (fs === 'sm' || fs === 'lg' || fs === 'xl') document.documentElement.dataset.fontScale = fs;
+      if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  </script>
   <title>洋流航圖｜台派友善店家・吃喝玩樂航海指南</title>
   <meta name="description" content="找台派友善的咖啡廳、小吃、甜點、書店與選物店。依行政區與類型篩選、隨機靠岸、半日散步、收集洋流飄帶。">
   <meta name="theme-color" content="#E84A1B">
@@ -19,12 +28,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@400;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/style.css">
-  <script>
-    try {
-      var t = localStorage.getItem('yangliu:theme');
-      if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t;
-    } catch (e) {}
-  </script>
 </head>
 <body>
   <a class="skip" href="#main">跳到主要內容</a>
@@ -43,6 +46,7 @@
       <div class="titlebar-side">
         <span class="coords mono">25.0375°N<br>121.5644°E</span>
         <button id="acctBtn" class="acct-btn" type="button" hidden>登入</button>
+        <span class="fs-wrap"><button id="fsBtn" class="btn icon fs-btn" type="button" aria-label="介面字體大小">Aa</button></span>
         <button id="themeBtn" class="btn icon" type="button" aria-label="切換淺色／深色模式">🌗</button>
       </div>
     </div>

@@ -3,6 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <script>
+    /* 在載入 CSS 前先套用深淺色與字體大小，重新整理時不閃爍 */
+    try {
+      var t = localStorage.getItem('yangliu:theme');
+      var fs = localStorage.getItem('yangliu_font_scale');
+      if (fs === 'sm' || fs === 'lg' || fs === 'xl') document.documentElement.dataset.fontScale = fs;
+      if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  </script>
   <meta name="robots" content="noindex, nofollow">
   <title>洋流航圖・管理員後台</title>
   <link rel="icon" href="favicon.ico" sizes="32x32">
@@ -12,12 +21,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@400;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/style.css">
-  <script>
-    try {
-      var t = localStorage.getItem('yangliu:theme');
-      if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t;
-    } catch (e) {}
-  </script>
   <style>body { padding-bottom: 40px; }</style>
 </head>
 <body>
@@ -33,6 +36,7 @@
       <div class="titlebar-side">
         <button id="rbBgBtn" class="btn small" type="button" aria-pressed="true" title="後台背景的飄帶跑馬燈">🎀 飄帶：開</button>
         <button id="rbViewBtn" class="btn small" type="button">👀 純欣賞</button>
+        <span class="fs-wrap"><button id="fsBtn" class="btn small fs-btn" type="button" aria-label="介面字體大小">Aa</button></span>
         <a class="btn small" href="./">← 回前台</a>
       </div>
     </div>
