@@ -176,7 +176,8 @@ function readURL() {
   f.q = p.get('q') || '';
   f.fav = p.get('fav') === '1';
   f.unl = p.get('unl') === '1';
-  f.mode = ['online', 'physical'].includes(p.get('m')) ? p.get('m') : 'all';
+  // 店家種類（全部／實體店／線上店家）不記憶：每次載入一律從「全部」開始
+  f.mode = 'all';
   f.sort = p.get('sort') === 'boost' ? 'boost' : '';
   if (VIEWS.includes(p.get('view')) && p.get('view') !== 'shared') state.view = p.get('view');
   if (state.shared) state.view = 'shared';
@@ -198,7 +199,6 @@ function urlFor(view = state.view) {
   if (f.q) p.set('q', f.q);
   if (f.fav) p.set('fav', '1');
   if (f.unl) p.set('unl', '1');
-  if (f.mode !== 'all') p.set('m', f.mode);
   if (f.sort) p.set('sort', f.sort);
   if (view !== 'explore') p.set('view', view);
   const qs = p.toString();
