@@ -637,7 +637,7 @@ document.addEventListener('click', (e) => {
 
 function applyTheme(t) {
   document.documentElement.dataset.theme = t;
-  $('meta[name="theme-color"]').content = t === 'dark' ? '#0D1F3C' : '#E84A27';
+  $('meta[name="theme-color"]').content = t === 'dark' ? '#0D131A' : '#E84A1B';
   try { localStorage.setItem('yangliu:theme', t); } catch { /* ignore */ }
 }
 
@@ -655,6 +655,8 @@ async function init() {
   document.querySelectorAll('[data-nav]').forEach((b) => { b.onclick = () => showView(b.dataset.nav); });
   $('#feedbackBtn').onclick = () => openFeedback();
   bindAdminEgg($('#coordsEgg'));
+  // 開啟時依目前主題設定瀏覽器頂欄顏色（夜間為深夜黑潮色）
+  $('meta[name="theme-color"]').content = document.documentElement.dataset.theme === 'dark' ? '#0D131A' : '#E84A1B';
   $('#themeBtn').onclick = () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
   initFontScale($('#fsBtn'));
   store.onChange(() => {
