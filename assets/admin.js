@@ -4,7 +4,8 @@
 import { initMarquees } from './marquee.js';
 import { initRibbonBackground } from './ribbon-bg.js';
 import { initFontScale } from './fontscale.js';
-import { CATEGORIES, CAT, catInfo, toCategoryValue, PRESET_TAG_SET, MAX_CATS, validCustom, mapKey, linkKey, platformOf, PLATFORM_LABEL, coordsFromMapUrl, bindLatLngInputs, readLatLng, inTaiwan, esc, nameKey, normCity, mapsUrl, toast, downloadBlob, isGoogleMapsUrl, sourceLevel, virusTotalUrl } from './util.js';
+import { mountMultiSelect, mountRegionSelect } from './multiselect.js';
+import { TAGS, REPORT_ISSUES, parseReportDetail, CATEGORIES, CAT, catInfo, toCategoryValue, PRESET_TAG_SET, MAX_CATS, validCustom, mapKey, linkKey, platformOf, PLATFORM_LABEL, coordsFromMapUrl, bindLatLngInputs, readLatLng, inTaiwan, esc, nameKey, normCity, mapsUrl, toast, downloadBlob, isGoogleMapsUrl, sourceLevel, virusTotalUrl } from './util.js';
 import { sbEnabled, getClient, errText } from './sb.js';
 
 const main = document.getElementById('adminMain');
@@ -158,6 +159,52 @@ function textToCats(text) {
   if (bad) throw new Error(`自訂類型「${bad}」需要 2～10 字，且不能有特殊符號`);
   return cats;
 }
+// ---------- 下拉式欄位（店家管理、回報原地修改共用） ----------
+const CAT_OPTIONS = CATEGORIES.map((c) => ({ value: c.id, label: `${c.emoji} ${c.label}` }));
+const TAG_OPTIONS = TAGS.map((t) => ({ value: t.id, label: `${t.emoji} ${t.id}` }));
+const shopCats = (s) => (s.categories?.length ? s.categories : [s.category]).filter((c) => c && c !== 'other');
+
+// 依容器裡的 data-f 掛上對應元件：region 縣市＋行政區、cats 類型（最多 3）、tags 標籤
+function mountShopFields(root, s) {
+  root.querySelectorAll('[data-f="region"]').forEach((el) => mountRegionSelect(el, { city: s.city, district: s.district }));
+  root.querySelectorAll('[data-f="cats"]').forEach((el) => mountMultiSelect(el, {
+    options: CAT_OPTIONS, selected: shopCats(s), max: MAX_CATS, label: '類型', placeholder: '請至少選一個類型',
+  }));
+  root.querySelectorAll('[data-f="tags"]').forEach((el) => mountMultiSelect(el, {
+    options: TAG_OPTIONS, selected: s.tags || [], label: '標籤', placeholder: '沒有標籤',
+  }));
+}
+
+// 讀出 root 內「看得到」的下拉欄位；不合法時丟出錯誤訊息
+function readShopFields(root) {
+  const patch = {};
+  const visible = (el) => el && !el.closest('[hidden]');
+  const region = root.querySelector('[data-f="region"]');
+  if (visible(region)) {
+    const { city, district } = region.regionApi.value;
+    if (!city || !district) throw new Error('請選擇縣市與行政區');
+    patch.city = normCity(city);
+    patch.district = district;
+  }
+  const cats = root.querySelector('[data-f="cats"]');
+  if (visible(cats)) {
+    const v = cats.msApi.value;
+    if (!v.length) throw new Error('請至少選一個類型');
+    patch.categories = v.slice(0, MAX_CATS);
+  }
+  const tags = root.querySelector('[data-f="tags"]');
+  if (visible(tags)) patch.tags = tags.msApi.value;
+  return patch;
+}
+
+// 只更新一筆店家並取回資料庫處理後的結果，同步記憶體裡的 shops
+async function saveShop(id, patch) {
+  const { data, error } = await client.from('shops').update(patch).eq('id', id).select().maybeSingle();
+  if (error) throw new Error(error.code === '23505' ? 'DUPLICATE' : error.message);
+  const target = shops.find((x) => x.id === id);
+  if (target) Object.assign(target, patch, data && !Array.isArray(data) ? data : {});
+}
+
 const CAT_HINT = `預設類型：${CATEGORIES.map((c) => c.label).join('、')}；其他文字會成為自訂類型`;
 // 顯示類型／標籤，自訂的加上「自訂」標記
 const catBadges = (cats) => (cats || []).map((c) => { const ci = catInfo(c); return `<span class="pill cat${ci.custom ? ' custom' : ''}">${ci.emoji} ${esc(ci.label)}${ci.custom ? ' <small>自訂</small>' : ''}</span>`; }).join(' ');
@@ -426,49 +473,130 @@ async function renderPending(body) {
 // ---------- 回報 ----------
 
 const KIND_TEXT = { closed: '🚪 歇業／搬遷', wrong: '✏️ 資訊有誤', other: '💬 其他' };
+const ISSUE = Object.fromEntries(REPORT_ISSUES.map((i) => [i.code, i]));
+// 可以原地修改的問題 → 對應的欄位
+const EDITABLE = ['category', 'tags', 'area', 'name', 'map', 'note'];
+const QUICK_LABEL = { category: '類型', tags: '標籤', area: '縣市／行政區', name: '店名', map: '地圖／座標', note: '備註' };
+
+function issueEditor(code, s, open) {
+  const hid = open ? '' : ' hidden';
+  if (code === 'category') return `<div class="fix-field" data-fix="category"${hid}><div data-f="cats"></div></div>`;
+  if (code === 'tags') return `<div class="fix-field" data-fix="tags"${hid}><div data-f="tags"></div></div>`;
+  if (code === 'area') return `<div class="fix-field" data-fix="area"${hid}><div data-f="region"></div></div>`;
+  if (code === 'name') return `<div class="fix-field" data-fix="name"${hid}><label>店名<input name="name" value="${esc(s.name)}"></label></div>`;
+  if (code === 'map') return `<div class="fix-field" data-fix="map"${hid}><label>地圖連結<input name="map_url" value="${esc(s.map_url)}"></label>
+      <div class="admin-grid">${coordFieldsHTML(`r-${esc(s.id)}-${Math.random().toString(36).slice(2, 7)}`, s.lat, s.lng)}</div></div>`;
+  if (code === 'note') return `<div class="fix-field" data-fix="note"${hid}><label>前台備註<input name="note" value="${esc(s.note)}"></label></div>`;
+  return '';
+}
 
 async function renderReports(body) {
   const { data, error } = await client.from('reports').select('*').eq('status', 'open').order('created_at');
   if (error) { body.innerHTML = panel(`<p>${esc(errText(error))}</p>`); return; }
   if (!data.length) { body.innerHTML = panel('<p class="empty">目前沒有待處理的回報 🎉</p>'); return; }
-  const byShop = new Map(shops.map((s) => [s.id, s]));
+  const byShop = new Map(shops.map((x) => [x.id, x]));
   const countByShop = data.reduce((m, r) => m.set(r.shop_id, (m.get(r.shop_id) || 0) + 1), new Map());
 
   body.innerHTML = panel(data.map((r) => {
     const s = byShop.get(r.shop_id);
-    return `<div class="admin-item" data-id="${r.id}" data-shop="${esc(r.shop_id)}">
+    const parsed = parseReportDetail(r.detail);
+    // 舊格式：歇業回報視為「已歇業」，其他（資訊有誤／其他）提供快速修改按鈕
+    const issues = parsed.legacy ? (r.kind === 'closed' ? ['closed'] : []) : parsed.issues;
+    const legacyEdit = parsed.legacy && r.kind !== 'closed';
+    const wanted = issues.filter((c) => EDITABLE.includes(c));
+    const editors = !s ? '' : legacyEdit
+      ? EDITABLE.map((c) => issueEditor(c, s, false)).join('')
+      : wanted.map((c) => issueEditor(c, s, true)).join('');
+    const issueChips = issues.length
+      ? issues.map((c) => `<span class="badge${c === 'closed' ? ' warn' : ''}">${ISSUE[c].emoji} ${esc(ISSUE[c].label)}</span>`).join(' ')
+      : `${KIND_TEXT[r.kind] || esc(r.kind)}<span class="muted small">（舊格式回報）</span>`;
+    return `<div class="admin-item report-item" data-id="${r.id}" data-shop="${esc(r.shop_id)}">
       <div class="row between"><b>${esc(s?.name || r.shop_id)}</b>
         <span class="mono small muted">${fmtDate(r.created_at)}</span></div>
       <dl>
-        <dt>店家</dt><dd>${s ? `${esc(s.city)}${esc(s.district)}・${esc(s.status)}・<a href="${esc(mapsUrl({ ...s, mapUrl: s.map_url }))}" target="_blank" rel="noopener">地圖 ↗</a>` : '已刪除'}</dd>
-        <dt>類型</dt><dd>${KIND_TEXT[r.kind] || esc(r.kind)} ${countByShop.get(r.shop_id) > 1 ? `<span class="badge">此店共 ${countByShop.get(r.shop_id)} 筆回報</span>` : ''}</dd>
-        <dt>說明</dt><dd>${esc(r.detail) || '（無）'}</dd>
+        <dt>店家</dt><dd>${s ? `${esc(s.city)}${esc(s.district)}・${esc(s.status)}・${esc(shopCats(s).map((c) => catInfo(c).label).join('、'))}・<a href="${esc(mapsUrl({ ...s, mapUrl: s.map_url }))}" target="_blank" rel="noopener">地圖 ↗</a>` : '已刪除'}</dd>
+        <dt>問題</dt><dd class="issue-chips">${issueChips} ${countByShop.get(r.shop_id) > 1 ? `<span class="badge">此店共 ${countByShop.get(r.shop_id)} 筆回報</span>` : ''}</dd>
+        <dt>說明</dt><dd>${esc(parsed.note) || '（無）'}</dd>
       </dl>
+      ${legacyEdit && s ? `<div class="quick-fix" role="group" aria-label="快速修改欄位">
+          <span class="small muted">快速修改欄位：</span>
+          ${EDITABLE.map((c) => `<button type="button" class="chip small" data-quick="${c}" aria-pressed="false">${QUICK_LABEL[c]}</button>`).join('')}
+        </div>` : ''}
+      ${editors ? `<div class="fix-box">${editors}</div>` : ''}
       <div class="btn-row">
+        ${editors ? `<button class="btn primary" data-a="fix"${legacyEdit ? ' disabled' : ''}>💾 儲存修改並標記已處理</button>` : ''}
         <button class="btn danger" data-a="close">🚪 確認歇業（下架）</button>
-        <button class="btn" data-a="resolved">✅ 已修正／已處理</button>
+        <button class="btn" data-a="resolved">✅ 僅標記已處理</button>
         <button class="btn ghost" data-a="dismissed">忽略</button>
       </div>
     </div>`;
   }).join(''));
 
-  body.querySelectorAll('.admin-item').forEach((item) => {
+  body.querySelectorAll('.report-item').forEach((item) => {
+    const s = byShop.get(item.dataset.shop);
+    if (s) {
+      mountShopFields(item, s);
+      item.querySelectorAll('.fix-field[data-fix="map"]').forEach((f) => bindCoordFields(f));
+    }
+    const fixBtn = item.querySelector('[data-a="fix"]');
+    // 舊格式回報：點欄位按鈕展開／收合對應的修改欄位
+    item.querySelectorAll('[data-quick]').forEach((q) => {
+      q.onclick = () => {
+        const f = item.querySelector(`.fix-field[data-fix="${q.dataset.quick}"]`);
+        f.hidden = !f.hidden;
+        q.classList.toggle('on', !f.hidden);
+        q.setAttribute('aria-pressed', String(!f.hidden));
+        if (fixBtn) fixBtn.disabled = !item.querySelector('.fix-field:not([hidden])');
+      };
+    });
+    const markReport = async (status, byShopId = false) => {
+      const { error } = await client.from('reports').update({ status })
+        .eq(byShopId ? 'shop_id' : 'id', byShopId ? item.dataset.shop : Number(item.dataset.id))
+        .eq('status', 'open');
+      if (error) throw error;
+    };
     item.querySelectorAll('[data-a]').forEach((btn) => {
       btn.onclick = async () => {
         const a = btn.dataset.a;
         if (a === 'close' && !confirm('確定把這間店標記為歇業？前台將不再顯示（資料仍保留）。')) return;
+        let patch = null;
+        if (a === 'fix') {
+          try {
+            patch = readShopFields(item);
+            const open = (code) => item.querySelector(`.fix-field[data-fix="${code}"]:not([hidden])`);
+            if (open('name')) {
+              const v = open('name').querySelector('[name="name"]').value.trim();
+              if (!v) throw new Error('店名不能空白');
+              patch.name = v;
+            }
+            if (open('note')) patch.note = open('note').querySelector('[name="note"]').value.trim();
+            if (open('map')) {
+              const f = open('map');
+              patch.map_url = f.querySelector('[name="map_url"]').value.trim();
+              const c = readCoords(f);
+              patch.lat = c.lat;
+              patch.lng = c.lng;
+            }
+            if (!Object.keys(patch).length) throw new Error('沒有要修改的欄位');
+          } catch (err) { toast(err.message, 3200); return; }
+        }
         btn.disabled = true;
         try {
-          if (a === 'close') {
+          if (a === 'fix') {
+            await saveShop(item.dataset.shop, patch);
+            await markReport('resolved');
+            toast('已更新店家資料，並標記為已處理');
+          } else if (a === 'close') {
             const { error } = await client.from('shops').update({ status: 'closed' }).eq('id', item.dataset.shop);
             if (error) throw error;
+            const target = shops.find((x) => x.id === item.dataset.shop);
+            if (target) target.status = 'closed';
+            await markReport('resolved', true);
+            toast('已下架並處理這間店的所有回報');
+          } else {
+            await markReport(a === 'dismissed' ? 'dismissed' : 'resolved');
+            toast('已處理');
           }
-          const { error } = await client.from('reports').update({ status: a === 'dismissed' ? 'dismissed' : 'resolved' })
-            .eq(a === 'close' ? 'shop_id' : 'id', a === 'close' ? item.dataset.shop : Number(item.dataset.id))
-            .eq('status', 'open');
-          if (error) throw error;
-          toast('已處理');
-          await loadShops();
           render();
         } catch (e) {
           toast(errText(e), 3200);
@@ -547,10 +675,9 @@ function renderShopList(body) {
         <label class="check"><input type="checkbox" name="clear_review"> 已確認，清除這則提醒</label></p>` : ''}
       <div class="admin-grid">
         <label>店名<input name="name" value="${esc(s.name)}"></label>
-        <label>縣市<input name="city" value="${esc(s.city)}"></label>
-        <label>行政區<input name="district" value="${esc(s.district)}"></label>
-        <label>類型（逗號分隔，最多 ${MAX_CATS} 個）<input name="categories" value="${esc(catsToText(s.categories?.length ? s.categories : [s.category]))}" title="${esc(CAT_HINT)}"></label>
-        <label>標籤（逗號分隔）<input name="tags" value="${esc((s.tags || []).join(', '))}"></label>
+        <div class="admin-wide" data-f="region"></div>
+        <div class="admin-wide" data-f="cats"></div>
+        <div class="admin-wide" data-f="tags"></div>
         <label>捷運線（逗號分隔）<input name="mrt" value="${esc((s.mrt || []).join(', '))}"></label>
         <label>前台備註<input name="note" value="${esc(s.note)}"></label>
         <label>地圖連結<input name="map_url" value="${esc(s.map_url)}"></label>
@@ -563,16 +690,17 @@ function renderShopList(body) {
     </div>`).join('') || '<p class="empty">沒有符合的店家</p>';
 
   box.querySelectorAll('.admin-item').forEach((item) => {
+    const shop = shops.find((x) => x.id === item.dataset.id);
+    mountShopFields(item, shop);
     bindCoordFields(item);
     const val = (n) => item.querySelector(`[name="${n}"]`).value.trim();
     item.querySelector('[data-a="save"]').onclick = async (e) => {
       const btn = e.currentTarget;
       const patch = {
-        name: val('name'), city: normCity(val('city')), district: val('district'),
-        tags: splitList(val('tags')), mrt: splitList(val('mrt')), note: val('note'), map_url: val('map_url'), status: val('status'),
+        name: val('name'), mrt: splitList(val('mrt')), note: val('note'), map_url: val('map_url'), status: val('status'),
       };
-      if (!patch.name || !patch.city || !patch.district) { toast('店名、縣市、行政區不能空白'); return; }
-      try { patch.categories = textToCats(val('categories')); } catch (err) { toast(err.message, 3200); return; }
+      if (!patch.name) { toast('店名不能空白'); return; }
+      try { Object.assign(patch, readShopFields(item)); } catch (err) { toast(err.message, 3200); return; }
       try {
         const c = readCoords(item);
         patch.lat = c.lat;
@@ -583,10 +711,7 @@ function renderShopList(body) {
       btn.disabled = true;
       try {
         // 只更新這一筆，並取回資料庫處理後的結果（例如觸發器同步的 category），不再重撈全站店家
-        const { data, error } = await client.from('shops').update(patch).eq('id', item.dataset.id).select().maybeSingle();
-        if (error) throw new Error(error.code === '23505' ? 'DUPLICATE' : error.message);
-        const target = shops.find((x) => x.id === item.dataset.id);
-        if (target) Object.assign(target, patch, data && !Array.isArray(data) ? data : {});
+        await saveShop(item.dataset.id, patch);
         toast('已儲存');
         renderShopList(body);
       } catch (err) {

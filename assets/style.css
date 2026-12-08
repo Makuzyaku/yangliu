@@ -715,3 +715,61 @@ body.rb-view main { opacity: 0; visibility: hidden; transition: opacity .25s eas
 [data-theme="dark"] .plat { filter: brightness(.86) saturate(.9); }
 /* 後台飄帶背景在夜間再淡一點 */
 [data-theme="dark"] .rb-bg { opacity: .18; }
+
+/* ---------- v9.5 回報多選與後台下拉元件 ---------- */
+.check-list { gap: 4px; }
+.check-list .opt-row { display: inline-flex; align-items: center; gap: 8px; }
+.check-list .opt-row input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); flex-shrink: 0; }
+.check-list .opt-row label { padding: 4px 0; }
+
+.admin-wide { grid-column: 1 / -1; min-width: 0; }
+.region-select { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+.region-select .field { margin: 0; display: grid; gap: 2px; }
+.region-select .field-label { font-size: .8rem; font-weight: 700; }
+.region-select select { width: 100%; min-height: 2.4rem; }
+
+.ms { display: grid; gap: 4px; min-width: 0; }
+.ms-label { font-size: .8rem; font-weight: 700; }
+.ms-label small { font-weight: 500; color: var(--muted); }
+.ms-box {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 2.6rem;
+  padding: 5px 6px; border: 2px solid var(--control-line); border-radius: 8px; background: var(--field);
+}
+.ms-chips { display: flex; flex-wrap: wrap; gap: 5px; flex: 1 1 auto; min-width: 0; }
+.ms-chip {
+  display: inline-flex; align-items: center; gap: 2px; max-width: 100%;
+  font-size: .82rem; font-weight: 700; padding: .1rem .2rem .1rem .55rem;
+  background: var(--chip-on); color: var(--chip-on-fg); border-radius: 999px;
+}
+.ms-chip button {
+  font: inherit; font-size: 1rem; line-height: 1; color: inherit; background: none; border: 0;
+  min-width: 1.75rem; min-height: 1.75rem; border-radius: 999px; cursor: pointer;
+}
+.ms-chip button:hover, .ms-chip button:focus-visible { background: rgba(0, 0, 0, .18); outline: none; }
+.ms-empty { font-size: .82rem; color: var(--muted); padding-left: 4px; }
+.ms-toggle {
+  display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; margin-left: auto;
+  font: inherit; font-size: .82rem; font-weight: 700; color: var(--ink);
+  background: var(--card); border: 2px solid var(--control-line); border-radius: 999px;
+  padding: .2rem .7rem; min-height: 2.1rem; cursor: pointer;
+}
+.ms-toggle[aria-expanded="true"] .ms-caret { transform: rotate(180deg); }
+.ms-list { border: 2px solid var(--control-line); border-radius: 8px; background: var(--card); padding: 8px; }
+.ms-list[hidden] { display: none; }
+.ms-hint { margin: 0 0 6px; font-size: .78rem; font-weight: 700; color: var(--danger); }
+.ms-opts { display: grid; gap: 4px 10px; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); }
+.ms-opt { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.ms-opt input { width: 20px; height: 20px; margin: 0; flex-shrink: 0; accent-color: var(--accent); }
+.ms-opt label { font-size: .88rem; font-weight: 700; padding: 5px 0; cursor: pointer; overflow-wrap: anywhere; }
+.ms-opt input:disabled + label { opacity: .45; cursor: not-allowed; }
+.ms-opt.custom label small { font-weight: 500; color: var(--muted); }
+
+.issue-chips .badge { display: inline-block; white-space: nowrap; margin: 0 4px 4px 0; }
+.quick-fix { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 10px 0 4px; }
+.fix-box { display: grid; gap: 10px; margin-top: 10px; }
+.fix-box:not(:has(.fix-field:not([hidden]))) { display: none; }
+.fix-field { padding: 10px; border: 2px dashed var(--line); border-radius: 8px; background: var(--sub); }
+.fix-field[hidden] { display: none; }
+.fix-field > label { display: grid; gap: 2px; font-size: .8rem; font-weight: 700; }
+.fix-field input:not([type="checkbox"]):not([type="radio"]) { width: 100%; min-height: 38px; padding: 6px 8px; }
+.fix-field .admin-grid { margin-top: 8px; }

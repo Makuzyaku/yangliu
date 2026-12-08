@@ -6,6 +6,12 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const KINDS = ["closed", "wrong", "other"];
+// 回報問題（可複選，與 assets/util.js 的 REPORT_ISSUES 一致）
+const ISSUES: Record<string, string> = {
+  closed: "已歇業／找不到", category: "類型不對", tags: "標籤不對", name: "店名有誤",
+  area: "縣市／行政區有誤", map: "地圖連結／座標有誤", note: "備註或其他資訊有誤",
+};
+const NOTE_MAX = 200;
 
 function corsHeaders(req: Request): Record<string, string> {
   const allowed = (Deno.env.get("ALLOWED_ORIGINS") ?? "").split(",").map((s) => s.trim()).filter(Boolean);
@@ -66,11 +72,22 @@ Deno.serve(async (req) => {
     if (!(await verifyTurnstile(String(body.turnstileToken ?? ""), ip))) return reply({ error: "TURNSTILE_FAILED" }, 400);
 
     const shopId = String(body.shopId ?? "");
-    const kind = String(body.kind ?? "");
-    const detail = String(body.detail ?? "").trim();
-    if (!KINDS.includes(kind)) return reply({ error: "INVALID", field: "kind" }, 400);
+    let kind = String(body.kind ?? "");
+    let detail = String(body.detail ?? "").trim();
+    if (Array.isArray(body.issues)) {
+      // 新版：多選問題 → 存成「［問題：…］」前綴＋補充說明，沿用既有 kind／detail 欄位
+      const codes = [...new Set(body.issues.map(String))];
+      if (!codes.length || codes.some((c) => !(c in ISSUES))) return reply({ error: "INVALID", field: "issues" }, 400);
+      const note = String(body.note ?? "").trim();
+      if (Array.from(note).length > NOTE_MAX) return reply({ error: "INVALID", field: "detail" }, 400);
+      const labels = Object.keys(ISSUES).filter((c) => codes.includes(c)).map((c) => ISSUES[c]);
+      detail = `［問題：${labels.join("、")}］${note ? `\n${note}` : ""}`;
+      kind = codes.includes("closed") ? "closed" : "wrong";
+    } else {
+      if (!KINDS.includes(kind)) return reply({ error: "INVALID", field: "kind" }, 400);
+      if (kind !== "closed" && Array.from(detail).length < 5) return reply({ error: "INVALID", field: "detail" }, 400);
+    }
     if (Array.from(detail).length > 300) return reply({ error: "INVALID", field: "detail" }, 400);
-    if (kind !== "closed" && Array.from(detail).length < 5) return reply({ error: "INVALID", field: "detail" }, 400);
 
     const { data: shop } = await admin.from("shops").select("id").eq("id", shopId).eq("status", "approved").maybeSingle();
     if (!shop) return reply({ error: "NO_SHOP" }, 404);

@@ -8,8 +8,10 @@ import { CITY_LIST } from './taiwan-districts.js';
 export const CATEGORIES = [
   { id: 'meal', label: '正餐', emoji: '🍚' },
   { id: 'snack', label: '小吃', emoji: '🥟' },
+  { id: 'fastfood', label: '快餐店', emoji: '🍱' },
   { id: 'cafe', label: '咖啡廳', emoji: '☕' },
   { id: 'dessert', label: '甜點飲品', emoji: '🍧' },
+  { id: 'drink', label: '手搖', emoji: '🧋' },
   { id: 'bakery', label: '烘焙麵包', emoji: '🥐' },
   { id: 'bistro', label: '餐酒館', emoji: '🍷' },
   { id: 'latenight', label: '深夜食堂', emoji: '🏮' },
@@ -61,6 +63,33 @@ export const TAGS = [
 ];
 export const TAG_EMOJI = Object.fromEntries(TAGS.map((t) => [t.id, t.emoji]));
 export const PRESET_TAG_SET = new Set(TAGS.map((t) => t.id));
+
+// ---------- 回報問題（可複選） ----------
+// 存進 reports.detail 時會在最前面加上「［問題：類型不對、標籤不對］」，後面接補充說明；
+// 不需要改資料表。舊的回報沒有這段前綴，會被當成舊格式（只看 kind）。
+// 與 supabase/functions/report/index.ts 的 ISSUES 一致。
+export const REPORT_ISSUES = [
+  { code: 'closed', label: '已歇業／找不到', emoji: '🚪' },
+  { code: 'category', label: '類型不對', emoji: '🏷️' },
+  { code: 'tags', label: '標籤不對', emoji: '🔖' },
+  { code: 'name', label: '店名有誤', emoji: '✏️' },
+  { code: 'area', label: '縣市／行政區有誤', emoji: '🗺️' },
+  { code: 'map', label: '地圖連結／座標有誤', emoji: '📍' },
+  { code: 'note', label: '備註或其他資訊有誤', emoji: '📝' },
+];
+const ISSUE_BY_LABEL = Object.fromEntries(REPORT_ISSUES.map((i) => [i.label, i.code]));
+export const REPORT_NOTE_MAX = 200;
+export function buildReportDetail(codes, note) {
+  const labels = REPORT_ISSUES.filter((i) => codes.includes(i.code)).map((i) => i.label);
+  const n = String(note || '').trim();
+  return `［問題：${labels.join('、')}］${n ? `\n${n}` : ''}`;
+}
+export function parseReportDetail(detail) {
+  const m = /^［問題：([^］]*)］\n?/.exec(String(detail || ''));
+  if (!m) return { issues: [], note: String(detail || ''), legacy: true };
+  const issues = m[1].split('、').map((l) => ISSUE_BY_LABEL[l.trim()]).filter(Boolean);
+  return { issues, note: String(detail).slice(m[0].length), legacy: false };
+}
 export const MAX_TAGS = 8;
 
 // 自訂類型／標籤：只能是文字、數字、空白與少數符號（不能放網址）

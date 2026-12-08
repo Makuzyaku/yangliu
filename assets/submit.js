@@ -5,6 +5,7 @@ import {
   CATEGORIES, TAGS, MAX_CATS, MAX_TAGS, DEFAULT_CITY, esc, nameKey, charLen, isGoogleMapsUrl, sourceLevel,
   toast, validCustom, blurOnBlankTap, mapKey, catInfo, TAG_EMOJI,
   coordsFromMapUrl, bindLatLngInputs, readLatLng,
+  REPORT_ISSUES, REPORT_NOTE_MAX, buildReportDetail,
 } from './util.js';
 import { openTagPanel } from './tags.js';
 import { TW_REGIONS, districtsOf, isValidDistrict } from './taiwan-districts.js';
@@ -436,17 +437,14 @@ export function openReport(shop) {
   const dlg = document.getElementById('reportDlg');
   dlg.innerHTML = `<form method="dialog" class="form" id="reportForm">
     <h3>回報：${esc(shop.name)}</h3>
-    <p class="hint">回報只會送給管理員查核，不會自動隱藏店家。</p>
-    <fieldset class="radio-list">
-      <legend>回報類型</legend>
-      <label class="opt"><input type="radio" name="kind" value="closed" checked> 🚪 已歇業／搬遷</label>
-      <label class="opt"><input type="radio" name="kind" value="wrong"> ✏️ 資訊有誤（地點、類型等）</label>
-      <label class="opt"><input type="radio" name="kind" value="other"> 💬 其他</label>
+    <p class="hint">回報只會送給管理員查核，不會自動隱藏店家。可以一次勾選多個問題。</p>
+    <fieldset class="radio-list check-list">
+      <legend>發現了什麼問題？（可複選）</legend>
+      ${REPORT_ISSUES.map((i) => `<span class="opt-row"><input type="checkbox" id="rIssue-${i.code}" name="issue" value="${i.code}"><label class="opt" for="rIssue-${i.code}">${i.emoji} ${esc(i.label)}</label></span>`).join('')}
     </fieldset>
     <div class="field">
-      <label class="field-label" for="rDetail">說明</label>
-      <textarea id="rDetail" name="detail" rows="3" maxlength="300" placeholder="哪裡有誤？正確的資訊是？"></textarea>
-      <small class="hint">選「資訊有誤／其他」時至少 5 字</small>
+      <label class="field-label" for="rDetail">補充說明（選填）</label>
+      <textarea id="rDetail" name="detail" rows="3" maxlength="${REPORT_NOTE_MAX}" placeholder="正確的資訊是？例如：已搬到隔壁巷、應該是手搖不是咖啡廳"></textarea>
     </div>
     <div class="hp" aria-hidden="true"><label>網站<input name="website" tabindex="-1" autocomplete="off"></label></div>
     <p class="form-errors" hidden></p>
@@ -458,23 +456,32 @@ export function openReport(shop) {
   const form = dlg.querySelector('form');
   blurOnBlankTap(form);
   const errBox = dlg.querySelector('.form-errors');
+  form.addEventListener('change', () => { errBox.hidden = true; });
   form.addEventListener('submit', async (e) => {
     if (e.submitter?.value !== 'send') return;
     e.preventDefault();
-    const kind = form.kind.value;
-    const detail = form.detail.value.trim();
-    if (kind !== 'closed' && charLen(detail) < 5) {
+    const issues = [...form.querySelectorAll('input[name="issue"]:checked')].map((x) => x.value);
+    const note = form.detail.value.trim();
+    if (!issues.length) {
       errBox.hidden = false;
-      errBox.textContent = '請簡單說明哪裡有誤（至少 5 字）';
+      errBox.textContent = '請至少勾選一個問題';
       return;
     }
+    if (charLen(note) > REPORT_NOTE_MAX) {
+      errBox.hidden = false;
+      errBox.textContent = `補充說明最多 ${REPORT_NOTE_MAX} 字`;
+      return;
+    }
+    // kind／detail 照舊格式一起送出：即使伺服器函式還是舊版，也能正常收下
+    const kind = issues.includes('closed') ? 'closed' : 'wrong';
+    const detail = buildReportDetail(issues, note);
     const btn = dlg.querySelector('#reportSend');
     btn.disabled = true;
     try {
       dlg.close();
       await ensureSession();
       const turnstileToken = await getTurnstileToken();
-      const r = await invokeFn('report', { shopId: shop.id, kind, detail, website: form.website.value, turnstileToken });
+      const r = await invokeFn('report', { shopId: shop.id, kind, detail, issues, note, website: form.website.value, turnstileToken });
       toast(r?.already ? '你已經回報過這間店，管理員會盡快處理' : '謝謝回報！管理員會盡快查核', 3200);
     } catch (err) {
       toast(errText(err), 3200);
