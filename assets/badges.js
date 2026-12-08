@@ -32,7 +32,7 @@ export const BADGES = [
 
 export function computeBadges(shops, store) {
   const landed = shops.filter((s) => store.isVisited(s.id));
-  const counties = new Set(landed.map((s) => s.city));
+  const counties = new Set(landed.filter((s) => !s.online && s.city !== '線上店家').map((s) => s.city));
   const perDistrict = {};
   const perCat = {};
   const perTag = {};

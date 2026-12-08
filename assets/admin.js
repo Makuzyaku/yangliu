@@ -5,7 +5,7 @@ import { initMarquees } from './marquee.js';
 import { initRibbonBackground } from './ribbon-bg.js';
 import { initFontScale } from './fontscale.js';
 import { mountMultiSelect, mountRegionSelect } from './multiselect.js';
-import { TAGS, REPORT_ISSUES, parseReportDetail, CATEGORIES, CAT, catInfo, toCategoryValue, PRESET_TAG_SET, MAX_CATS, validCustom, mapKey, linkKey, platformOf, PLATFORM_LABEL, coordsFromMapUrl, bindLatLngInputs, readLatLng, inTaiwan, esc, nameKey, normCity, mapsUrl, toast, downloadBlob, isGoogleMapsUrl, sourceLevel, virusTotalUrl } from './util.js';
+import { ONLINE_CITY, isOnline, webUrl, TAGS, REPORT_ISSUES, parseReportDetail, CATEGORIES, CAT, catInfo, toCategoryValue, PRESET_TAG_SET, MAX_CATS, validCustom, mapKey, linkKey, platformOf, PLATFORM_LABEL, coordsFromMapUrl, bindLatLngInputs, readLatLng, inTaiwan, esc, nameKey, normCity, mapsUrl, toast, downloadBlob, isGoogleMapsUrl, sourceLevel, virusTotalUrl } from './util.js';
 import { sbEnabled, getClient, errText } from './sb.js';
 
 const main = document.getElementById('adminMain');
@@ -30,6 +30,11 @@ function unsafeUrlBlock(url, why) {
       <button class="btn small ghost" type="button" data-copy="${esc(url)}">📋 複製網址</button>
     </div>
   </div>`;
+}
+
+// 線上店家的網址：沿用佐證連結的安全顯示（常見社群／電商網域直接連結，其他網域先查毒）
+function linkHtmlFor(city, url) {
+  return city === ONLINE_CITY ? `🌐 ${sourceLinkHtml(url)}` : mapLinkHtml(url);
 }
 
 function mapLinkHtml(url) {
@@ -325,12 +330,13 @@ async function renderPending(body) {
       const tagUnion = uniq(g.flatMap((s) => s.tags || []));
       const names = uniq(g.map((s) => s.name.trim()));
       const maps = uniq(g.map((s) => s.map_url));
-      const goodMap = maps.find((m) => isGoogleMapsUrl(m)) || maps[0] || '';
+      const onlineGroup = first.city === ONLINE_CITY;
+      const goodMap = (onlineGroup ? maps.find((m) => webUrl(m)) : maps.find((m) => isGoogleMapsUrl(m))) || maps[0] || '';
       const sim = similarShops(first.city, first.district, first.name);
       const mk = mapKey(first.map_url);
       const mapHit = mk ? shops.find((s) => s.map_url && mapKey(s.map_url) === mk) : null;
       const acks = g.filter((s) => s.dup_ack);
-      return `<div class="admin-item group" data-gi="${gi}" data-ids="${g.map((s) => s.id).join(',')}">
+      return `<div class="admin-item group" data-gi="${gi}" data-ids="${g.map((s) => s.id).join(',')}" data-online="${onlineGroup ? '1' : ''}">
         <div class="row between">
           <b>${esc(first.name)}・${esc(first.city)}${esc(first.district)}</b>
           ${n > 1 ? `<span class="badge hot">🔥 ${n} 人同時投稿</span>` : `<span class="mono small muted">#${first.id}・${fmtDate(first.created_at)}</span>`}
@@ -342,8 +348,8 @@ async function renderPending(body) {
         <div class="admin-grid">
           <label>店名<input name="name" value="${esc(names[0])}"></label>
           <label>行政區<input name="district" value="${esc(first.district)}"></label>
-          <label>地圖連結<input name="map_url" value="${esc(goodMap)}"></label>
-          ${(() => { const withC = g.find((x) => x.lat !== null && x.lat !== undefined); const c = withC ? { lat: withC.lat, lng: withC.lng } : coordsFromMapUrl(goodMap); return coordFieldsHTML(`g${gi}`, c?.lat, c?.lng); })()}
+          <label>${onlineGroup ? '官網／賣場網址' : '地圖連結'}<input name="map_url" value="${esc(goodMap)}"></label>
+          ${onlineGroup ? '' : (() => { const withC = g.find((x) => x.lat !== null && x.lat !== undefined); const c = withC ? { lat: withC.lat, lng: withC.lng } : coordsFromMapUrl(goodMap); return coordFieldsHTML(`g${gi}`, c?.lat, c?.lng); })()}
         </div>
         ${names.length > 1 ? `<p class="small">其他人寫的店名：${names.slice(1).map((x) => `<button type="button" class="chip small" data-fill="name" data-v="${esc(x)}">${esc(x)}</button>`).join(' ')}</p>` : ''}
         ${maps.length > 1 ? `<p class="small">其他人附的地圖連結：${maps.filter((m) => m !== goodMap).map((m) => isGoogleMapsUrl(m) ? `<button type="button" class="chip small" data-fill="map_url" data-v="${esc(m)}">使用這個連結</button> <code class="url-text">${esc(m)}</code>` : unsafeUrlBlock(m, '不是 Google Maps 官方網址')).join(' ')}</p>` : ''}
@@ -367,7 +373,7 @@ async function renderPending(body) {
             </div>
             <p class="reason-text">${esc(s.reason)}</p>
             <dl>
-              <dt>地圖</dt><dd>${mapLinkHtml(s.map_url)}</dd>
+              <dt>${s.city === ONLINE_CITY ? '網址' : '地圖'}</dt><dd>${linkHtmlFor(s.city, s.map_url)}</dd>
               <dt>佐證</dt><dd>${sourceLinkHtml(s.source_url)}</dd>
             </dl>
             ${s.source_url && sourceLevel(s.source_url) === 'trusted' ? `<div class="publish-link">
@@ -423,11 +429,13 @@ async function renderPending(body) {
         }
         if ((a === 'ban' || a === 'ban-one') && !confirm('確定要退回並封鎖這位投稿者嗎？他之後將無法投稿與回報。')) return;
         if (a === 'reject' && ids.length > 1 && !confirm(`確定要退回這一組全部 ${ids.length} 筆投稿嗎？`)) return;
-        if (a === 'approve' && !isGoogleMapsUrl(val('map_url')) && !confirm('地圖連結看起來不是 Google Maps 官方網址，仍要上架嗎？')) return;
+        const isOnlineGroup = item.dataset.online === '1';
+        if (a === 'approve' && !isOnlineGroup && !isGoogleMapsUrl(val('map_url')) && !confirm('地圖連結看起來不是 Google Maps 官方網址，仍要上架嗎？')) return;
+        if (a === 'approve' && isOnlineGroup && !webUrl(val('map_url')) && !confirm('網址看起來不是 https:// 開頭的正常網址，仍要上架嗎？')) return;
         btn.disabled = true;
         try {
           if (a === 'approve') {
-            const coords = readCoords(item);
+            const coords = isOnlineGroup ? { lat: null, lng: null } : readCoords(item);
             const cats = finalCats([...item.querySelectorAll('input[name="cat"]:checked')].map((i) => i.value).concat(splitList(val('cat_extra'))));
             const tags = uniq([...item.querySelectorAll('input[name="tag"]:checked')].map((i) => i.value).concat(splitList(val('tag_extra'))));
             // 勾選要公開的佐證連結（只接受白名單網域、標題 4～40 字）
@@ -514,7 +522,7 @@ async function renderReports(body) {
       <div class="row between"><b>${esc(s?.name || r.shop_id)}</b>
         <span class="mono small muted">${fmtDate(r.created_at)}</span></div>
       <dl>
-        <dt>店家</dt><dd>${s ? `${esc(s.city)}${esc(s.district)}・${esc(s.status)}・${esc(shopCats(s).map((c) => catInfo(c).label).join('、'))}・<a href="${esc(mapsUrl({ ...s, mapUrl: s.map_url }))}" target="_blank" rel="noopener">地圖 ↗</a>` : '已刪除'}</dd>
+        <dt>店家</dt><dd>${s ? `${esc(s.city)}${esc(s.district)}・${esc(s.status)}・${esc(shopCats(s).map((c) => catInfo(c).label).join('、'))}・${isOnline(s) ? `網址：${sourceLinkHtml(s.map_url)}` : `<a href="${esc(mapsUrl({ ...s, mapUrl: s.map_url }))}" target="_blank" rel="noopener">地圖 ↗</a>`}` : '已刪除'}</dd>
         <dt>問題</dt><dd class="issue-chips">${issueChips} ${countByShop.get(r.shop_id) > 1 ? `<span class="badge">此店共 ${countByShop.get(r.shop_id)} 筆回報</span>` : ''}</dd>
         <dt>說明</dt><dd>${esc(parsed.note) || '（無）'}</dd>
       </dl>

@@ -2,7 +2,7 @@
 // 負責：載入資料、篩選與搜尋、網址參數同步、店家卡片、四個分頁切換、各種按鈕動作。
 
 import { initMarquees } from './marquee.js';
-import { CATEGORIES, CAT, catInfo, TAGS, TAG_EMOJI, DEFAULT_CITY, esc, mapsUrl, nameKey, normCity, toast, downloadBlob, hasCoords, haversineKm, formatDistance } from './util.js';
+import { CATEGORIES, CAT, catInfo, TAGS, TAG_EMOJI, DEFAULT_CITY, esc, mapsUrl, nameKey, normCity, toast, downloadBlob, hasCoords, haversineKm, formatDistance, isOnline, shopLinkUrl, webHost } from './util.js';
 import { openTagPanel } from './tags.js';
 import { store } from './store.js';
 import { sbEnabled, getClient, boostShop, errText, errCode } from './sb.js';
@@ -29,7 +29,7 @@ const state = {
   byId: new Map(),
   regions: structuredClone(DISTRICTS),
   view: 'explore',
-  f: { city: DEFAULT_CITY, district: '', cat: '', tag: '', mrt: '', q: '', fav: false, unl: false, sort: '' },
+  f: { mode: 'all', city: DEFAULT_CITY, district: '', cat: '', tag: '', mrt: '', q: '', fav: false, unl: false, sort: '' },
   // 附近店家模式：{ lat, lng, acc, at, radius }。位置只存在這個分頁的記憶體裡，不寫進網址、不存檔、不上傳。
   near: null,
   locating: false,
@@ -59,14 +59,17 @@ function setShops(rows) {
         lat: s.lat === null || s.lat === undefined || s.lat === '' ? null : Number(s.lat),
         lng: s.lng === null || s.lng === undefined || s.lng === '' ? null : Number(s.lng),
       };
-      if (!hasCoords(shop)) { shop.lat = null; shop.lng = null; }
-      shop._key = searchKey(shop);
-      shop._order = (cityOrder[shop.city] ?? 99) * 1000 + (districtOrder[`${shop.city}|${shop.district}`] ?? 999);
+      shop.online = isOnline(shop);
+      if (!hasCoords(shop) || shop.online) { shop.lat = null; shop.lng = null; }
+      shop._key = searchKey(shop) + (shop.online ? nameKey('線上店家 網購 宅配') : '');
+      // 線上店家排在所有實體店家之後
+      shop._order = shop.online ? 999000 : (cityOrder[shop.city] ?? 99) * 1000 + (districtOrder[`${shop.city}|${shop.district}`] ?? 999);
       return shop;
     });
   state.byId = new Map(state.shops.map((s) => [s.id, s]));
   // 有新縣市／行政區時，自動補進 regions
   for (const s of state.shops) {
+    if (s.online) continue; // 線上店家不是地理區域，不加進縣市／行政區清單
     const list = (state.regions[s.city] ||= []);
     if (!list.includes(s.district)) list.push(s.district);
   }
@@ -116,39 +119,47 @@ function filtered() {
   const f = state.f;
   const q = nameKey(f.q);
   const near = state.near;
+  const sortList = (list) => (f.sort === 'boost'
+    ? list.sort((a, b) => b.boost_count - a.boost_count || a._order - b._order)
+    : list.sort((a, b) => a._order - b._order || a.id.localeCompare(b.id)));
+  // 線上店家：不看縣市、行政區、捷運線與距離
+  const online = f.mode === 'physical' ? [] : sortList(state.shops.filter((s) => s.online && matchesNonArea(s, f, q)));
+  if (f.mode === 'online') return online;
   if (near) {
-    // 附近模式：不看縣市／行政區，只算有座標的店；距離在瀏覽器裡計算
+    // 附近模式：只算有座標的實體店，距離在瀏覽器裡計算；「全部」時線上店家接在最後、不顯示距離
     const list = [];
     for (const s of state.shops) {
-      if (!hasCoords(s) || !matchesNonArea(s, f, q)) continue;
+      if (s.online || !hasCoords(s) || !matchesNonArea(s, f, q)) continue;
       s._dist = haversineKm(near.lat, near.lng, s.lat, s.lng);
       if (!near.radius || s._dist <= near.radius) list.push(s);
     }
-    return list.sort((a, b) => a._dist - b._dist);
+    return [...list.sort((a, b) => a._dist - b._dist), ...online];
   }
-  const list = state.shops.filter((s) => (!f.city || s.city === f.city)
+  const list = sortList(state.shops.filter((s) => !s.online && (!f.city || s.city === f.city)
     && (!f.district || s.district === f.district)
-    && matchesNonArea(s, f, q));
-  if (f.sort === 'boost') list.sort((a, b) => b.boost_count - a.boost_count || a._order - b._order);
-  else list.sort((a, b) => a._order - b._order || a.id.localeCompare(b.id));
-  return list;
+    && matchesNonArea(s, f, q)));
+  return [...list, ...online];
 }
 
 // 附近模式下，符合其他條件但還沒有座標的店家數
 function missingCoordsCount() {
   const f = state.f;
   const q = nameKey(f.q);
-  return state.shops.filter((s) => !hasCoords(s) && matchesNonArea(s, f, q)).length;
+  return state.shops.filter((s) => !s.online && !hasCoords(s) && matchesNonArea(s, f, q)).length;
 }
 
 function filterSummary() {
   const f = state.f;
+  if (f.mode === 'online') {
+    const parts = ['🌐 線上店家', f.cat && catInfo(f.cat).label, f.tag && `${TAG_EMOJI[f.tag] || ''}${f.tag}`, f.q && `「${f.q}」`, f.fav && '我的航圖', f.unl && '未登陸'];
+    return parts.filter(Boolean).join('・');
+  }
   if (state.near) {
     const parts = [`📍 附近${state.near.radius ? ` ${state.near.radius} 公里內` : '・不限距離'}`, f.cat && catInfo(f.cat).label,
       f.tag && `${TAG_EMOJI[f.tag] || ''}${f.tag}`, f.mrt, f.q && `「${f.q}」`, f.fav && '我的航圖', f.unl && '未登陸'];
     return parts.filter(Boolean).join('・');
   }
-  const parts = [f.city || '全台', f.district, f.cat && catInfo(f.cat).label, f.tag && `${TAG_EMOJI[f.tag] || ''}${f.tag}`, f.mrt, f.q && `「${f.q}」`, f.fav && '我的航圖', f.unl && '未登陸'];
+  const parts = [f.mode === 'physical' ? '📍 實體店' : '', f.city || '全台', f.district, f.cat && catInfo(f.cat).label, f.tag && `${TAG_EMOJI[f.tag] || ''}${f.tag}`, f.mrt, f.q && `「${f.q}」`, f.fav && '我的航圖', f.unl && '未登陸'];
   return parts.filter(Boolean).join('・');
 }
 
@@ -165,6 +176,7 @@ function readURL() {
   f.q = p.get('q') || '';
   f.fav = p.get('fav') === '1';
   f.unl = p.get('unl') === '1';
+  f.mode = ['online', 'physical'].includes(p.get('m')) ? p.get('m') : 'all';
   f.sort = p.get('sort') === 'boost' ? 'boost' : '';
   if (VIEWS.includes(p.get('view')) && p.get('view') !== 'shared') state.view = p.get('view');
   if (state.shared) state.view = 'shared';
@@ -186,6 +198,7 @@ function urlFor(view = state.view) {
   if (f.q) p.set('q', f.q);
   if (f.fav) p.set('fav', '1');
   if (f.unl) p.set('unl', '1');
+  if (f.mode !== 'all') p.set('m', f.mode);
   if (f.sort) p.set('sort', f.sort);
   if (view !== 'explore') p.set('view', view);
   const qs = p.toString();
@@ -203,7 +216,7 @@ function renderCard(s) {
   return `<article class="card${visit ? ' is-landed' : ''}" data-id="${esc(s.id)}">
     <div class="card-top">
       ${state.near && state.view === 'explore' && Number.isFinite(s._dist) ? `<span class="pill near-dist" title="直線距離">📍 ${formatDistance(s._dist)}</span>` : ''}
-      <span class="pill dist">${esc(s.district)}</span>
+      ${s.online ? '<span class="pill online-pill" title="線上店家">🌐 線上</span>' : `<span class="pill dist">${esc(s.district)}</span>`}
       ${s.categories.map((c) => { const ci = catInfo(c); return `<span class="pill cat${ci.custom ? ' custom' : ''}">${ci.emoji} ${esc(ci.label)}</span>`; }).join('')}
       ${visit ? '<span class="stamp">已登陸 ⚓️</span>' : ''}
     </div>
@@ -212,7 +225,9 @@ function renderCard(s) {
     ${s.note ? `<p class="note">${esc(s.note)}</p>` : ''}
     ${visit?.memo ? `<p class="memo">📝 ${esc(visit.memo)}</p>` : ''}
     <div class="actions">
-      <a class="btn primary" href="${esc(mapsUrl(s))}" target="_blank" rel="noopener">📍 導航</a>
+      ${s.online
+        ? (shopLinkUrl(s) ? `<a class="btn primary" href="${esc(shopLinkUrl(s))}" target="_blank" rel="noopener noreferrer nofollow" title="${esc(webHost(s.mapUrl))}">🌐 前往官網／賣場</a>` : '')
+        : `<a class="btn primary" href="${esc(mapsUrl(s))}" target="_blank" rel="noopener">📍 導航</a>`}
       <button class="btn${fav ? ' on' : ''}" data-act="fav" data-id="${esc(s.id)}" aria-pressed="${fav}">${fav ? '已收入航圖 🧭' : '收入航圖 🧭'}</button>
       <button class="btn${visit ? ' on' : ''}" data-act="visit" data-id="${esc(s.id)}" aria-pressed="${!!visit}">${visit ? '已登陸 ⚓️' : '標記登陸 ⚓️'}</button>
     </div>
@@ -266,10 +281,13 @@ function buildExploreControls() {
   $('#tagChips').hidden = tags.length === 0;
 
   const near = !!state.near;
-  $('#citySel').hidden = near;
+  const onlineMode = state.f.mode === 'online';
+  document.querySelectorAll('.seg-btn').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.mode === state.f.mode)));
+  $('#citySel').hidden = near || onlineMode;
   $('#sortSel').hidden = near;
-  $('#mapBox').hidden = near;
-  $('#nearBtn').hidden = near;
+  $('#mapBox').hidden = near || onlineMode;
+  $('#nearBtn').hidden = near || onlineMode;
+  if (onlineMode) $('#mrtSel').hidden = true;
   $('#nearBtn').disabled = state.locating;
   $('#nearBtn').textContent = state.locating ? '📍 定位中…' : '📍 附近店家';
   renderNearBar();
@@ -454,6 +472,21 @@ function bindExplore() {
     else if (e.target.closest('[data-map-back]')) setFilter({ city: '', district: '' });
   });
   $('#favToggle').onclick = () => setFilter({ fav: !state.f.fav });
+  // 全部｜實體店｜線上店家；切到線上店家時離開附近模式（線上店家沒有距離）
+  document.querySelectorAll('.seg-btn').forEach((b) => {
+    b.onclick = () => {
+      if (b.dataset.mode === state.f.mode) return;
+      if (b.dataset.mode === 'online' && state.near) { state.near = null; for (const x of state.shops) delete x._dist; }
+      setFilter({ mode: b.dataset.mode });
+    };
+  });
+  $('.seg').addEventListener('keydown', (e) => {
+    if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+    const btns = [...document.querySelectorAll('.seg-btn')];
+    const i = btns.findIndex((x) => x.dataset.mode === state.f.mode);
+    const next = btns[(i + (e.key === 'ArrowRight' ? 1 : btns.length - 1)) % btns.length];
+    next.click(); next.focus(); e.preventDefault();
+  });
   $('#unlToggle').onclick = () => setFilter({ unl: !state.f.unl });
   $('#nearBtn').onclick = locate;
   // 距離範圍、重新定位、關閉附近模式（距離按鈕也可能出現在清單的空白提示裡）
@@ -466,7 +499,7 @@ function bindExplore() {
   $('#resetBtn').onclick = () => {
     $('#q').value = '';
     state.near = null;
-    setFilter({ city: DEFAULT_CITY, district: '', cat: '', tag: '', mrt: '', q: '', fav: false, unl: false, sort: '' });
+    setFilter({ mode: 'all', city: DEFAULT_CITY, district: '', cat: '', tag: '', mrt: '', q: '', fav: false, unl: false, sort: '' });
   };
   $('#shareBtn').onclick = async () => {
     const url = `${location.origin}${urlFor('explore')}`;

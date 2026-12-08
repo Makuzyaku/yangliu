@@ -5,7 +5,7 @@
 // 清單是「展開在元件下方」而不是浮在畫面上，手機窄螢幕不會超出寬度；
 // 每個選項只有選項本身可以點（<label> 不包住整列空白），避免誤觸。
 
-import { esc } from './util.js';
+import { esc, ONLINE_CITY, ONLINE_DISTRICT } from './util.js';
 import { CITY_LIST, districtsOf } from './taiwan-districts.js';
 
 let seq = 0;
@@ -99,8 +99,9 @@ export function mountRegionSelect(host, { city = '', district = '' } = {}) {
     <div class="field">
       <label class="field-label" for="${id}-c">縣市</label>
       <select id="${id}-c" name="city">
-        ${CITY_LIST.includes(city) || !city ? '' : `<option value="${esc(city)}">${esc(city)}（原資料）</option>`}
+        ${CITY_LIST.includes(city) || !city || city === ONLINE_CITY ? '' : `<option value="${esc(city)}">${esc(city)}（原資料）</option>`}
         ${CITY_LIST.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join('')}
+        <option value="${ONLINE_CITY}">🌐 ${ONLINE_CITY}</option>
       </select>
     </div>
     <div class="field">
@@ -110,6 +111,12 @@ export function mountRegionSelect(host, { city = '', district = '' } = {}) {
   const cSel = host.querySelector('select[name="city"]');
   const dSel = host.querySelector('select[name="district"]');
   const fill = (keep) => {
+    // 線上店家：行政區固定為「線上」
+    if (cSel.value === ONLINE_CITY) {
+      dSel.innerHTML = `<option value="${ONLINE_DISTRICT}">${ONLINE_DISTRICT}</option>`;
+      dSel.value = ONLINE_DISTRICT;
+      return;
+    }
     const list = districtsOf(cSel.value);
     const extra = keep && !list.includes(keep) ? `<option value="${esc(keep)}">${esc(keep)}（原資料）</option>` : '';
     dSel.innerHTML = `<option value="">請選擇行政區</option>${extra}${list.map((d) => `<option value="${esc(d)}">${esc(d)}</option>`).join('')}`;

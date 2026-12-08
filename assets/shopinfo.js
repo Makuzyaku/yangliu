@@ -3,8 +3,7 @@
 
 import {
   esc, toast, catInfo, TAG_EMOJI, mapsUrl, PLATFORM_LABEL, platformOf, sourceLevel, linkKey,
-  deviceId, blurOnBlankTap, charLen,
-} from './util.js';
+  deviceId, blurOnBlankTap, charLen, isOnline, shopLinkUrl } from './util.js';
 import { sbEnabled, getClient, getTurnstileToken, invokeFn, errText, errCode } from './sb.js';
 
 const SHOW_FIRST = 5;
@@ -72,7 +71,7 @@ export function openShopDetail(shop, ctx, { keepState = false } = {}) {
   dlg.innerHTML = `<div class="detail">
     <div class="row between">
       <div class="card-top">
-        <span class="pill dist">${esc(shop.city)}${esc(shop.district)}</span>
+        ${isOnline(shop) ? '<span class="pill online-pill">🌐 線上店家</span>' : `<span class="pill dist">${esc(shop.city)}${esc(shop.district)}</span>`}
         ${shop.categories.map((c) => { const ci = catInfo(c); return `<span class="pill cat${ci.custom ? ' custom' : ''}">${ci.emoji} ${esc(ci.label)}</span>`; }).join('')}
       </div>
       <button class="btn icon ghost" type="button" id="detailClose" aria-label="關閉">✕</button>
@@ -82,7 +81,9 @@ export function openShopDetail(shop, ctx, { keepState = false } = {}) {
     ${shop.note ? `<p class="note">${esc(shop.note)}</p>` : ''}
     ${visit?.memo ? `<p class="memo">📝 ${esc(visit.memo)}</p>` : ''}
     <div class="actions">
-      <a class="btn primary" href="${esc(mapsUrl(shop))}" target="_blank" rel="noopener">📍 導航</a>
+      ${isOnline(shop)
+        ? (shopLinkUrl(shop) ? `<a class="btn primary" href="${esc(shopLinkUrl(shop))}" target="_blank" rel="noopener noreferrer nofollow">🌐 前往官網／賣場</a>` : '')
+        : `<a class="btn primary" href="${esc(mapsUrl(shop))}" target="_blank" rel="noopener">📍 導航</a>`}
       <button class="btn${fav ? ' on' : ''}" data-act="fav" data-id="${esc(shop.id)}">${fav ? '已收入航圖 🧭' : '收入航圖 🧭'}</button>
       <button class="btn${visit ? ' on' : ''}" data-act="visit" data-id="${esc(shop.id)}">${visit ? '已登陸 ⚓️' : '標記登陸 ⚓️'}</button>
     </div>

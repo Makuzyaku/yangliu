@@ -130,6 +130,22 @@ function isGoogleMapsUrl(u: string): boolean {
   return false;
 }
 
+// 線上店家（與 assets/util.js 的 ONLINE_CITY／webUrl／webKey 一致）
+const ONLINE_CITY = "線上店家";
+const ONLINE_DISTRICT = "線上";
+function webUrl(u: string): URL | null {
+  const x = parseHttps(u);
+  if (!x) return null;
+  const h = x.hostname.toLowerCase().replace(/\.$/, "");
+  if (!h.includes(".") || /^[\d.]+$/.test(h) || h.includes(":")) return null;
+  return x;
+}
+function webKey(u: string): string {
+  const x = webUrl(u);
+  if (!x) return "";
+  return `${x.hostname.toLowerCase().replace(/^www\./, "").replace(/\.$/, "")}${x.pathname.replace(/\/+$/, "").toLowerCase()}`;
+}
+
 function sourceLevel(u: string): "trusted" | "unknown" | "invalid" {
   const x = parseHttps(u);
   if (!x) return "invalid";
@@ -224,7 +240,9 @@ Deno.serve(async (req) => {
     // 6. 欄位驗證
     const name = String(body.name ?? "").trim();
     const city = String(body.city ?? "").trim().replace(/臺/g, "台");
-    const district = String(body.district ?? "").trim().replace(/臺/g, "台");
+    const online = city === ONLINE_CITY;
+    // 線上店家：行政區固定為「線上」，不收座標
+    const district = online ? ONLINE_DISTRICT : String(body.district ?? "").trim().replace(/臺/g, "台");
     // 類型：新版送 categories 陣列；舊版前台送單一 category 也接受
     const rawCats = Array.isArray(body.categories) ? body.categories : (body.category ? [body.category] : []);
     const categories = [...new Set(rawCats.map(clean).filter(Boolean))];
@@ -236,8 +254,8 @@ Deno.serve(async (req) => {
 
     const bad = (field: string) => reply({ error: "INVALID", field }, 400);
     if (charLen(name) < 1 || charLen(name) > 60) return bad("name");
-    if (!TW[city]) return bad("city");
-    if (!TW[city].includes(district)) return reply({ error: "BAD_DISTRICT", field: "district" }, 400);
+    if (!online && !TW[city]) return bad("city");
+    if (!online && !TW[city].includes(district)) return reply({ error: "BAD_DISTRICT", field: "district" }, 400);
     if (categories.length < 1 || categories.length > MAX_CATS) return bad("categories");
     if (categories.some((c) => !CATEGORIES.includes(c) && !validCustom(c, 2, 10))) return bad("categories");
     if (tags.length > MAX_TAGS) return bad("tags");
@@ -247,12 +265,12 @@ Deno.serve(async (req) => {
     // 店名與推薦原因：命中嚴重違禁詞直接攔截（輕微的仍交給人工審核）
     if (checkWords(name).level === "block" || checkWords(reason).level === "block") return reply({ error: "PROFANITY" }, 422);
     const category = categories.find((c) => CATEGORIES.includes(c)) ?? "other";
-    if (mapUrl.length > 500 || !isGoogleMapsUrl(mapUrl)) return reply({ error: "BAD_MAP_URL", field: "mapUrl" }, 400);
+    if (mapUrl.length > 500 || !(online ? webUrl(mapUrl) : isGoogleMapsUrl(mapUrl))) return reply({ error: "BAD_MAP_URL", field: "mapUrl" }, 400);
     if (charLen(reason) < 15 || charLen(reason) > 500) return bad("reason");
     // 選填座標：兩個都要有、必須是數字，且落在台灣及離島的範圍內
     const toNum = (v: unknown) => (v === null || v === undefined || String(v).trim() === "" ? null : Number(v));
-    const lat = toNum(body.lat);
-    const lng = toNum(body.lng);
+    const lat = online ? null : toNum(body.lat);
+    const lng = online ? null : toNum(body.lng);
     if ((lat === null) !== (lng === null)) return bad("coords");
     if (lat !== null && lng !== null) {
       if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat < 20.5 || lat > 27 || lng < 116.5 || lng > 122.5) return bad("coords");
@@ -274,14 +292,15 @@ Deno.serve(async (req) => {
     const force = body.forceDifferent === true;
     let dupShop: { id: string; name: string; city: string; district: string } | null = null;
 
-    // 7a. Google Maps 連結相同（只比對同縣市的上架店家，不必掃描全台）
-    const key = mapKey(mapUrl);
+    // 7a. 連結相同（只比對同縣市的上架店家，不必掃描全台）：實體店比 Google Maps 地點、線上店家比網址
+    const key = online ? webKey(mapUrl) : mapKey(mapUrl);
+    const keyOf = online ? webKey : mapKey;
     if (key) {
       for (let from = 0; ; from += 1000) {
         const { data: rows, error } = await admin.from("shops").select("id, name, city, district, map_url")
           .eq("status", "approved").eq("city", city).neq("map_url", "").order("id").range(from, from + 999);
         if (error) throw error;
-        const hit = (rows ?? []).find((r: { map_url: string }) => mapKey(r.map_url) === key);
+        const hit = (rows ?? []).find((r: { map_url: string }) => keyOf(r.map_url) === key);
         if (hit) { dupShop = { id: hit.id, name: hit.name, city: hit.city, district: hit.district }; break; }
         if (!rows || rows.length < 1000) break;
       }

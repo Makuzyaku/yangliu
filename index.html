@@ -56,6 +56,11 @@
   <main id="main">
     <section id="view-explore" class="view" aria-label="探索">
       <div class="panel filters">
+        <div class="seg" role="radiogroup" aria-label="店家種類">
+          <button type="button" class="seg-btn" role="radio" data-mode="all" aria-checked="true">全部</button>
+          <button type="button" class="seg-btn" role="radio" data-mode="physical" aria-checked="false">📍 實體店</button>
+          <button type="button" class="seg-btn" role="radio" data-mode="online" aria-checked="false">🌐 線上店家</button>
+        </div>
         <label class="search">
           <span class="visually-hidden">搜尋</span>
           <input id="q" type="search" placeholder="🔎 搜尋店名、區域、標籤…" autocomplete="off" enterkeyhint="search">

@@ -4,7 +4,7 @@
 import {
   CATEGORIES, TAGS, MAX_CATS, MAX_TAGS, DEFAULT_CITY, esc, nameKey, charLen, isGoogleMapsUrl, sourceLevel,
   toast, validCustom, blurOnBlankTap, mapKey, catInfo, TAG_EMOJI,
-  coordsFromMapUrl, bindLatLngInputs, readLatLng,
+  coordsFromMapUrl, bindLatLngInputs, readLatLng, ONLINE_CITY, ONLINE_DISTRICT, webUrl, webKey, webHost,
   REPORT_ISSUES, REPORT_NOTE_MAX, buildReportDetail,
 } from './util.js';
 import { openTagPanel } from './tags.js';
@@ -15,9 +15,10 @@ const STATUS_TEXT = { pending: '⏳ 審核中', approved: '✅ 已上架', rejec
 const FIELD_TEXT = {
   coords: '座標',
   name: '店名', city: '縣市', district: '行政區', categories: '類型', tags: '特色標籤',
-  mapUrl: 'Google Maps 連結', reason: '推薦原因', sourceUrl: '佐證連結',
+  mapUrl: '地圖／網址連結', reason: '推薦原因', sourceUrl: '佐證連結',
 };
 const MAP_URL_RULE = '只接受 Google Maps 官方連結：maps.app.goo.gl、goo.gl/maps、www.google.com/maps 或 maps.google.com';
+const WEB_URL_RULE = '請貼上 https:// 開頭的官網、IG、Threads、賣貨便或電商網址';
 
 let renderedFor = null; // 避免重繪時清掉填到一半的表單
 
@@ -124,6 +125,12 @@ export async function renderSubmit(el, ctx, force = false) {
     <form id="subForm" class="form" novalidate>
       <div class="form-errors" id="formErrors" role="alert" hidden></div>
 
+      <div class="seg sub-kind" role="radiogroup" aria-label="店家種類">
+        <button type="button" class="seg-btn" role="radio" data-kind="physical" aria-checked="true">📍 實體店</button>
+        <button type="button" class="seg-btn" role="radio" data-kind="online" aria-checked="false">🌐 線上店家</button>
+      </div>
+      <p class="hint" id="kindHint">有實體店面、可以導航過去的店家。</p>
+
       <div class="field">
         <label class="field-label" for="fShopName">店名 <b class="req">*</b></label>
         <input id="fShopName" name="shopName" required maxlength="60" autocomplete="off" placeholder="例：洋流咖啡">
@@ -131,7 +138,7 @@ export async function renderSubmit(el, ctx, force = false) {
         <div class="dup-card-slot" id="nameDupSlot"></div>
       </div>
 
-      <div class="row two">
+      <div class="row two" id="physicalRegion">
         <div class="field">
           <label class="field-label" for="fCity">縣市 <b class="req">*</b></label>
           <select id="fCity" name="city">${TW_REGIONS.map((g) => `<optgroup label="${g.region}">${g.cities.map(({ city }) => `<option ${city === DEFAULT_CITY ? 'selected' : ''}>${city}</option>`).join('')}</optgroup>`).join('')}</select>
@@ -153,14 +160,14 @@ export async function renderSubmit(el, ctx, force = false) {
       </fieldset>
 
       <div class="field">
-        <label class="field-label" for="fMapUrl">Google Maps 連結 <b class="req">*</b></label>
+        <label class="field-label" for="fMapUrl"><span id="fMapLabel">Google Maps 連結</span> <b class="req">*</b></label>
         <input id="fMapUrl" name="mapUrl" type="url" required inputmode="url" placeholder="https://maps.app.goo.gl/…">
-        <small class="hint">在 Google Maps 打開店家 → 分享 → 複製連結（例：https://maps.app.goo.gl/…）</small>
+        <small class="hint" id="fMapHint">在 Google Maps 打開店家 → 分享 → 複製連結（例：https://maps.app.goo.gl/…）</small>
         <small class="url-check" id="mapCheck" hidden></small>
         <div class="dup-card-slot" id="mapDupSlot"></div>
       </div>
 
-      <fieldset class="field coords">
+      <fieldset class="field coords" id="coordsField">
         <legend>座標（選填，用於「附近店家」）</legend>
         <div class="row two">
           <div class="field">
@@ -204,6 +211,27 @@ export async function renderSubmit(el, ctx, force = false) {
   const catPicker = bindChipPicker(el.querySelector('#catPicker'), { name: 'cats', max: MAX_CATS, customMin: 2, customMax: 10, onLimit: flash });
   const tagPicker = bindChipPicker(el.querySelector('#tagPicker'), { name: 'tags', max: MAX_TAGS, customMin: 2, customMax: 12, onLimit: flash });
 
+  // ---------- 實體店／線上店家 ----------
+  let kind = 'physical';
+  const isOnlineKind = () => kind === 'online';
+  const setKind = (k) => {
+    kind = k;
+    el.querySelectorAll('.sub-kind .seg-btn').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.kind === k)));
+    const online = isOnlineKind();
+    el.querySelector('#physicalRegion').hidden = online;
+    el.querySelector('#coordsField').hidden = online;
+    el.querySelector('#kindHint').textContent = online
+      ? '宅配美食、獨立選物、IG／Threads 工作室、賣貨便或官網電商等，沒有實體店面也可以。'
+      : '有實體店面、可以導航過去的店家。';
+    el.querySelector('#fMapLabel').textContent = online ? '官網／IG／賣場網址' : 'Google Maps 連結';
+    form.mapUrl.placeholder = online ? 'https://www.instagram.com/…' : 'https://maps.app.goo.gl/…';
+    el.querySelector('#fMapHint').textContent = online
+      ? '貼上店家的官網、IG、Threads、賣貨便或電商頁面網址（https:// 開頭）'
+      : '在 Google Maps 打開店家 → 分享 → 複製連結（例：https://maps.app.goo.gl/…）';
+    form.mapUrl.dispatchEvent(new Event('input'));
+  };
+  el.querySelectorAll('.sub-kind .seg-btn').forEach((b) => { b.onclick = () => { if (b.dataset.kind !== kind) setKind(b.dataset.kind); }; });
+
   const setDistrictField = () => {
     const list = districtsOf(form.city.value);
     form.district.innerHTML = `<option value="">請選擇（${list.length} 區）</option>${list.map((d) => `<option>${esc(d)}</option>`).join('')}`;
@@ -245,11 +273,18 @@ export async function renderSubmit(el, ctx, force = false) {
 
   const checkDup = () => {
     const k = nameKey(form.shopName.value);
-    const city = form.city.value;
-    const district = form.district?.value || '';
-    const key = mapKey(form.mapUrl.value);
+    const online = typeof isOnlineKind === 'function' && isOnlineKind();
+    const city = online ? ONLINE_CITY : form.city.value;
+    const district = online ? ONLINE_DISTRICT : (form.district?.value || '');
     const shops = ctx.shops();
-    const byMap = key ? shops.find((s) => s.mapUrl && mapKey(s.mapUrl) === key) : null;
+    let byMap = null;
+    if (online) {
+      const wk = webKey(form.mapUrl.value);
+      byMap = wk ? shops.find((s) => s.city === ONLINE_CITY && webKey(s.mapUrl) === wk) : null;
+    } else {
+      const key = mapKey(form.mapUrl.value);
+      byMap = key ? shops.find((s) => s.mapUrl && mapKey(s.mapUrl) === key) : null;
+    }
     const byName = k.length >= 2 ? shops.find((s) => s.city === city && (!district || s.district === district) && nameKey(s.name) === k) : null;
     const hit = byMap ? { shop: byMap, by: 'map' } : byName ? { shop: byName, by: 'name' } : null;
     if (hit?.shop.id !== exactHit?.shop.id || hit?.by !== exactHit?.by) { forced = false; showExact(hit); }
@@ -307,11 +342,14 @@ export async function renderSubmit(el, ctx, force = false) {
   };
 
   form.mapUrl.oninput = () => {
-    autoCoords();
+    if (!isOnlineKind()) autoCoords();
     checkDup();
     const v = form.mapUrl.value.trim();
     if (!v) showCheck(mapCheck, '', '');
-    else if (isGoogleMapsUrl(v)) showCheck(mapCheck, 'ok', '✅ Google Maps 官方連結');
+    else if (isOnlineKind()) {
+      if (webUrl(v)) showCheck(mapCheck, 'ok', `✅ 網址格式正確（${webHost(v)}）`);
+      else showCheck(mapCheck, 'bad', `⛔ ${WEB_URL_RULE}`);
+    } else if (isGoogleMapsUrl(v)) showCheck(mapCheck, 'ok', '✅ Google Maps 官方連結');
     else showCheck(mapCheck, 'bad', `⛔ ${MAP_URL_RULE}`);
   };
   form.sourceUrl.oninput = () => {
@@ -332,10 +370,11 @@ export async function renderSubmit(el, ctx, force = false) {
   form.onsubmit = async (e) => {
     e.preventDefault();
     const errs = [];
+    const online = isOnlineKind();
     const v = {
       name: form.shopName.value.trim(),
-      city: form.city.value,
-      district: form.district.value.trim(),
+      city: online ? ONLINE_CITY : form.city.value,
+      district: online ? ONLINE_DISTRICT : form.district.value.trim(),
       categories: catPicker.values(),
       tags: tagPicker.values(),
       mapUrl: form.mapUrl.value.trim(),
@@ -343,7 +382,7 @@ export async function renderSubmit(el, ctx, force = false) {
       sourceUrl: form.sourceUrl.value.trim(),
       website: form.website.value,
     };
-    const coords = readLatLng(latIn, lngIn, { taiwanOnly: true });
+    const coords = online ? { ok: true, lat: null, lng: null } : readLatLng(latIn, lngIn, { taiwanOnly: true });
     form.querySelectorAll('.invalid').forEach((x) => x.classList.remove('invalid'));
     const mark = (field, msg) => {
       errs.push(msg);
@@ -351,11 +390,11 @@ export async function renderSubmit(el, ctx, force = false) {
       if (target) form.querySelector(target)?.classList.add('invalid');
     };
     if (!v.name) mark('name', '請填寫店名');
-    if (!isValidDistrict(v.city, v.district)) mark('district', '請選擇行政區');
+    if (!online && !isValidDistrict(v.city, v.district)) mark('district', '請選擇行政區');
     if (v.categories.length < 1) mark('categories', '請至少選擇 1 個類型');
     if (v.categories.length > MAX_CATS) mark('categories', `類型最多 ${MAX_CATS} 個`);
     if (v.tags.length > MAX_TAGS) mark('tags', `特色標籤最多 ${MAX_TAGS} 個`);
-    if (!isGoogleMapsUrl(v.mapUrl)) mark('mapUrl', MAP_URL_RULE);
+    if (online ? !webUrl(v.mapUrl) : !isGoogleMapsUrl(v.mapUrl)) mark('mapUrl', online ? WEB_URL_RULE : MAP_URL_RULE);
     if (charLen(v.reason) < 15) mark('reason', `推薦原因至少 15 字（目前 ${charLen(v.reason)} 字）`);
     if (v.sourceUrl && sourceLevel(v.sourceUrl) === 'invalid') mark('sourceUrl', '佐證連結需以 https:// 開頭');
     if (!coords.ok) { errs.push(coords.msg); latIn.classList.add('invalid'); lngIn.classList.add('invalid'); }

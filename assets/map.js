@@ -119,6 +119,7 @@ export const conqueredCount = (stats) => Object.values(stats).filter((st) => st.
 export function countyStats(shops, store) {
   const out = {};
   for (const s of shops) {
+    if (s.online || s.city === '線上店家') continue; // 線上店家不算縣市
     const st = (out[s.city] ||= { landed: 0, total: 0 });
     st.total++;
     if (store.isVisited(s.id)) st.landed++;

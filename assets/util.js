@@ -158,6 +158,39 @@ export function sourceLevel(u) {
 }
 
 // 導航連結：優先用通過白名單的 mapUrl；沒有時，有座標就用座標，否則用店名搜尋
+// ---------- 線上店家 ----------
+// 以虛擬地區相容既有資料表：city＝「線上店家」、district＝「線上」、lat／lng 留空，
+// map_url 改存官網、IG、Threads、賣貨便或電商網址。
+export const ONLINE_CITY = '線上店家';
+export const ONLINE_DISTRICT = '線上';
+export const isOnline = (s) => String(s?.city || '').trim() === ONLINE_CITY;
+
+// 線上店家網址：只接受 https、不可帶帳密或連接埠、主機名稱要像正常網域（不接受 IP）
+export function webUrl(u) {
+  try {
+    const x = new URL(String(u || '').trim());
+    if (x.protocol !== 'https:' || x.username || x.password || x.port) return null;
+    const h = x.hostname.toLowerCase().replace(/\.$/, '');
+    if (!h.includes('.') || /^[\d.]+$/.test(h) || h.includes(':')) return null;
+    return x;
+  } catch {
+    return null;
+  }
+}
+// 比對重複用：網域（去掉 www.）＋路徑（去掉結尾斜線），忽略追蹤參數
+export function webKey(u) {
+  const x = webUrl(u);
+  if (!x) return '';
+  return `${x.hostname.toLowerCase().replace(/^www\./, '').replace(/\.$/, '')}${x.pathname.replace(/\/+$/, '').toLowerCase()}`;
+}
+export const webHost = (u) => webUrl(u)?.hostname.replace(/^www\./, '') || '';
+
+// 卡片／詳情的主要按鈕：實體店→Google 地圖導航；線上店家→官網／賣場（網址不合格時回傳空字串）
+export function shopLinkUrl(shop) {
+  if (isOnline(shop)) return webUrl(shop.mapUrl ?? shop.map_url) ? String(shop.mapUrl ?? shop.map_url).trim() : '';
+  return mapsUrl(shop);
+}
+
 export function mapsUrl(shop) {
   if (shop.mapUrl && isGoogleMapsUrl(shop.mapUrl)) return shop.mapUrl;
   if (hasCoords(shop)) return `https://www.google.com/maps/search/?api=1&query=${shop.lat},${shop.lng}`;
