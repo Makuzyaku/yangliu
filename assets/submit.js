@@ -96,7 +96,7 @@ export async function renderSubmit(el, ctx, force = false) {
   const rules = `<ul class="rules">
       <li>🛟 所有投稿都會先進入審核，確認後才會上架。</li>
       <li>🔐 需要 Google 登入；每個帳號每天最多投稿 3 間。</li>
-      <li>🧭 請附上 Google Maps 連結，以及至少 15 字的推薦原因。</li>
+      <li class="rule-link">🧭 請附上 Google Maps 連結，以及至少 15 字的推薦原因。</li>
     </ul>`;
 
   if (!isGoogle) {
@@ -224,6 +224,9 @@ export async function renderSubmit(el, ctx, force = false) {
       ? '宅配美食、獨立選物、IG／Threads 工作室、賣貨便或官網電商等，沒有實體店面也可以。'
       : '有實體店面、可以導航過去的店家。';
     el.querySelector('#fMapLabel').textContent = online ? '官網／IG／賣場網址' : 'Google Maps 連結';
+    el.querySelectorAll('.rule-link').forEach((li) => {
+      li.textContent = online ? '🔗 請附上官網／IG／賣場連結，以及至少 15 字的推薦原因。' : '🧭 請附上 Google Maps 連結，以及至少 15 字的推薦原因。';
+    });
     form.mapUrl.placeholder = online ? 'https://www.instagram.com/…' : 'https://maps.app.goo.gl/…';
     el.querySelector('#fMapHint').textContent = online
       ? '貼上店家的官網、IG、Threads、賣貨便或電商頁面網址（https:// 開頭）'
@@ -231,6 +234,11 @@ export async function renderSubmit(el, ctx, force = false) {
     form.mapUrl.dispatchEvent(new Event('input'));
   };
   el.querySelectorAll('.sub-kind .seg-btn').forEach((b) => { b.onclick = () => { if (b.dataset.kind !== kind) setKind(b.dataset.kind); }; });
+  el.querySelector('.sub-kind').addEventListener('keydown', (e) => {
+    if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+    const next = el.querySelector(`.sub-kind .seg-btn[data-kind="${kind === 'online' ? 'physical' : 'online'}"]`);
+    next.click(); next.focus(); e.preventDefault();
+  });
 
   const setDistrictField = () => {
     const list = districtsOf(form.city.value);

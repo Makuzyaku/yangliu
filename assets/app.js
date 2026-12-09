@@ -282,7 +282,7 @@ function buildExploreControls() {
 
   const near = !!state.near;
   const onlineMode = state.f.mode === 'online';
-  document.querySelectorAll('.seg-btn').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.mode === state.f.mode)));
+  document.querySelectorAll('.seg-btn[data-mode]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.mode === state.f.mode)));
   $('#citySel').hidden = near || onlineMode;
   $('#sortSel').hidden = near;
   $('#mapBox').hidden = near || onlineMode;
@@ -473,16 +473,17 @@ function bindExplore() {
   });
   $('#favToggle').onclick = () => setFilter({ fav: !state.f.fav });
   // 全部｜實體店｜線上店家；切到線上店家時離開附近模式（線上店家沒有距離）
-  document.querySelectorAll('.seg-btn').forEach((b) => {
+  // 只綁探索頁的切換鈕（data-mode），不要碰到投稿表單的實體店／線上店家切換（data-kind）
+  document.querySelectorAll('.seg-btn[data-mode]').forEach((b) => {
     b.onclick = () => {
       if (b.dataset.mode === state.f.mode) return;
       if (b.dataset.mode === 'online' && state.near) { state.near = null; for (const x of state.shops) delete x._dist; }
       setFilter({ mode: b.dataset.mode });
     };
   });
-  $('.seg').addEventListener('keydown', (e) => {
+  $('.panel.filters .seg').addEventListener('keydown', (e) => {
     if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
-    const btns = [...document.querySelectorAll('.seg-btn')];
+    const btns = [...document.querySelectorAll('.seg-btn[data-mode]')];
     const i = btns.findIndex((x) => x.dataset.mode === state.f.mode);
     const next = btns[(i + (e.key === 'ArrowRight' ? 1 : btns.length - 1)) % btns.length];
     next.click(); next.focus(); e.preventDefault();
