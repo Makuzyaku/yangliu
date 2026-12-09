@@ -21,6 +21,7 @@ export const CATEGORIES = [
   { id: 'oldhouse', label: '老屋空間', emoji: '🏚️' },
   { id: 'arts', label: '藝文展演', emoji: '🎭' },
   { id: 'beauty', label: '美髮養生', emoji: '💈' },
+  { id: 'tattoo', label: '刺青', emoji: '🖋️' },
 ];
 export const CAT = Object.fromEntries(CATEGORIES.map((c) => [c.id, c]));
 export const MAX_CATS = 3;

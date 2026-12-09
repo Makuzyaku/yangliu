@@ -14,7 +14,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 
 // 預設類型與標籤（與 assets/util.js、資料庫 preset_category_ids()／preset_tags() 一致）
 const CATEGORIES = ["meal", "snack", "fastfood", "cafe", "dessert", "drink", "bakery", "bistro", "latenight",
-  "bookstore", "culture", "lifestyle", "oldhouse", "arts", "beauty"];
+  "bookstore", "culture", "lifestyle", "oldhouse", "arts", "beauty", "tattoo"];
 const TAGS = ["有貓", "有狗", "寵物友善", "不限時", "有插座", "一人友善", "深夜營業", "素食友善",
   "早餐", "復古裝潢", "銅板價", "氣氛安靜", "老闆親切", "親子友善"];
 const MAX_CATS = 3;
